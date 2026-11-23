@@ -114,7 +114,7 @@ def main() -> None:
         raise SystemExit(f"\n{problems} problem(s) found")
     print("\nAll checks passed.")
     if not args.repo:
-        print("next step: edit dataset_card.md, then")
+        print("next step: read dataset_card.md, then")
         print("           uv run scripts/publish_dataset.py YOUR_NAME/swiss-german-decisions")
 
 

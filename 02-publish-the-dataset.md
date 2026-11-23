@@ -145,7 +145,7 @@ One Swiss test row:
   gold       {"law_area": "social_law", "approved": false}
 
 All checks passed.
-next step: edit dataset_card.md, then
+next step: read dataset_card.md, then
            uv run scripts/publish_dataset.py YOUR_NAME/swiss-german-decisions
 ```
 
@@ -155,7 +155,7 @@ Then read a few rows yourself. A check script finds broken structure. It does no
 
 ## 5. Publish it
 
-Edit `dataset_card.md` first. It becomes the README of your dataset repo. Replace `YOUR_NAME` in the code example and read the section on limits. You are the publisher, so the card speaks in your name.
+Read `dataset_card.md` first. It becomes the README of your dataset repo. You are the publisher, so the card speaks in your name. Change what you do not want to sign, in particular the section on limits. The script replaces the placeholder repo name in the code example with yours.
 
 Then publish:
 
@@ -164,6 +164,8 @@ uv run scripts/publish_dataset.py YOUR_NAME/swiss-german-decisions
 ```
 
 The script creates the repo if it does not exist, uploads one config at a time and writes the card. The repo is public. Add `--private` to keep it private. The viewer may not show private datasets on every plan.
+
+To change the card later without uploading the data again, edit `dataset_card.md` and run the same command with `--card-only`.
 
 Expected output of `publish_dataset.py`, last lines:
 
@@ -222,6 +224,7 @@ Observed on 19 November 2026 with datasets 5.2.0.
 | `scripts/check_dataset.py` on `build/` | Run on the test machine, confirmed in the first walkthrough | 22 Nov 2026 |
 | Rows sent through the `decision` pipeline | One row each from `swiss_de` and `massive_de`, with a small chat model | 19 Nov 2026 |
 | `scripts/publish_dataset.py` | Confirmed in the first walkthrough, published as `vaclavpechtor/swiss-german-decisions` | 22 Nov 2026 |
+| Repo name filled into the card, `--card-only` | Card handling tested without the Hub. Not yet run against the Hub | 23 Nov 2026 |
 | The dataset page and its viewer | Confirmed in the first walkthrough. The viewer appeared after a short wait | 22 Nov 2026 |
 | `scripts/check_dataset.py --repo` | Run on the test machine against the published dataset | 22 Nov 2026 |
 | Reproducibility of the build | The published dataset is identical, row for row, to the build on the test machine | 22 Nov 2026 |
