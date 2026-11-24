@@ -73,52 +73,87 @@ MASSIVE_INSTRUCTIONS = {
 MIN_FACTS_CHARS = 200
 
 
+def read_cases(source_split: str):
+    """Yield the court cases of one source file, in file order."""
+    path = hf_hub_download(
+        SWISS_SOURCE, f"data/huggingface/{source_split}.jsonl.xz", repo_type="dataset"
+    )
+    with lzma.open(path, "rt", encoding="utf-8") as lines:
+        for line in lines:
+            yield json.loads(line)
+
+
+def filter_checks(case: dict) -> dict[str, bool]:
+    """The four conditions a court case has to meet."""
+    return {
+        "German": case.get("language") == "de",
+        "one of the four law areas": case.get("law_area") in LAW_AREAS,
+        "clear outcome": case.get("label") in ("approval", "dismissal"),
+        "facts long enough": len(case.get("facts") or "") >= MIN_FACTS_CHARS,
+    }
+
+
+def is_usable(case: dict) -> bool:
+    return all(filter_checks(case).values())
+
+
+def to_row(case: dict) -> dict:
+    """Turn one court case into one row: a state, two questions, the correct answers."""
+    facts = case["facts"]
+    return {
+        "id": case["decision_id"],
+        "state": facts,
+        "questions": json.dumps(SWISS_QUESTIONS, ensure_ascii=False),
+        "gold": json.dumps(
+            {"law_area": case["law_area"], "approved": case["label"] == "approval"}
+        ),
+        "state_chars": len(facts),
+        "year": int(case["year"]),
+        "court": case["court"],
+    }
+
+
+def reservoir_sample(items, size: int, seed: int) -> list:
+    """Keep a uniform random sample of `size` items from a stream of unknown length.
+
+    The first `size` items fill the reservoir. Item number n after that replaces
+    a random slot with probability size / n. In the end every item of the stream
+    had the same chance to be in the sample.
+    """
+    rng = random.Random(seed)
+    reservoir = []
+    for seen, item in enumerate(items, start=1):
+        if len(reservoir) < size:
+            reservoir.append(item)
+        else:
+            slot = rng.randrange(seen)
+            if slot < size:
+                reservoir[slot] = item
+    return reservoir
+
+
 def sample_swiss(source_split: str, size: int, seed: int) -> list[dict]:
     """Read one source file completely and keep a uniform random sample.
 
     The file is not in random order, so taking the first rows would bias the
     sample. Reservoir sampling reads every row once and keeps `size` of them.
     """
-    path = hf_hub_download(
-        SWISS_SOURCE, f"data/huggingface/{source_split}.jsonl.xz", repo_type="dataset"
+    counts = {"read": 0, "usable": 0}
+
+    def usable_rows():
+        for case in read_cases(source_split):
+            counts["read"] += 1
+            if counts["read"] % 50_000 == 0:
+                print(f"    {source_split}: {counts['read']:,} rows read, {counts['usable']:,} usable")
+            if is_usable(case):
+                counts["usable"] += 1
+                yield to_row(case)
+
+    reservoir = reservoir_sample(usable_rows(), size, seed)
+    print(
+        f"    {source_split}: {counts['read']:,} rows read, {counts['usable']:,} usable, "
+        f"{len(reservoir):,} sampled"
     )
-    rng = random.Random(seed)
-    reservoir: list[dict] = []
-    seen = 0
-    read = 0
-    with lzma.open(path, "rt", encoding="utf-8") as lines:
-        for line in lines:
-            read += 1
-            if read % 50_000 == 0:
-                print(f"    {source_split}: {read:,} rows read, {seen:,} usable")
-            row = json.loads(line)
-            facts = row.get("facts") or ""
-            if (
-                row.get("language") != "de"
-                or row.get("law_area") not in LAW_AREAS
-                or row.get("label") not in ("approval", "dismissal")
-                or len(facts) < MIN_FACTS_CHARS
-            ):
-                continue
-            seen += 1
-            kept = {
-                "id": row["decision_id"],
-                "state": facts,
-                "questions": json.dumps(SWISS_QUESTIONS, ensure_ascii=False),
-                "gold": json.dumps(
-                    {"law_area": row["law_area"], "approved": row["label"] == "approval"}
-                ),
-                "state_chars": len(facts),
-                "year": int(row["year"]),
-                "court": row["court"],
-            }
-            if len(reservoir) < size:
-                reservoir.append(kept)
-            else:
-                slot = rng.randrange(seen)
-                if slot < size:
-                    reservoir[slot] = kept
-    print(f"    {source_split}: {read:,} rows read, {seen:,} usable, {len(reservoir):,} sampled")
     reservoir.sort(key=lambda r: r["id"])
     return reservoir
 

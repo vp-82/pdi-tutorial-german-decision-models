@@ -125,6 +125,23 @@ The sample is drawn with a fixed seed, so your numbers should match these.
 - **Text length.** The median state has about 2,700 characters, and one test case in ten exceeds 6,700. One measured row of 2,231 characters came to 990 tokens. By that ratio the median state is about 1,200 tokens and the 90th percentile about 3,000. Long documents are the stated weak spot of Strands Decider, so truncation will matter in chapter 3.
 - **Three splits, three purposes.** `train` is for fine-tuning in chapter 5. `calibration` is for fitting the model's confidence. `test` is for the final numbers and for nothing else.
 
+### The same step as a notebook
+
+The script prints the numbers. The notebook `notebooks/02_build_the_dataset.py` shows how a row comes about, and why the sample is drawn the way it is.
+
+```bash
+uvx marimo edit --sandbox notebooks/02_build_the_dataset.py
+```
+
+It reads one of the three source files, which takes about 15 seconds. In the notebook you can:
+
+- follow one court case through the filter and into its row
+- see how many cases each check of the filter removes
+- compare the first 500 usable cases of the file with a random sample
+- read the functions of the script next to their results
+
+One finding is worth the time. The first 500 usable cases of the file all come from one court, and social law has a share of 32 percent among them instead of 51 percent. That is why the script reads every file to the end before it samples.
+
 ## 4. Check the dataset
 
 ```bash
@@ -228,3 +245,5 @@ Observed on 19 November 2026 with datasets 5.2.0.
 | The dataset page and its viewer | Confirmed in the first walkthrough. The viewer appeared after a short wait | 22 Nov 2026 |
 | `scripts/check_dataset.py --repo` | Run on the test machine against the published dataset | 22 Nov 2026 |
 | Reproducibility of the build | The published dataset is identical, row for row, to the build on the test machine | 22 Nov 2026 |
+| `scripts/build_dataset.py` split into smaller functions | All three Swiss splits are identical, in every column, to the published dataset | 24 Nov 2026 |
+| `notebooks/02_build_the_dataset.py` | All cells run on the test machine, also in a clean environment with `uv`. The charts were rendered and looked at. Not opened in a browser | 24 Nov 2026 |
