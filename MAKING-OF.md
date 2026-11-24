@@ -63,6 +63,13 @@ What Claude found while following up:
 - Decisions by Václav: an own repository, its name, Apache-2.0 for the code and CC BY 4.0 for the text, and co-author lines kept on Claude's commits.
 - Claude could not create the repository. Its GitHub access covers existing repositories only. Václav created it, and Claude opened the first pull request.
 
+## 24 November 2026: a probe before chapter 3
+
+- Chapter 3 needs a GPU, and Claude's test machine has none. Instead of writing the chapter blind, Claude wrote a probe script. Václav runs it once on a paid Job and pastes the report back.
+- While preparing the probe, Claude found that Strands Decider v2 had been released on 17 November, the day the plan was written. The plan named v1. The probe tries both versions.
+- No chapter had looked at the length of the court cases so far. The longest one in the test split has 104,000 characters, more than v2 accepts by default. The probe runs three long cases.
+- A new Transformers release appeared between two test runs. The probe passed on both.
+
 ## Observations so far
 
 To be checked against the later chapters.
