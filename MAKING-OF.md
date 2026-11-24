@@ -70,6 +70,20 @@ What Claude found while following up:
 - No chapter had looked at the length of the court cases so far. The longest one in the test split has 104,000 characters, more than v2 accepts by default. The probe runs three long cases.
 - A new Transformers release appeared between two test runs. The probe passed on both.
 
+## 24 November 2026: the probe result, and a smaller chapter 3
+
+- The probe ran in under five minutes of GPU time. Claude had estimated 25. All three systems fit on 24 GB, including Strands v2, whose card asks for 40 GB.
+- The probe reported 10 of 10 correct outcomes for every system. Claude checked the ten cases before passing that on: all ten are dismissals, so a system that always says "no" scores the same. The number was dropped.
+- No L4 was free for 15 minutes. The run moved to an A10G, and the chapter will name a second flavour.
+- Václav chose Strands v2, and one cut at 25,000 characters for all systems.
+- Before Claude wrote chapter 3, Václav asked why the step matters at all. Half of it did not: a run over 100 rows had been planned when GPU time looked expensive. Chapter 3 shrank to seven cases and the mechanism. The numbers move to chapter 4.
+- The scripts for chapter 3 come before its text. Two of the three ways cannot run on Claude's test machine, and a chapter that explains outputs nobody has seen would be guesswork.
+- In the first run, the hosted model copied the whole line of an option into three of five answers, and Claude's check rejected them. The prompt lists the options as "name: description", which invites this. Both stay as they are. The chapter shows the failure instead of hiding it.
+- All three systems disagreed with one of the labels that Claude had written for chapter 1. The label stays too, and the chapter asks who is right.
+- Václav read "way 1, on your machine" as "the model runs on my machine". The chapter now says for each way where the script runs and where the model runs.
+- Václav asked whether a library like pydantic could have forced the right answer. It cannot, but a schema enforced by the provider can. The answer became a section of the chapter, and it connects the first way to the second. His run with a schema confirmed it: the form was repaired, no answer changed, and the stated confidence still had no fixed meaning.
+- The chapter 2 notebook was added the same day. It shows that the first 500 usable cases of a source file come from one court.
+
 ## Observations so far
 
 To be checked against the later chapters.
