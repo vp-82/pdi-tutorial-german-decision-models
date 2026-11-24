@@ -81,7 +81,7 @@ What Claude found while following up:
 - In the first run, the hosted model copied the whole line of an option into three of five answers, and Claude's check rejected them. The prompt lists the options as "name: description", which invites this. Both stay as they are. The chapter shows the failure instead of hiding it.
 - All three systems disagreed with one of the labels that Claude had written for chapter 1. The label stays too, and the chapter asks who is right.
 - Václav read "way 1, on your machine" as "the model runs on my machine". The chapter now says for each way where the script runs and where the model runs.
-- Václav asked whether a library like pydantic could have forced the right answer. It cannot, but a schema enforced by the provider can. The answer became a section of the chapter, and it connects the first way to the second.
+- Václav asked whether a library like pydantic could have forced the right answer. It cannot, but a schema enforced by the provider can. The answer became a section of the chapter, and it connects the first way to the second. His run with a schema confirmed it: the form was repaired, no answer changed, and the stated confidence still had no fixed meaning.
 - The chapter 2 notebook was added the same day. It shows that the first 500 usable cases of a source file come from one court.
 
 ## Observations so far

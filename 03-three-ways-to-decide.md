@@ -224,6 +224,31 @@ uv run scripts/three_ways_compare.py --hosted build/three_ways/hosted_schema.jso
 
 Look at three things. Are the unusable answers gone? Did any answer change? What does the confidence on the court cases say now?
 
+Expected output of `three_ways_hosted.py --schema`, shortened to three of the seven cases:
+
+```
+[message 1] Seit drei Tagen ist die Strassenlaterne vor unserem Haus defekt. Abends ist es stockdunkel, und gestern ist ei ...
+    reply          {"stelle": {"answer": "tiefbauamt", "confidence": 1.0}, "dringlichkeit": {"answer": "hoch", "confidence": 0.9}, "beschwerde": {"answer": true, "confidence": 0.9 ...
+    stelle         tiefbauamt, says 1.00   (correct: tiefbauamt)
+    dringlichkeit  hoch, says 0.90   (correct: hoch)
+    beschwerde     ja, says 0.90   (correct: nein)
+    319 tokens in, 58 tokens out, 0.6 seconds
+
+[court case 1] Sachverhalt: A. Mit Beschluss vom 15. März 2016 erteilte die Bausektion der Stadt Zürich der C._ AG die baurec ...
+    reply          {"law_area": {"answer": "public_law", "confidence": 1.0}, "approved": {"answer": false, "confidence": 0.0}}
+    law_area       public_law, says 1.00   (correct: public_law)
+    approved       nein, says 0.00   (correct: ja)
+    700 tokens in, 38 tokens out, 0.9 seconds
+
+[court case 2] Sachverhalt: A. Das Regionalgericht Bern-Mittelland sprach X._ mit Urteil vom 29. November 2016 der üblen Nach ...
+    reply          {"law_area": {"answer": "penal_law", "confidence": 1.0}, "approved": {"answer": false, "confidence": 0.8}}
+    law_area       penal_law, says 1.00   (correct: penal_law)
+    approved       nein, says 0.80   (correct: nein)
+    845 tokens in, 39 tokens out, 0.6 seconds
+```
+
+In the first walkthrough all seven replies followed the schema. The three unusable answers became `tiefbauamt`, `einwohnerdienste` and `bewilligungen`, and the code blocks around the replies were gone. No answer changed: the model decided as before and only wrote it down differently.
+
 A schema repairs the form of an answer. It does not make a wrong answer right, and the confidence remains a number that the model writes.
 
 With this step in between, the ways form a line:
@@ -239,7 +264,7 @@ Constrained text is close to way 2. If only four continuations are allowed, the 
 
 ### A confidence that is written is not a confidence that is measured
 
-For the messages, way 1 wrote a confidence between 0.80 and 1.00 next to each answer. For both court cases it answered "nein" with a confidence of 0.00. Does that mean "I am not sure at all", or "the chance of an approval is zero"? The reply does not say. The number is text like the rest, and the model chose its meaning case by case.
+For the messages, way 1 wrote a confidence between 0.80 and 1.00 next to each answer. For both court cases, in the run without a schema, it answered "nein" with a confidence of 0.00. Does that mean "I am not sure at all", or "the chance of an approval is zero"? The reply does not say. The number is text like the rest, and the model chose its meaning case by case. The schema did not change that. In the run with a schema the model answered both court cases with "nein" again, this time with 0.00 for the first and 0.80 for the second.
 
 This weakness is well known. A study of several LLMs found that they tend to be overconfident when they state a confidence, and that most stated values lie between 80% and 100%, in round steps ([Xiong et al., 2024](https://arxiv.org/abs/2306.13063)). The seven replies fit that picture: on the messages the model wrote 0.8, 0.9 and 1.0, and nothing else.
 
@@ -320,7 +345,7 @@ A Job waits in Scheduling until a machine of the chosen flavour is free. On 24 N
 | `scripts/three_ways_hosted.py --dry-run` | Run on the test machine | 24 Nov 2026 |
 | `scripts/three_ways_hosted.py` | Confirmed in the first walkthrough, with Gemma 4 31B and the provider chosen automatically | 24 Nov 2026 |
 | The checks on replies | Run on the test machine with seven made-up replies. Three real replies were rejected in the first walkthrough | 24 Nov 2026 |
-| `scripts/three_ways_hosted.py --schema` | Not yet run. The schema was tested on the test machine: it rejects the long answer of the first walkthrough and accepts the bare name | 24 Nov 2026 |
+| `scripts/three_ways_hosted.py --schema` | Confirmed in the first walkthrough, with the provider chosen automatically. All seven replies followed the schema | 24 Nov 2026 |
 | The hint for a token without access to Inference Providers | Not yet run. The token of the first walkthrough worked as it was | |
 | `scripts/three_ways_gpu.py` as a Job on `l4x1` | Confirmed in the first walkthrough, under four minutes | 24 Nov 2026 |
 | The same Job on `a10g-large` | Not yet run. Both models ran on that flavour in an earlier test with other cases | |
