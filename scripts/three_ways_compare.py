@@ -54,7 +54,7 @@ def cell(way: str, record: dict | None, question: str, correct: str) -> str:
         return ""
     answer = record["answers"].get(question)
     if answer is None:
-        return "no answer *"
+        return "no usable answer *"
     if way == "hosted":
         label = answer["answer"]
         detail = f"(says {answer['confidence']:.2f})" if answer["confidence"] is not None else ""

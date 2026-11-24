@@ -78,6 +78,9 @@ What Claude found while following up:
 - Václav chose Strands v2, and one cut at 25,000 characters for all systems.
 - Before Claude wrote chapter 3, Václav asked why the step matters at all. Half of it did not: a run over 100 rows had been planned when GPU time looked expensive. Chapter 3 shrank to seven cases and the mechanism. The numbers move to chapter 4.
 - The scripts for chapter 3 come before its text. Two of the three ways cannot run on Claude's test machine, and a chapter that explains outputs nobody has seen would be guesswork.
+- In the first run, the hosted model copied the whole line of an option into three of five answers, and Claude's check rejected them. The prompt lists the options as "name: description", which invites this. Both stay as they are. The chapter shows the failure instead of hiding it.
+- All three systems disagreed with one of the labels that Claude had written for chapter 1. The label stays too, and the chapter asks who is right.
+- Václav read "way 1, on your machine" as "the model runs on my machine". The chapter now says for each way where the script runs and where the model runs.
 - The chapter 2 notebook was added the same day. It shows that the first 500 usable cases of a source file come from one court.
 
 ## Observations so far

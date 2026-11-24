@@ -25,12 +25,12 @@ Readers who know Python and git and have not yet used Hugging Face Jobs, Spaces 
 | --- | --- | --- | --- | --- | --- |
 | 1 | [Explore the Hub](01-explore-the-hub.md) | Hub, model cards, tags, CLI | State, questions, the three answer types | $0 | Walked through |
 | 2 | [Publish the evaluation dataset](02-publish-the-dataset.md) | Dataset repos, cards, viewer, cache | One state, several typed questions | $0 | Walked through |
-| 3 | First decisions, three ways | Transformers pipeline, Inference Providers | Generated JSON, logit readout, decision head | about $4 | Planned |
+| 3 | [Three ways to get a decision](03-three-ways-to-decide.md) | Inference Providers, Jobs | Generated text, a readout from a chat model, a trained readout | about $0.10 | Scripts run once, text new |
 | 4 | Batch evaluation | Jobs, Trackio | Calibration | about $5 | Planned |
 | 5 | Fine-tune and publish a German model | Jobs, model repos | Decision head, LoRA | about $6.50 | Planned |
 | 6 | Demo Space | Spaces, ZeroGPU | Reading a whole distribution | $0 to $4 | Planned |
 
-The costs for chapters 3 to 6 are estimates from the plan. They will be replaced by measured values.
+The cost of chapter 3 is measured. The costs for chapters 4 to 6 are estimates from the plan and will be replaced by measured values.
 
 ## Conventions
 
@@ -54,6 +54,7 @@ README.md                      this file
 LICENSE                        Apache License 2.0, for the code
 01-explore-the-hub.md          chapter 1
 02-publish-the-dataset.md      chapter 2
+03-three-ways-to-decide.md     chapter 3
 dataset_card.md                text of the dataset card published in chapter 2
 scripts/
   list_decision_models.py      chapter 1
