@@ -61,6 +61,7 @@ scripts/
   build_dataset.py             chapter 2
   check_dataset.py             chapter 2
   publish_dataset.py           chapter 2
+  probe_chapter3.py            preparation for chapter 3, runs once on a GPU Job
 notebooks/
   01_first_decision.py         chapter 1, opens with uvx marimo edit --sandbox
   02_build_the_dataset.py      chapter 2, opens the same way
