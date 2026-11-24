@@ -63,6 +63,7 @@ scripts/
   publish_dataset.py           chapter 2
 notebooks/
   01_first_decision.py         chapter 1, opens with uvx marimo edit --sandbox
+  02_build_the_dataset.py      chapter 2, opens the same way
 ```
 
 ## Licence
