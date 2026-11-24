@@ -1,0 +1,73 @@
+# Making of
+
+A record of how this walkthrough came about: what was generated, who tested what, and where testing by a person changed the result. It is raw material for a later article and may or may not be used.
+
+One entry per event. New entries are added with each pull request.
+
+## How the work is split
+
+- **Claude** wrote all chapters, scripts and notebooks, and tested what runs on a CPU machine without a browser or an account.
+- **Václav** decided scope, audience, naming and licence, and tested what needs a Hugging Face account, a browser or a reader's eyes.
+- **Nobody has run yet:** anything that needs a GPU.
+
+Every chapter ends with a "Tested" table that says who ran which step.
+
+## 17 November 2026: the plan
+
+- The starting point was a draft from an earlier AI session: spend about 100 US dollars on Hugging Face GPUs to compare decision models.
+- The review found the facts sound and the aim off. The draft was a model benchmark. The stated goal was to learn the platform.
+- Václav set the direction: Hugging Face leads, German is the differentiator, Swiss data comes first.
+- Checking the draft against live sources corrected it twice:
+  - The dataset planned as a neutral test, MASSIVE, had been used by the Strands model for calibration.
+  - Transformers had gained a native decision pipeline on 10 November. The draft worked around it.
+
+## 19 November 2026: chapters 1 and 2 are written
+
+- Václav asked for a walkthrough that he could work through and correct, and then hand to a small group of students.
+- The chapters are written one at a time. Open technical points in early chapters decide what later ones contain.
+- Running the code while writing changed the design four times:
+  - **The planned Swiss dataset no longer loads** with current libraries. Its successor holds both labels in one row, which made the dataset simpler than planned.
+  - **The source file is not in random order.** Among its first 1,500 German rows, 12 percent lacked an area of law. Over the whole file it was 52 percent. Taking the first rows would have biased the sample.
+  - **The one-line pipeline call from the official documentation ran out of memory** on the test machine.
+  - **The pipeline accepts at most 26 options** from a plain chat model. MASSIVE has 60 intents, so a second, coarser question was added.
+
+## 22 November 2026: the first walkthrough
+
+Václav worked through both chapters. Each row is something he noticed and what it changed.
+
+| What he noticed | What changed |
+| --- | --- |
+| He asked what an adapter is and what calibration means | A "Terms on the card" section in chapter 1 |
+| He saw on the model page that other adapters are built on Strands | That chain became the example in the new section |
+| The output said "(expected hoch)" next to a weighted average, and he asked how to read it | The label became "(correct: hoch)", and the calculation is shown |
+| The note about a pitfall interrupted the first result | It moved to a "Notes" section, now a convention for every chapter |
+| The playground Space had been paused by its owner | The section was removed. No step depends on someone else's Space |
+| After the build script he looked for a line that only the check script prints | Every expected-output block names its command, and each script prints the next step |
+| The dataset viewer said "available soon" after publishing | One sentence says that this is normal |
+| Both chapters took half the estimated time | The estimates were halved |
+| "There is no explanation with code snippets what the scripts actually do" | The three layers: chapters, scripts, notebooks. A marimo notebook for chapter 1 |
+| In the notebook, most of the code was noise | All code is collapsed except two cells |
+| Pressing "Decide" seemed to do nothing | A status box shows the time of the last decision |
+| His marimo did not run dependent cells automatically | Automatic execution is pinned in the notebook header |
+
+What Claude found while following up:
+
+- The check script stayed silent when a dataset config was missing. This surfaced while looking into the mix-up of build and check.
+- Reversing the order of the options changes the small model's answer. English instructions move its urgency score from 1.66 to 1.00. This surfaced while testing the notebook settings.
+- The pipeline turns every question into a multiple-choice prompt with letters. That explains the limit of 26 options.
+- The dataset Václav published is identical, row for row, to the build on the test machine.
+
+## 23 and 24 November 2026: the repository
+
+- Václav had published the dataset without editing its card, so the card still showed a placeholder repo name. The publish script now fills in the name itself.
+- Decisions by Václav: an own repository, its name, Apache-2.0 for the code and CC BY 4.0 for the text, and co-author lines kept on Claude's commits.
+- Claude could not create the repository. Its GitHub access covers existing repositories only. Václav created it, and Claude opened the first pull request.
+
+## Observations so far
+
+To be checked against the later chapters.
+
+- **Most corrections came from use, not from review.** A label that reads differently in context, a button without feedback, a step that is easy to skip: none of these is visible in the text alone.
+- **The flaws shipped where nothing could be tested.** Both notebook problems lay in the browser, the one place Claude could not reach.
+- **Running the code beat reasoning about it.** Four design changes on 19 November came from executing something, not from thinking it through.
+- **A step that relies on the reader remembering something fails sometimes.** The placeholder in the dataset card is the example. The fix was to let the script do it.
