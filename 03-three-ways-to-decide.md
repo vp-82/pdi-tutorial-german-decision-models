@@ -205,13 +205,43 @@ The prompt asked for "one JSON object and nothing else". All seven replies came 
 
 In three of five messages the model answered `stelle` with the whole line of the option, for example `tiefbauamt: Strassen, Beleuchtung, öffentlicher Raum`. A person reads that as the right answer. A program that compares it with the list of options does not. For `steueramt` the same model wrote the bare name, twice.
 
-Each of these can be repaired: cut at the colon, change the prompt, or ask the provider to enforce a schema. But every repair is code that you write for a failure you have already seen. The next failure may look different.
+Two repairs are on your side: cut the answer at the colon, or change the prompt. Both are code that you write for a failure you have already seen, and the next failure may look different. A third repair is on the side of the provider. The next section tries it.
 
 Ways 2 and 3 cannot fail in this way. They never write an answer. They give a probability to each option that you sent, so the answer is always one of them.
+
+### Can the model be forced to answer with an option?
+
+Not by checking. A check runs after the reply is written, whether you write it by hand like `check_reply` or declare it with a library such as pydantic. It can reject a reply and ask again. It cannot prevent the reply.
+
+What can prevent it is a constraint at the place where the model runs. You send a JSON schema that lists the allowed answers. At every step the server removes all tokens that would break the schema, before the model picks the next one. After `"tiefbauamt` only the closing quote is left, so the description cannot be written. This is called structured output or constrained decoding. Inference Providers hands the schema to the provider, see the [guide](https://huggingface.co/docs/inference-providers/guides/structured-output). Whether a provider enforces it is up to the provider.
+
+Try it. The prompt stays the same, only the schema is new:
+
+```bash
+uv run scripts/three_ways_hosted.py --repo YOUR_NAME/swiss-german-decisions --schema
+uv run scripts/three_ways_compare.py --hosted build/three_ways/hosted_schema.json
+```
+
+Look at three things. Are the unusable answers gone? Did any answer change? What does the confidence on the court cases say now?
+
+A schema repairs the form of an answer. It does not make a wrong answer right, and the confidence remains a number that the model writes.
+
+With this step in between, the ways form a line:
+
+| Step | What the model does | What you get |
+| --- | --- | --- |
+| Free text, way 1 | Writes whatever it writes | Text that you check afterwards |
+| Constrained text, way 1 with a schema | Writes, but only what the schema allows | Always one of the options |
+| Readout, way 2 | Writes nothing. Its scores for the options are read | A probability for every option |
+| Trained readout, way 3 | Was trained to give these scores | A probability for every option |
+
+Constrained text is close to way 2. If only four continuations are allowed, the model chooses among four options. Way 2 reads that choice directly instead of letting the model write it out.
 
 ### A confidence that is written is not a confidence that is measured
 
 For the messages, way 1 wrote a confidence between 0.80 and 1.00 next to each answer. For both court cases it answered "nein" with a confidence of 0.00. Does that mean "I am not sure at all", or "the chance of an approval is zero"? The reply does not say. The number is text like the rest, and the model chose its meaning case by case.
+
+This weakness is well known. A study of several LLMs found that they tend to be overconfident when they state a confidence, and that most stated values lie between 80% and 100%, in round steps ([Xiong et al., 2024](https://arxiv.org/abs/2306.13063)). The seven replies fit that picture: on the messages the model wrote 0.8, 0.9 and 1.0, and nothing else.
 
 The probabilities of ways 2 and 3 are read from the model. They have one meaning, and for each question they add up to 1.
 
@@ -248,6 +278,7 @@ For seven cases the hosted model is the cheaper and simpler way. For a million c
 - [ ] `scripts/three_ways_compare.py` shows three filled columns.
 - [ ] You can say in one sentence what each of the three ways returns.
 - [ ] You can explain why a confidence of 0.90 from way 1 is not the same as a probability of 0.90 from way 3.
+- [ ] You can say what a JSON schema enforces, and what it does not.
 
 ## Extend it
 
@@ -289,6 +320,7 @@ A Job waits in Scheduling until a machine of the chosen flavour is free. On 24 N
 | `scripts/three_ways_hosted.py --dry-run` | Run on the test machine | 24 Nov 2026 |
 | `scripts/three_ways_hosted.py` | Confirmed in the first walkthrough, with Gemma 4 31B and the provider chosen automatically | 24 Nov 2026 |
 | The checks on replies | Run on the test machine with seven made-up replies. Three real replies were rejected in the first walkthrough | 24 Nov 2026 |
+| `scripts/three_ways_hosted.py --schema` | Not yet run. The schema was tested on the test machine: it rejects the long answer of the first walkthrough and accepts the bare name | 24 Nov 2026 |
 | The hint for a token without access to Inference Providers | Not yet run. The token of the first walkthrough worked as it was | |
 | `scripts/three_ways_gpu.py` as a Job on `l4x1` | Confirmed in the first walkthrough, under four minutes | 24 Nov 2026 |
 | The same Job on `a10g-large` | Not yet run. Both models ran on that flavour in an earlier test with other cases | |

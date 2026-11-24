@@ -16,6 +16,7 @@ Run it from the repository root:
     uv run scripts/three_ways_hosted.py --repo YOUR_NAME/swiss-german-decisions
 
 Add --dry-run to see the prompt of the first case without sending anything.
+Add --schema to let the provider enforce the allowed answers with a JSON schema.
 """
 
 import argparse
@@ -67,6 +68,28 @@ def build_messages(case: dict) -> list[dict]:
     return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]
 
 
+def build_schema(questions: dict) -> dict:
+    """A JSON schema that allows only the options of each question as answers."""
+    properties = {}
+    for name, question in questions.items():
+        if question["type"] == "noul":
+            answer = {"type": "boolean"}
+        else:
+            answer = {"type": "string", "enum": list(question["criteria"])}
+        properties[name] = {
+            "type": "object",
+            "properties": {"answer": answer, "confidence": {"type": "number"}},
+            "required": ["answer", "confidence"],
+            "additionalProperties": False,
+        }
+    return {
+        "type": "object",
+        "properties": properties,
+        "required": list(questions),
+        "additionalProperties": False,
+    }
+
+
 def extract_json(text: str) -> dict | None:
     """The JSON object in a reply, also when the model wrapped it in other text."""
     start, end = text.find("{"), text.rfind("}")
@@ -107,9 +130,11 @@ def check_reply(parsed: dict | None, questions: dict) -> tuple[dict, list[str]]:
     return answers, problems
 
 
-def explain(error: Exception) -> str:
+def explain(error: Exception, schema: bool) -> str:
     """A hint for the errors a first call usually runs into."""
     status = getattr(getattr(error, "response", None), "status_code", None)
+    if schema and status in (400, 422):
+        return "This provider may not accept a JSON schema. Try another one with --provider."
     hints = {
         401: "No valid token. Run `hf auth login`.",
         403: (
@@ -126,14 +151,19 @@ def main() -> None:
     parser.add_argument("--repo", required=True, help="your dataset from chapter 2, YOUR_NAME/swiss-german-decisions")
     parser.add_argument("--model", default=MODEL, help="a chat model served by Inference Providers")
     parser.add_argument("--provider", default="auto", help="a provider name, or auto for the first one available")
-    parser.add_argument("--out", default="build/three_ways/hosted.json", help="where the results are saved")
+    parser.add_argument("--schema", action="store_true", help="send a JSON schema that allows only the options")
+    parser.add_argument("--out", help="where the results are saved, by default a file in build/three_ways/")
     parser.add_argument("--dry-run", action="store_true", help="print the prompt of the first case and stop")
     args = parser.parse_args()
+    out = Path(args.out or f"build/three_ways/{'hosted_schema' if args.schema else 'hosted'}.json")
 
     cases = load_cases(args.repo)
     if args.dry_run:
         for message in build_messages(cases[0]):
             print(f"----- {message['role']} -----\n{message['content']}\n")
+        if args.schema:
+            print("----- schema -----")
+            print(json.dumps(build_schema(cases[0]["questions"]), ensure_ascii=False, indent=1))
         return
 
     from huggingface_hub import InferenceClient
@@ -141,14 +171,20 @@ def main() -> None:
     client = InferenceClient(provider=args.provider)
     records = []
     for case in cases:
+        options = {}
+        if args.schema:
+            # The same prompt as without a schema. The only difference is that
+            # the provider now refuses every token that would break the schema.
+            schema = {"name": "decision", "schema": build_schema(case["questions"]), "strict": True}
+            options["response_format"] = {"type": "json_schema", "json_schema": schema}
         start = time.time()
         try:
             response = client.chat_completion(
-                messages=build_messages(case), model=args.model, max_tokens=1000, temperature=0
+                messages=build_messages(case), model=args.model, max_tokens=1000, temperature=0, **options
             )
         except Exception as error:
             print(f"\nThe request failed: {type(error).__name__}: {error}")
-            sys.exit(explain(error))
+            sys.exit(explain(error, args.schema))
         seconds = time.time() - start
         reply = response.choices[0].message.content or ""
         answers, problems = check_reply(extract_json(reply), case["questions"])
@@ -180,9 +216,14 @@ def main() -> None:
             }
         )
 
-    out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    result = {"way": "hosted", "model": args.model, "provider": args.provider, "cases": records}
+    result = {
+        "way": "hosted",
+        "model": args.model,
+        "provider": args.provider,
+        "schema": args.schema,
+        "cases": records,
+    }
     out.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"\nsaved to {out}")
 
