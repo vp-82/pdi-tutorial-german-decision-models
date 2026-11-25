@@ -88,6 +88,9 @@ What Claude found while following up:
 
 - Václav kept chapter 4 to the German court cases. The comparison of German and English on a second dataset was dropped, so that the chapter does not carry two questions.
 - As in chapter 3, the scripts come before the text. Claude tested the evaluation on CPU with a small model on 25 court cases, the hosted way with a made-up client, and the formulas of the scores on values with known results. No real answer of the three systems exists yet.
+- The first full run fitted a temperature of exactly 10.00, the upper edge of the range Claude's script tried. Claude noticed the round number in Václav's output, widened the range and found 13.01. The script now says when a fit lands on an edge.
+- The answers repo is public, so Claude could read the results from the Hub. Václav no longer had to paste them.
+- The result was not the one the plan had hoped for. On the outcome of an appeal no way beats "always dismissed", and the decision model is not more accurate than the plain model it is built on. The chapter says so.
 - Nobody knows yet what the hosted model costs on 1,000 court cases. The hosted script therefore runs on 100 cases first and keeps every reply, so that the full run can go on from there.
 
 ## Observations so far

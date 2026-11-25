@@ -213,7 +213,7 @@ Ways 2 and 3 cannot fail in this way. They never write an answer. They give a pr
 
 Not by checking. A check runs after the reply is written, whether you write it by hand like `check_reply` or declare it with a library such as pydantic. It can reject a reply and ask again. It cannot prevent the reply.
 
-What can prevent it is a constraint at the place where the model runs. You send a JSON schema that lists the allowed answers. At every step the server removes all tokens that would break the schema, before the model picks the next one. After `"tiefbauamt` only the closing quote is left, so the description cannot be written. This is called structured output or constrained decoding. Inference Providers hands the schema to the provider, see the [guide](https://huggingface.co/docs/inference-providers/guides/structured-output). Whether a provider enforces it is up to the provider.
+What can prevent it is a constraint at the place where the model runs. You send a JSON schema that lists the allowed answers. At every step the server removes all tokens that would break the schema, before the model picks the next one. After `"tiefbauamt` only the closing quote is left, so the description cannot be written. This is called structured output or constrained decoding. Inference Providers hands the schema to the provider, see the [guide](https://huggingface.co/docs/inference-providers/guides/structured-output). Whether a provider enforces it is up to the provider. The list at [router.huggingface.co/v1/models](https://router.huggingface.co/v1/models) says for every provider of a model whether it supports structured output.
 
 Try it. The prompt stays the same, only the schema is new:
 

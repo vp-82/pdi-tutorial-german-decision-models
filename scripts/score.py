@@ -76,17 +76,28 @@ def pairs(rows: list[dict]) -> list[tuple[float, bool]]:
     return [(row["confidence"], is_right(row)) for row in rows if row["confidence"] is not None]
 
 
-def calibration_error(points: list[tuple[float, bool]], bins: int = 10) -> float:
-    """Expected calibration error: the average gap between confidence and accuracy, over ten bins."""
-    total, gap = len(points), 0.0
+def reliability(points: list[tuple[float, bool]], bins: int = 10) -> list[dict]:
+    """Sort the decisions into ten bins by confidence. Per bin: how many, mean confidence, share right."""
+    table = []
     for number in range(bins):
         low, high = number / bins, (number + 1) / bins
         inside = [(c, r) for c, r in points if low < c <= high or (number == 0 and c == 0)]
         if inside:
-            confidence = sum(c for c, _ in inside) / len(inside)
-            accuracy = sum(r for _, r in inside) / len(inside)
-            gap += len(inside) / total * abs(confidence - accuracy)
-    return gap
+            table.append(
+                {
+                    "bin": f"{low:.1f} to {high:.1f}",
+                    "count": len(inside),
+                    "confidence": sum(c for c, _ in inside) / len(inside),
+                    "right": sum(r for _, r in inside) / len(inside),
+                }
+            )
+    return table
+
+
+def calibration_error(points: list[tuple[float, bool]], bins: int = 10) -> float:
+    """Expected calibration error: the average gap between confidence and accuracy, over ten bins."""
+    table = reliability(points, bins)
+    return sum(entry["count"] / len(points) * abs(entry["confidence"] - entry["right"]) for entry in table)
 
 
 def brier(points: list[tuple[float, bool]]) -> float:
