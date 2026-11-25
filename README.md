@@ -26,7 +26,7 @@ Readers who know Python and git and have not yet used Hugging Face Jobs, Spaces 
 | 1 | [Explore the Hub](01-explore-the-hub.md) | Hub, model cards, tags, CLI | State, questions, the three answer types | $0 | Walked through |
 | 2 | [Publish the evaluation dataset](02-publish-the-dataset.md) | Dataset repos, cards, viewer, cache | One state, several typed questions | $0 | Walked through |
 | 3 | [Three ways to get a decision](03-three-ways-to-decide.md) | Inference Providers, Jobs | Generated text, a readout from a chat model, a trained readout | about $0.10 | Scripts run once, text new |
-| 4 | [Accuracy and calibration](04-accuracy-and-calibration.md) | Jobs, Inference Providers, a dataset repo for results | Accuracy against a baseline, calibration, temperature, size against accuracy | about $1.50 | Scripts run once, text new |
+| 4 | [Accuracy and calibration](04-accuracy-and-calibration.md) | Jobs, Inference Providers, a dataset repo for results | Accuracy against a baseline, calibration, temperature, size against accuracy | about $1 | Scripts run once, text new |
 | 5 | Fine-tune and publish a German model | Jobs, model repos | Decision head, LoRA | about $6.50 | Planned |
 | 6 | Demo Space | Spaces, ZeroGPU | Reading a whole distribution | $0 to $4 | Planned |
 
@@ -70,7 +70,7 @@ scripts/
   evaluate_gpu.py              chapter 4, ways 2 and 3 on every court case, runs as a GPU Job
   evaluate_hosted.py           chapter 4, way 1 on the test split
   score.py                     chapter 4, accuracy and calibration
-  evaluate_candidates.py       chapter 4, six smaller decision models on the same court cases, runs as a GPU Job
+  evaluate_candidates.py       chapter 4, optional: six smaller decision models on the same court cases, runs as a GPU Job
   compare_models.py            chapter 4, all models in one table
 notebooks/
   01_first_decision.py         chapter 1, opens with uvx marimo edit --sandbox

@@ -105,6 +105,8 @@ What Claude found while following up:
 - Claude had told Václav that no model gets worse on long court cases. While writing the section, Claude computed it again by thirds of the length. One model does get worse. The chapter has the corrected statement.
 - The model with 4.5 billion parameters holds the accuracy, but on the same GPU it is slower than the model with 8 billion. Claude saw that only when it put the seconds next to the sizes. The saving depends on a smaller machine that nobody has tested, and the chapter says so.
 - Václav decided that the comparison becomes a section of chapter 4, and that chapter 5 asks a sharper question than the plan had: can training on the 4,000 Swiss cases lift a small model to the accuracy of the large ones?
+- The section came out with 159 lines and two Jobs, and Claude's outline for chapter 5 had six steps. Václav reminded Claude of the goal: learning and an introduction to decision models and Hugging Face, not a high accuracy. He would rather extend the tutorial when real questions come than spend effort on a direction that may be too deep.
+- So the section was cut to about half. Students read the table of nine models from the published answers with one command, and the two Jobs are optional. Chapter 5 will ask what training changes, with one model, one route and one run.
 
 ## Observations so far
 

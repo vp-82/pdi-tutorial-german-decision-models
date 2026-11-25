@@ -5,11 +5,11 @@
 | **Goal** | Measure on 1,000 court cases how often each way is right, how far its confidence can be trusted, and how small a decision model can be |
 | **Hugging Face service** | Jobs, Inference Providers, a dataset repo for results |
 | **Decision-model essential** | Accuracy against a baseline, calibration, temperature, size against accuracy |
-| **Cost** | About 1.50 dollars |
-| **Time** | About 2 hours, most of it waiting |
+| **Cost** | About 1 dollar |
+| **Time** | About 1 hour, of which 45 minutes are waiting |
 | **Downloads** | None on your machine |
 
-Chapter 3 showed on seven cases what each of the three ways returns. Seven cases cannot say which way is right more often, or whose confidence means something. This chapter measures both on the test split of your dataset. It then runs six smaller decision models over the same cases.
+Chapter 3 showed on seven cases what each of the three ways returns. Seven cases cannot say which way is right more often, or whose confidence means something. This chapter measures both on the test split of your dataset. It then compares six smaller decision models on the same cases.
 
 ## 1. What is measured
 
@@ -266,7 +266,7 @@ Strands Decider is one decision model of many, and it is as large as the plain m
 
 Strands Decider has 8 billion parameters, as many as the plain model it is built on. Section 5 showed that a service around the clock is priced by its machine, and the machine follows from the size of the model. So how small can a decision model be before it stops being right?
 
-The Hub lists more than 1,000 models with the tag `decision-model`. This section runs six of them over the same court cases, with the same cut:
+The Hub lists more than 1,000 models with the tag `decision-model`. In the first walkthrough six of them answered the same court cases, with the same cut:
 
 | Name in the script | Model on the Hub | Parameters |
 | --- | --- | --- |
@@ -277,62 +277,12 @@ The Hub lists more than 1,000 models with the tag `decision-model`. This section
 | `d1-2b` | `LiquidAI/d1-2B` | 1.92 billion |
 | `pplx-flash` | `perplexity-ai/pplx-decider-flash-v1.2` | 4.54 billion |
 
-The task is hard on purpose. The texts are legal German and several times longer than a support request, and the outcome question is one that no way of this chapter answered better than the baseline. A test that every model passes would not show where the limit is. Note 5 says how the six were chosen.
+The task is hard on purpose. The texts are legal German and several times longer than a support request, and the outcome question is one that no way of this chapter answered better than the baseline. A test that every model passes would not show where the limit is.
 
-### A trial with five court cases
-
-```bash
-hf jobs uv run --flavor l4x1 --timeout 30m \
-    scripts/evaluate_candidates.py --repo YOUR_NAME/swiss-german-decisions --limit 5
-```
-
-The trial pushes nothing, so it needs no token. Add `--secrets HF_TOKEN` only if you published your dataset as private.
-
-This Job does three things that the Job of section 2 did not do:
-
-- **Every model gets its own environment.** The models pin different versions of the same libraries. Four of them ask for exactly Transformers 5.17.0, and the pipeline of section 2 needs 5.23 or newer. The script starts each model in a process of its own with `uv run --with`, so no two of them have to agree.
-- **Every model brings its own code.** Transformers does not hold the code of any of the six. Each one comes with Python files in its repo, and these files run on the machine of the Job.
-- **The models run without your token.** The script itself loads the court cases and pushes the answers. It starts each model with the token removed from its environment. Code that you have not read should not hold a token that can write to your account. See Note 6.
-
-The Job ends with a report, one line per model. This is the report of the first walkthrough:
-
-```
-===== CANDIDATE REPORT START =====
-vela-pico-150m: {"status": "done", "minutes": 0.6, "repo": "vllm-sr/vela3.1-pico-150m", "hardware": "NVIDIA L4", "load_seconds": 11, "gpu_memory_peak_gb": 1.2, "cases": 5, "seconds_per_case": 0.07, "without_answer": 0, "law_area_right": 0.8, "approved_right": 0.0}
-vela-pico-380m: {"status": "done", "minutes": 0.3, "repo": "vllm-sr/vela3.1-pico-380m", "hardware": "NVIDIA L4", "load_seconds": 12, "gpu_memory_peak_gb": 2.5, "cases": 5, "seconds_per_case": 0.126, "without_answer": 0, "law_area_right": 0.4, "approved_right": 0.0}
-d1-omni-600m: {"status": "done", "minutes": 0.4, "repo": "LiquidAI/d1-omni-600M", "hardware": "NVIDIA L4", "load_seconds": 13, "gpu_memory_peak_gb": 2.1, "cases": 5, "seconds_per_case": 0.059, "without_answer": 0, "law_area_right": 0.6, "approved_right": 0.8}
-d3-lite: {"status": "ended with an error (exit code 1), see the lines above", "minutes": 0.3}
-d1-2b: {"status": "done", "minutes": 0.4, "repo": "LiquidAI/d1-2B", "hardware": "NVIDIA L4", "load_seconds": 15, "gpu_memory_peak_gb": 4.0, "cases": 5, "seconds_per_case": 0.098, "without_answer": 0, "law_area_right": 1.0, "approved_right": 1.0}
-pplx-flash: {"status": "done", "minutes": 1.4, "repo": "perplexity-ai/pplx-decider-flash-v1.2", "hardware": "NVIDIA L4", "load_seconds": 58, "gpu_memory_peak_gb": 9.7, "cases": 5, "seconds_per_case": 0.453, "without_answer": 0, "law_area_right": 1.0, "approved_right": 1.0}
-===== CANDIDATE REPORT END =====
-```
-
-Five lines say `done`, one does not. `d3-lite` takes its arguments by name, and the script had passed them by position. The trial found that for a few cents, and the script in this repository has the fix. Your report should say `done` six times. A Job in which one model fails ends as failed, so that it cannot be overlooked. The other models are still reported.
-
-With five cases the scores in the report mean nothing. Check three things: `status`, `without_answer`, and the first answer of each model further up in the log. It should hold a probability for each of the four areas of law and one number for the yes-or-no question:
-
-```
-vela-pico-150m, test: 5 court cases
-    first answer: {"law_area": {"type": "choice", "choice": "social_law", "probabilities": {"public_law": 0.044683694017023004, "civil_law": 0.014520478132759954, "penal_law": 0.006408197176889769, "social_law": 0.9343876306733273}}, "approved": {"type": "noul", "noul": 0.9304690497893118}}
-    5 of 5 cases, 0.07 seconds per case
-```
-
-### The full run
+You do not have to run the six models. Their answers are published, and one command reads them:
 
 ```bash
-hf jobs uv run --flavor l4x1 --timeout 90m --secrets HF_TOKEN \
-    scripts/evaluate_candidates.py --repo YOUR_NAME/swiss-german-decisions \
-    --answers YOUR_NAME/swiss-german-decisions-answers
-```
-
-Every model answers the 500 cases of the calibration split and the 1,000 of the test split. Its answers are pushed as soon as it has finished, as one more config of your answers repo. A Job that is cut off keeps what is done.
-
-In the first walkthrough the six models took about 35 minutes together, which is about 50 cents on an L4. The largest model needed 13 of these minutes.
-
-### All models in one table
-
-```bash
-uv run scripts/compare_models.py --answers YOUR_NAME/swiss-german-decisions-answers
+uv run scripts/compare_models.py --answers vaclavpechtor/swiss-german-decisions-answers
 ```
 
 Expected output:
@@ -357,68 +307,47 @@ of the confidence as delivered, in percentage points.
   Seconds are per court case, on the hardware named. For the hosted model per request.
 ```
 
-The rows are sorted by size. The last three are the ways of sections 2 and 3. Their rows do not record the hardware, so that column is empty. Ways 2 and 3 ran on an L4 as well.
+The rows are sorted by size. The last three are the ways of sections 2 and 3, as measured in the first walkthrough. Their rows do not record the hardware. Ways 2 and 3 ran on an L4 as well.
 
-`scripts/score.py` prints its tables for any three of the models. Pass their names with `--ways`:
+### How to read the table
 
-```bash
-uv run scripts/score.py --answers YOUR_NAME/swiss-german-decisions-answers \
-    --ways pplx-flash,strands,pipeline
-```
-
-### The accuracy holds down to 4.5 billion parameters
-
-On the area of law `pplx-decider-flash` is right in 92.9% of the cases. That lies between the plain model with 92.6% and Strands Decider with 93.8%, and both have almost twice its parameters.
-
-Case by case, as in section 5: against Strands Decider it is the only one right in 18 cases and the only one wrong in 27. Against the plain model the split is 28 to 25. Between equals, a split like the first happens in about one of four trials, and one like the second in three of four. Neither shows a difference.
-
-### Where the small models fail
-
-- **Below 4.5 billion parameters the accuracy falls.** 87.8% at 1.9 billion and 80.2% at 0.85 billion. These differences are not chance: case by case `d1-2B` wins 26 and loses 77 against `pplx-decider-flash`.
-- **Size is not the only thing.** The smallest model scores 72.4%, more than the two next larger ones with 49.6% and 63.5%. The six come from three publishers with different training, so the table is not one model at six sizes.
-- **On the outcome question the small models fall below the baseline.** The two Vela models say "approved" in 781 and 768 of 1,000 cases and are right in fewer than 40% of all cases. The three models in the middle say it 95 to 141 times and score 65% to 69%, against a baseline of 72.8%. Where these five say "approved", between 23% and 33% of the appeals were in fact approved. Over all cases it is 27%. Their "approved" carries no information.
-- **Length explains one result, not the rest.** A model that cannot handle long texts would lose on long cases. Eight of the nine models show no clear drop on the longest third of the cases. `d1-omni-600M` does: 66.5% on the shorter two thirds, 57.5% on the longest third. See Note 7.
-
-### Confidence differs from model to model
-
-The column `gap` shows the confidence as delivered. A decision model is not well calibrated by its name.
-
-- **Two are close on the area of law.** `pplx-decider-flash` with a gap of 2.3 points and `d3-lite` with 2.7. Strands Decider had 1.4.
-- **Two are too modest.** `d1-2B` gives its answers a mean confidence of 71.8% and is right in 87.8%. Its temperature is 0.66. A value below 1 makes a model more sure, the opposite of the correction that the plain model needed. With a threshold, a model that is too modest sends cases to a person that it would have decided correctly.
-- **A small model can take a part of the work.** With its temperature and a threshold of 0.90, `d1-2B` decides 46% of the cases on the area of law, and 96% of those are right. `d3-lite` decides 36%, with 98% right. The rest goes to a larger model or to a person.
-
-### What a smaller model saves
-
-| Model | Seconds per court case | Per 1,000 court cases on an L4 | GPU memory |
-| --- | --- | --- | --- |
-| Vela 3.1 pico 150m | 0.10 | about 2 cents | 1.2 GB in the trial |
-| Vela 3.1 pico 380m | 0.16 | about 4 cents | 2.5 GB in the trial |
-| Liquid d1-omni-600M | 0.08 | about 2 cents | 2.1 GB in the trial |
-| vLLM-SR d3-lite | 0.28 | about 6 cents | not recorded |
-| Liquid d1-2B | 0.12 | about 3 cents | 4.0 GB in the trial |
-| pplx-decider-flash | 0.50 | about 11 cents | 9.7 GB in the trial |
-| Strands Decider v2 | 0.39 | about 9 cents | 16.8 GB in the full run |
-
-The memory of the six comes from the trial with five court cases. Long cases need more, and the report of your full run names the real peak.
-
-- **Smaller is not always faster.** `pplx-decider-flash` has just over half the parameters of Strands Decider and takes 0.50 seconds per court case on the same L4, against 0.39. On a busy L4 it costs more per case, not less.
-- **Its saving would come from the machine.** With about 10 GB it may fit a GPU with 16 GB. That is the flavour `t4-small` at $0.40 per hour, or $288 per month around the clock instead of $576. Nobody has run it there yet.
-- **Under 2 billion parameters a GPU may not be needed.** The four of these models that ran in the trial used 1 to 4 GB. The flavour `cpu-upgrade` costs $22 per month. Whether they are fast enough without a GPU was not measured, and on this task they give up 6 to 44 points of accuracy on the area of law.
+- **The accuracy holds down to 4.5 billion parameters.** `pplx-decider-flash` is right on the area of law in 92.9% of the cases. That lies between the plain model and Strands Decider, which are almost twice its size. Case by case no difference shows.
+- **Below that it falls.** 87.8% at 1.9 billion parameters and 80.2% at 0.85 billion.
+- **Size is not the only thing.** The smallest model scores more than the two next larger ones. The six come from three publishers with different training, so the table is not one model at six sizes.
+- **On the outcome question the small models fall below the baseline.** Where the five smallest say "approved", 23% to 33% of the appeals were in fact approved. Over all cases it is 27%. Their "approved" carries no information.
+- **Confidence differs from model to model.** The column `gap` shows it as delivered. `pplx-decider-flash` and `d3-lite` are within 3 points on the area of law. The two Liquid models are too modest: `d1-2B` gives its answers a mean confidence of 71.8% and is right in 87.8%.
+- **Smaller is not always cheaper.** `pplx-decider-flash` takes 0.50 seconds per court case, Strands Decider 0.39 on the same L4. Its saving would have to come from a smaller machine, and nobody has tested that yet.
 
 ### The floor and the ceiling, again
 
-- **The floor is reached at 4.5 billion parameters, with one condition.** `pplx-decider-flash` has the accuracy of the models with 8 billion parameters, and a good confidence as delivered. The lower cost is not shown yet. It depends on a smaller machine that this chapter did not test.
-- **Under 2 billion parameters the floor breaks on this task.** The best of them loses 6 points on the area of law. What remains is a part of the work: the cases above a threshold.
+- **The floor is reached at 4.5 billion parameters, with one condition.** `pplx-decider-flash` has the accuracy of the models with 8 billion parameters, and a good confidence as delivered. The lower cost is not shown yet.
+- **Under 2 billion parameters the floor breaks on this task.** The best of them loses 6 points on the area of law.
 - **The ceiling has not moved.** No model is more accurate than the hosted one with 31 billion parameters, and none beats the baseline on the outcome.
 
-No model in this table was trained for these court cases in this tutorial. The dataset holds 4,000 training cases that no chapter has used so far. Chapter 5 asks what they are worth: can training lift a small model to the accuracy of the large ones?
+The table is one task with the settings of each publisher, and some things were not checked. Note 7 lists them.
 
-### What the table does not say
+No model in this table was trained on these court cases in this tutorial. The dataset holds 4,000 training cases that no chapter has used so far. Chapter 5 asks what training changes.
 
-- **It is one task.** The two Vela models are built for short requests such as routing and safety checks. On short everyday requests the order of the models may be another one. Your dataset holds such requests, see "Extend it".
-- **Nothing was tuned.** Every model ran with the code and the settings of its publisher, on the same wording of the questions.
-- **One result has no explanation.** Vela with 380 million parameters is 23 points behind its smaller sibling on the area of law. That may come from this task or from how the script uses the model. Do not read it as a verdict on the model.
-- **Some things were not checked.** Note 7 lists them.
+### Run the six models yourself (optional)
+
+Two Jobs produced the answers above: a trial with five court cases and the full run. Together they take about 40 minutes and cost about 55 cents on an L4.
+
+```bash
+hf jobs uv run --flavor l4x1 --timeout 30m \
+    scripts/evaluate_candidates.py --repo YOUR_NAME/swiss-german-decisions --limit 5
+
+hf jobs uv run --flavor l4x1 --timeout 90m --secrets HF_TOKEN \
+    scripts/evaluate_candidates.py --repo YOUR_NAME/swiss-german-decisions \
+    --answers YOUR_NAME/swiss-german-decisions-answers
+```
+
+The script is worth a look even if you do not run it. It does three things that the Job of section 2 did not do:
+
+- **Every model gets its own environment.** The models pin different versions of the same libraries, so the script starts each one in a process of its own with `uv run --with`.
+- **Every model brings its own code.** Transformers does not hold the code of any of the six. Each one comes with Python files in its repo, and these files run on the machine of the Job.
+- **The models run without your token.** The script itself loads the court cases and pushes the answers. It starts each model with the token removed from its environment. See Note 6.
+
+Each Job ends with a report, one line per model. In the first walkthrough the trial caught an error in the call of one model before the full run. `MAKING-OF.md` has the story.
 
 ## 7. The same as a notebook
 
@@ -441,8 +370,7 @@ The notebook reads the answers from the Hub. It opens with the answers of the fi
 - [ ] Your numbers for ways 2 and 3 match the ones above.
 - [ ] You can explain why 73.6% on the outcome question is not a result.
 - [ ] You can say what a temperature changes and what it leaves as it is.
-- [ ] Your answers repo has six more configs, and `scripts/compare_models.py` prints nine rows.
-- [ ] You can say at which size the accuracy on the area of law starts to fall.
+- [ ] You can read the table of nine models and say at which size the accuracy on the area of law starts to fall.
 - [ ] You can say what has to be measured before the smaller model may be called cheaper.
 
 ## Extend it
@@ -452,10 +380,9 @@ The notebook reads the answers from the Hub. It opens with the answers of the fi
 - Reverse the order of the options in the questions and run the Job again on 200 cases. How many answers change?
 - Send the court cases to a smaller hosted model with `--model`. How many points of accuracy does the size buy?
 - The dataset also holds everyday requests in German and in English, in the configs `massive_de` and `massive_en`. Change `CONFIG` in `scripts/evaluate_gpu.py` and measure whether German costs accuracy.
+- `scripts/score.py` prints its tables for any three models of the published answers. Pass their names with `--ways`, for example `--ways pplx-flash,strands,pipeline`.
+- Build a cascade from the published answers: `d1-2B` decides above a confidence of 0.90, Strands Decider takes the rest. How accurate is the pair, and how many cases reach the larger model?
 - Run `pplx-decider-flash` alone on a GPU with 16 GB: the flavour `t4-small` and `--only pplx-flash`. Does it fit, and how long does a court case take there?
-- Run the three smallest models without a GPU, on 100 cases: the flavour `cpu-upgrade`, `--only vela-pico-150m,vela-pico-380m,d1-omni-600m` and `--limit 100`. How many seconds does a court case take?
-- Change `CONFIG` in `scripts/evaluate_candidates.py` to `massive_de`. Does the order of the six models change on short everyday requests?
-- Build a cascade from the answers you have: `d1-2B` decides above a confidence of 0.90, Strands Decider takes the rest. How accurate is the pair, and how many cases reach the larger model?
 - Pick one more model with the tag `decision-model` on the Hub and add it with `--add`. Note 5 says when that works.
 
 ## Notes
@@ -498,8 +425,9 @@ The code of the six repos was not reviewed for this tutorial. The script therefo
 
 - **Their training data.** If Swiss court decisions were part of it, a model looks better here than it is. Note 1 says the same for Strands Decider.
 - **Their licences, beyond the name.** The cards of the two Vela models, of `d3-lite` and of `pplx-decider-flash` state Apache 2.0. The two Liquid models have a licence of their own, which sets conditions for commercial use. Read the licence before you use a model in a product.
-- **Why `d1-omni-600M` is weaker on long cases.** The longest third starts at about 3,600 characters. The card of the model names a context of 16,384 tokens. It also says that the text is cut to 896 tokens when a request holds images, as in its training. The court cases hold no images, but 896 tokens are roughly the length at which the longest third starts. That may be the reason. It was not verified.
-- **The memory in the full run.** The numbers in section 6 come from the trial with five court cases.
+- **Other tasks and other settings.** Every model ran with the code and the settings of its publisher. The two Vela models are built for short requests such as routing and safety checks. On such requests the order of the models may be another one.
+- **Why Vela with 380 million parameters is 23 points behind its smaller sibling** on the area of law. Do not read it as a verdict on the model.
+- **Why `d1-omni-600M` is weaker on long cases.** It is right in 66.5% of the shorter two thirds of the cases and in 57.5% of the longest third, which starts at about 3,600 characters. The other eight models show no clear drop. The card of the model names a context of 16,384 tokens. It also says that the text is cut to 896 tokens when a request holds images, as in its training. The court cases hold no images, but 896 tokens are roughly the length at which the longest third starts. That may be the reason. It was not verified.
 
 Checked on 25 November 2026.
 
@@ -523,4 +451,4 @@ Checked on 25 November 2026.
 | The loaders of the six models | Only run in the Jobs of the first walkthrough, see Note 6 | 25 Nov 2026 |
 | `scripts/compare_models.py` on the published answers | Run on the test machine. The output in section 6 is that run | 25 Nov 2026 |
 | `scripts/score.py` with `--ways` | Run on the test machine for all six models | 25 Nov 2026 |
-| `pplx-decider-flash` on `t4-small`, the small models on `cpu-upgrade`, `CONFIG` set to `massive_de` | Not yet run | |
+| `pplx-decider-flash` on `t4-small` | Not yet run | |
