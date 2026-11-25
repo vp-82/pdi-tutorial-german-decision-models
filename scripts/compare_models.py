@@ -4,7 +4,7 @@
 #     "datasets>=4",
 # ]
 # ///
-"""Beyond chapter 4: all models that answered the court cases, in one table.
+"""Chapter 4, section 6: all models that answered the court cases, in one table.
 
 Reads every config of the answers repo: the three ways of chapter 4 and the
 smaller decision models from scripts/evaluate_candidates.py.

@@ -5,7 +5,7 @@
 #     "huggingface_hub>=1.0",
 # ]
 # ///
-"""Beyond chapter 4: answer the court cases with other, smaller decision models.
+"""Chapter 4, section 6: answer the court cases with other, smaller decision models.
 
 Strands Decider is one decision model of many. This script runs a list of
 smaller ones over the same court cases, with the same cut and the same
@@ -14,12 +14,12 @@ can put them next to the three ways of chapter 4.
 
 Run it as a Job, from the repository root. First a trial with five cases:
 
-    hf jobs uv run --flavor l4x1 --timeout 60m \
+    hf jobs uv run --flavor l4x1 --timeout 30m \
         scripts/evaluate_candidates.py --repo YOUR_NAME/swiss-german-decisions --limit 5
 
 Then the full run, with a token that may write to the answers repo:
 
-    hf jobs uv run --flavor l4x1 --timeout 3h --secrets HF_TOKEN \
+    hf jobs uv run --flavor l4x1 --timeout 90m --secrets HF_TOKEN \
         scripts/evaluate_candidates.py --repo YOUR_NAME/swiss-german-decisions \
         --answers YOUR_NAME/swiss-german-decisions-answers
 

@@ -96,6 +96,16 @@ What Claude found while following up:
 - Most of these models bring their own code from their repo. The script starts each of them without the access token and pushes the answers itself.
 - Nobody knows yet what the hosted model costs on 1,000 court cases. The hosted script therefore runs on 100 cases first and keeps every reply, so that the full run can go on from there.
 
+## 25 November 2026: six smaller models
+
+- None of the six loaders had run when Václav started the trial. Claude does not run code from model repos on its test machine, because that machine can write to this repository. The trial with five court cases was the test.
+- Five models ran, and one failed: `d3-lite` takes its arguments by name. The Job was reported as failed, which Václav noticed first. That is intended. One failed model fails the Job, so that it cannot be overlooked.
+- The full run took about 35 minutes for six models. The accuracy on the area of law holds down to 4.5 billion parameters and falls below that. On the outcome of an appeal the small models are below the baseline.
+- Claude listed "one task, and a hard one" among the limits of the result. Václav answered that the task is hard on purpose. The chapter now says so at the start of the section.
+- Claude had told Václav that no model gets worse on long court cases. While writing the section, Claude computed it again by thirds of the length. One model does get worse. The chapter has the corrected statement.
+- The model with 4.5 billion parameters holds the accuracy, but on the same GPU it is slower than the model with 8 billion. Claude saw that only when it put the seconds next to the sizes. The saving depends on a smaller machine that nobody has tested, and the chapter says so.
+- Václav decided that the comparison becomes a section of chapter 4, and that chapter 5 asks a sharper question than the plan had: can training on the 4,000 Swiss cases lift a small model to the accuracy of the large ones?
+
 ## Observations so far
 
 To be checked against the later chapters.
