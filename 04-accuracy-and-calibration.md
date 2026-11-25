@@ -51,9 +51,25 @@ hf jobs uv run --flavor l4x1 --timeout 90m --secrets HF_TOKEN \
     --answers YOUR_NAME/swiss-german-decisions-answers
 ```
 
-For each way and split the log shows a line every 100 court cases, with the seconds per case so far, and one line when the rows are pushed.
+Expected output, the end of the log, shortened:
 
-In the first walkthrough the trial took under 5 minutes and the full run 33 minutes, which is about 45 cents on an L4. The plain model needed 0.83 seconds per court case on average, the decision model 0.39.
+```
+strands, test: 1,000 court cases
+    100 of 1,000 cases, 0.37 seconds per case
+    200 of 1,000 cases, 0.38 seconds per case
+    ...
+    900 of 1,000 cases, 0.38 seconds per case
+    1,000 of 1,000 cases, 0.39 seconds per case
+    pushed 2,000 rows to vaclavpechtor/swiss-german-decisions-answers, config strands, split test
+
+summary: {"way": "strands", "model": "StrandsAgents/strands-decider-E4B-gemma4-v2-2611", "load_seconds": 97, "gpu": "NVIDIA L4", "gpu_memory_peak_gb": 16.8}
+
+done
+```
+
+Between these lines the log also shows the progress bars of the upload and a warning from Transformers about `past_key_values`. Both can be ignored.
+
+In the first walkthrough the trial took under 5 minutes and the full run 33 minutes, which is about 45 cents on an L4. The plain model needed 0.83 seconds per court case on average, the decision model 0.39. With the cut at 25,000 characters the decision model used at most 16.8 GB of GPU memory.
 
 ## 3. Way 1 on your machine
 
@@ -281,7 +297,7 @@ The script tries 132 values between 0.25 and about 150 and keeps the best one. T
 | Step | Status | Date |
 | --- | --- | --- |
 | `scripts/evaluate_gpu.py` as a Job, trial with `--limit 20` | Confirmed in the first walkthrough, under 5 minutes | 25 Nov 2026 |
-| `scripts/evaluate_gpu.py` as a Job, full run | Confirmed in the first walkthrough, 33 minutes | 25 Nov 2026 |
+| `scripts/evaluate_gpu.py` as a Job, full run | Confirmed in the first walkthrough, 33 minutes on an L4 | 25 Nov 2026 |
 | `scripts/evaluate_hosted.py --limit 100`, then the full run | Confirmed in the first walkthrough, with the provider chosen automatically | 25 Nov 2026 |
 | Resuming `scripts/evaluate_hosted.py` | Confirmed in the first walkthrough: the full run went on from the 100 cases. Stopping in the middle was only tested with a made-up client | 25 Nov 2026 |
 | `scripts/score.py` on the published answers | Run on the test machine. The output in section 4 is that run | 25 Nov 2026 |
