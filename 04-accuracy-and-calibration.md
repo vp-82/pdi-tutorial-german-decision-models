@@ -225,20 +225,42 @@ On the outcome question there is nothing to automate. After its temperature the 
 
 ### What it cost
 
-| | Ways 2 and 3 | Way 1 |
-| --- | --- | --- |
-| What is paid | 33 minutes of an L4, about 45 cents | 1.42 million tokens, 15 cents to about 1 dollar |
-| What it covered | Two models, 1,500 court cases each | One model, 1,000 court cases |
-| Seconds per court case | 0.83 and 0.39 | 0.88 per request, four requests at a time |
+Cost per 1,000 court cases, from the runs above:
 
-For this size the two kinds of cost are close. The GPU would become cheaper per case with more cases, because loading the models is paid once.
+| | Cost | Basis |
+| --- | --- | --- |
+| Decision model on an L4 | about 9 cents | 0.39 seconds per case at $0.80 per hour |
+| Plain model on an L4 | about 18 cents | 0.83 seconds per case |
+| Hosted model | 15 cents to about 1 dollar | 1.42 million tokens, depending on the provider |
+
+The decision model and the plain model are the same size, and still one takes half the time. The reason is in how they are read. The pipeline builds one prompt per question, so the plain model reads each court case twice. The decision model reads the case once and answers both questions from it. The more questions you ask about one text, the larger this advantage becomes.
+
+Two limits apply to the table. The GPU prices hold only while the GPU is busy: loading a model and waiting are paid too. And against the cheapest provider the hosted model is not far away.
+
+### The class of hardware
+
+A service that has to answer at any time, such as a support desk or an incident line, runs around the clock. Then the price is set by the machine a model needs, not by the number of cases.
+
+| Model | What it needs | Flavour | Per hour | Per month, around the clock |
+| --- | --- | --- | --- | --- |
+| Gemma 4 E4B, plain or as a decision model | 16 GB of weights, ran here on 24 GB | `l4x1` | $0.80 | $576 |
+| Gemma 4 31B | 63 GB of weights, its card asks for 80 GB | `a100-large` | $2.50 | $1,800 |
+| For comparison: no GPU, 8 CPU cores | | `cpu-upgrade` | $0.03 | $22 |
+
+These are the prices of Jobs on 25 November 2026, for 720 hours. Read them as a snapshot. A permanent service would run on Inference Endpoints or on your own hardware, and both have their own prices.
+
+One L4 with the decision model answers about 9,000 court cases per hour. At the hosted prices above, 576 dollars buy between half a million and four million court cases. Below that volume a hosted model is cheaper than a GPU of your own that runs all month. Above it, or when the texts may not leave your own machines, the smaller model on the smaller machine wins.
 
 ### What the measurement says
 
-- On the area of law all three ways work on German court cases, with 93% to 95% right. The large hosted model is the most accurate.
-- On the outcome of an appeal none of them beats the baseline.
-- The decision model is not more accurate than the plain model it is built on. It is twice as fast, and its confidence is better as delivered.
-- With a temperature the plain model catches up on confidence. That needs 500 labelled cases, and it only holds while new cases resemble them.
+A useful way to judge a decision model: the same accuracy at lower cost is the floor, better accuracy is the ceiling.
+
+- **Against the plain model it is built on, the floor is reached.** The accuracy is the same on both questions. The decision model takes half the time, and its confidence is better as delivered.
+- **Against the hosted model, which is seven times larger, it is 1.4 points behind on the area of law.** It needs a quarter of the memory and costs less per case when the GPU is busy.
+- **The ceiling is not reached.** No way is more accurate than the large hosted model on the area of law, and on the outcome of an appeal none of the three beats the baseline.
+- **With a temperature the plain model catches up on confidence.** That needs 500 labelled cases, and it only holds while new cases resemble them.
+
+Strands Decider is one decision model of many, see Note 5. This chapter measured one, and its result says nothing about the others.
 
 ## 6. The same as a notebook
 
@@ -292,6 +314,10 @@ The splits follow time, as chapter 2 explains: calibration from 2016 and 2017, t
 
 The script tries 132 values between 0.25 and about 150 and keeps the best one. That is slower than a solver and easier to follow. If the best value lies at an edge of this range, the script says so.
 
+### Note 5: Strands Decider is one example
+
+On 25 November 2026 the Hub listed more than 1,000 models with the tag `decision-model`, from 150 million to 35 billion parameters. Several of the small ones name German among their languages, and some are built to run without a GPU. The class of hardware in section 5 is the reason why that matters.
+
 ## Tested
 
 | Step | Status | Date |
@@ -302,5 +328,6 @@ The script tries 132 values between 0.25 and about 150 and keeps the best one. T
 | Resuming `scripts/evaluate_hosted.py` | Confirmed in the first walkthrough: the full run went on from the 100 cases. Stopping in the middle was only tested with a made-up client | 25 Nov 2026 |
 | `scripts/score.py` on the published answers | Run on the test machine. The output in section 4 is that run | 25 Nov 2026 |
 | The formulas of the scores | Checked on the test machine against values worked out by hand | 25 Nov 2026 |
+| One prompt per question in the Transformers pipeline | Checked on the test machine with a request of three questions | 25 Nov 2026 |
 | `notebooks/04_accuracy_and_calibration.py` | All cells run on the test machine, also in a clean environment with `uv`. The five charts were rendered and looked at. Not opened in a browser | 25 Nov 2026 |
 | The Job on `a10g-large` | Not yet run | |
