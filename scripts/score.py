@@ -23,7 +23,7 @@ from pathlib import Path
 WAYS = {"hosted": "way 1, hosted LLM", "pipeline": "way 2, plain model", "strands": "way 3, decision model"}
 SPLITS = ["calibration", "test"]
 THRESHOLDS = [0.5, 0.8, 0.9, 0.95, 0.99]
-TEMPERATURES = [round(0.25 + 0.05 * step, 2) for step in range(196)]  # 0.25 to 10.0
+TEMPERATURES = [round(0.25 * 1.05**step, 3) for step in range(132)]  # 0.25 to about 150, in steps of 5%
 WIDTH = 30
 
 
@@ -132,6 +132,15 @@ def decided_above(points: list[tuple[float, bool]], threshold: float) -> tuple[f
     return len(decided) / len(points), (sum(decided) / len(decided) if decided else None)
 
 
+def sign_test(only_first: int, only_second: int) -> float:
+    """How likely a split at least this uneven is, if both ways are equally good."""
+    total = only_first + only_second
+    if total == 0:
+        return 1.0
+    tail = sum(math.comb(total, k) for k in range(min(only_first, only_second) + 1))
+    return min(1.0, 2 * tail / 2**total)
+
+
 def line(name: str, values: list[str], first: int = 20) -> str:
     return (f"  {name:<{first}}" + "".join(f"{value:<{WIDTH}}" for value in values)).rstrip()
 
@@ -140,13 +149,17 @@ def report(loaded: dict) -> None:
     ways = [way for way in WAYS if (way, "test") in loaded]
     if not ways:
         raise SystemExit("No answers for the test split found.")
-    questions = list(dict.fromkeys(row["question"] for row in loaded[(ways[0], "test")]))
-    cases = len({row["id"] for row in loaded[(ways[0], "test")]})
+    # The way that answered the most cases stands for the test split as a whole.
+    fullest = max(ways, key=lambda way: len(loaded[(way, "test")]))
+    questions = list(dict.fromkeys(row["question"] for row in loaded[(fullest, "test")]))
+    cases = len({row["id"] for row in loaded[(fullest, "test")]})
 
     print(f"\nAccuracy on the test split, {cases:,} court cases. In brackets the 95% interval.\n")
     print(line("", ["always the same answer"] + [WAYS[way] for way in ways]))
+    answered = [len({row["id"] for row in loaded[(way, "test")]}) for way in ways]
+    print(line("court cases answered", [""] + [f"{count:,}" for count in answered]))
     for question in questions:
-        answer, share = majority(of_question(loaded[(ways[0], "test")], question))
+        answer, share = majority(of_question(loaded[(fullest, "test")], question))
         cells = [f"{share:.1%} ({answer})"]
         for way in ways:
             rows = of_question(loaded[(way, "test")], question)
@@ -157,16 +170,50 @@ def report(loaded: dict) -> None:
     unusable = [sum(1 for row in loaded[(way, "test")] if not row["answer"]) for way in ways]
     print(line("no usable answer", [""] + [f"{count} of {len(loaded[(way, 'test')]):,}" for count, way in zip(unusable, ways)]))
 
+    print("\nWhat the ways answer on the test split, next to the correct answers.")
+    for question in questions:
+        print()
+        print(line(question, ["correct"] + [WAYS[way] for way in ways]))
+        correct = Counter(row["gold"] for row in of_question(loaded[(fullest, "test")], question))
+        given = [Counter(row["answer"] for row in of_question(loaded[(way, "test")], question)) for way in ways]
+        for answer, count in correct.most_common():
+            print(line(answer, [f"{count:,}"] + [f"{counter[answer]:,}" for counter in given]))
+
+    if len(ways) > 1:
+        print("\nCase by case: is one way right where the other is wrong?")
+        print("The last number says how likely such a split is if both ways are equally good.")
+        for question in questions:
+            print(f"\n  {question}")
+            for position, first in enumerate(ways):
+                for second in ways[position + 1 :]:
+                    one = {row["id"]: is_right(row) for row in of_question(loaded[(first, "test")], question)}
+                    two = {row["id"]: is_right(row) for row in of_question(loaded[(second, "test")], question)}
+                    shared = [case for case in one if case in two]
+                    both = sum(one[case] and two[case] for case in shared)
+                    only_one = sum(one[case] and not two[case] for case in shared)
+                    only_two = sum(two[case] and not one[case] for case in shared)
+                    neither = len(shared) - both - only_one - only_two
+                    print(
+                        f"  {WAYS[first]} and {WAYS[second]}: both right {both:,}, only the first {only_one}, "
+                        f"only the second {only_two}, neither {neither}, likelihood {sign_test(only_one, only_two):.2f}"
+                    )
+
     # One temperature per way and question, fitted on the calibration split.
     temperatures = {}
     for way in ways:
         for question in questions:
             calibration = of_question(loaded.get((way, "calibration"), []), question)
             temperatures[(way, question)] = fit_temperature(calibration) if calibration else None
+            if temperatures[(way, question)] in (TEMPERATURES[0], TEMPERATURES[-1]):
+                print(f"\nNote: the temperature of {WAYS[way]} for {question} lies at the edge of the range tried.")
 
     print("\nCalibration on the test split. The gap is the expected calibration error, in percentage points.")
     for question in questions:
         print(f"\n  {question:<46}{'confidence':<14}{'right':<10}{'gap':<8}Brier")
+        # For comparison: always the most frequent answer, with its share as the confidence.
+        _, share = majority(of_question(loaded[(fullest, "test")], question))
+        constant = share * (1 - share) ** 2 + (1 - share) * share**2
+        print(f"  {'always the same answer':<46}{share:<14.1%}{share:<10.1%}{0.0:<8.1f}{constant:.3f}")
         for way in ways:
             rows = of_question(loaded[(way, "test")], question)
             versions = [("as stated" if way == "hosted" else "as it is", rows)]
