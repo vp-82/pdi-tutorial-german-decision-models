@@ -498,7 +498,7 @@ The code of the six repos was not reviewed for this tutorial. The script therefo
 
 - **Their training data.** If Swiss court decisions were part of it, a model looks better here than it is. Note 1 says the same for Strands Decider.
 - **Their licences, beyond the name.** The cards of the two Vela models, of `d3-lite` and of `pplx-decider-flash` state Apache 2.0. The two Liquid models have a licence of their own, which sets conditions for commercial use. Read the licence before you use a model in a product.
-- **Why `d1-omni-600M` is weaker on long cases.** The longest third starts at about 3,600 characters. The card of the model names a context of 16,384 tokens, so the limit of the model is not the reason. Whether its code shortens the input before that was not looked at.
+- **Why `d1-omni-600M` is weaker on long cases.** The longest third starts at about 3,600 characters. The card of the model names a context of 16,384 tokens. It also says that the text is cut to 896 tokens when a request holds images, as in its training. The court cases hold no images, but 896 tokens are roughly the length at which the longest third starts. That may be the reason. It was not verified.
 - **The memory in the full run.** The numbers in section 6 come from the trial with five court cases.
 
 Checked on 25 November 2026.
