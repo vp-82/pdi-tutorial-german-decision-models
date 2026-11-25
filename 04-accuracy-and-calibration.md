@@ -497,8 +497,8 @@ The code of the six repos was not reviewed for this tutorial. The script therefo
 ### Note 7: What was not checked for the six models
 
 - **Their training data.** If Swiss court decisions were part of it, a model looks better here than it is. Note 1 says the same for Strands Decider.
-- **Their licences.** Every repo states its own. Read it before you use a model in a product.
-- **Why `d1-omni-600M` is weaker on long cases.** The longest third starts at about 3,600 characters. Whether the code of the model shortens its input was not looked at.
+- **Their licences, beyond the name.** The cards of the two Vela models, of `d3-lite` and of `pplx-decider-flash` state Apache 2.0. The two Liquid models have a licence of their own, which sets conditions for commercial use. Read the licence before you use a model in a product.
+- **Why `d1-omni-600M` is weaker on long cases.** The longest third starts at about 3,600 characters. The card of the model names a context of 16,384 tokens, so the limit of the model is not the reason. Whether its code shortens the input before that was not looked at.
 - **The memory in the full run.** The numbers in section 6 come from the trial with five court cases.
 
 Checked on 25 November 2026.
