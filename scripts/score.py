@@ -27,13 +27,26 @@ TEMPERATURES = [round(0.25 * 1.05**step, 3) for step in range(132)]  # 0.25 to a
 WIDTH = 30
 
 
-def load_answers(answers: str | None, folder: str | None) -> dict:
-    """All answers that exist, as {(way, split): rows}. The probabilities are parsed."""
+def title(way: str) -> str:
+    """The name of a way in the tables. A config that is not one of the three ways keeps its own name."""
+    return WAYS.get(way, way)
+
+
+def load_answers(answers: str | None, folder: str | None, ways: list[str] | None = None) -> dict:
+    """Answers as {(way, split): rows}, with the probabilities parsed.
+
+    By default the three ways of chapter 4. Pass a list of config names for others,
+    or an empty list for every config that exists.
+    """
     from datasets import get_dataset_config_names, get_dataset_split_names, load_dataset
 
     loaded = {}
     configs = None if folder else get_dataset_config_names(answers)
-    for way in WAYS:
+    if ways is None:
+        ways = list(WAYS)
+    elif not ways:
+        ways = sorted(path.name for path in Path(folder).iterdir() if path.is_dir()) if folder else configs
+    for way in ways:
         for split in SPLITS:
             if folder:
                 path = Path(folder) / way / f"{split}.parquet"
@@ -157,7 +170,7 @@ def line(name: str, values: list[str], first: int = 20) -> str:
 
 
 def report(loaded: dict) -> None:
-    ways = [way for way in WAYS if (way, "test") in loaded]
+    ways = [way for way, split in loaded if split == "test"]
     if not ways:
         raise SystemExit("No answers for the test split found.")
     # The way that answered the most cases stands for the test split as a whole.
@@ -166,7 +179,7 @@ def report(loaded: dict) -> None:
     cases = len({row["id"] for row in loaded[(fullest, "test")]})
 
     print(f"\nAccuracy on the test split, {cases:,} court cases. In brackets the 95% interval.\n")
-    print(line("", ["always the same answer"] + [WAYS[way] for way in ways]))
+    print(line("", ["always the same answer"] + [title(way) for way in ways]))
     answered = [len({row["id"] for row in loaded[(way, "test")]}) for way in ways]
     print(line("court cases answered", [""] + [f"{count:,}" for count in answered]))
     for question in questions:
@@ -184,7 +197,7 @@ def report(loaded: dict) -> None:
     print("\nWhat the ways answer on the test split, next to the correct answers.")
     for question in questions:
         print()
-        print(line(question, ["correct"] + [WAYS[way] for way in ways]))
+        print(line(question, ["correct"] + [title(way) for way in ways]))
         correct = Counter(row["gold"] for row in of_question(loaded[(fullest, "test")], question))
         given = [Counter(row["answer"] for row in of_question(loaded[(way, "test")], question)) for way in ways]
         for answer, count in correct.most_common():
@@ -205,7 +218,7 @@ def report(loaded: dict) -> None:
                     only_two = sum(two[case] and not one[case] for case in shared)
                     neither = len(shared) - both - only_one - only_two
                     print(
-                        f"  {WAYS[first]} and {WAYS[second]}: both right {both:,}, only the first {only_one}, "
+                        f"  {title(first)} and {title(second)}: both right {both:,}, only the first {only_one}, "
                         f"only the second {only_two}, neither {neither}, likelihood {sign_test(only_one, only_two):.2f}"
                     )
 
@@ -216,7 +229,7 @@ def report(loaded: dict) -> None:
             calibration = of_question(loaded.get((way, "calibration"), []), question)
             temperatures[(way, question)] = fit_temperature(calibration) if calibration else None
             if temperatures[(way, question)] in (TEMPERATURES[0], TEMPERATURES[-1]):
-                print(f"\nNote: the temperature of {WAYS[way]} for {question} lies at the edge of the range tried.")
+                print(f"\nNote: the temperature of {title(way)} for {question} lies at the edge of the range tried.")
 
     print("\nCalibration on the test split. The gap is the expected calibration error, in percentage points.")
     for question in questions:
@@ -238,13 +251,13 @@ def report(loaded: dict) -> None:
                 confidence = sum(c for c, _ in points) / len(points)
                 right = sum(r for _, r in points) / len(points)
                 gap = calibration_error(points) * 100
-                print(f"  {WAYS[way] + ', ' + name:<46}{confidence:<14.1%}{right:<10.1%}{gap:<8.1f}{brier(points):.3f}")
+                print(f"  {title(way) + ', ' + name:<46}{confidence:<14.1%}{right:<10.1%}{gap:<8.1f}{brier(points):.3f}")
 
     print("\nDecide automatically above a confidence: the share of cases decided, and how many of those are right.")
     print("Ways 2 and 3 with their temperature, where a calibration split was answered.")
     for question in questions:
         print()
-        print(line(question, [WAYS[way] for way in ways]))
+        print(line(question, [title(way) for way in ways]))
         for threshold in THRESHOLDS:
             cells = []
             for way in ways:
@@ -260,10 +273,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--answers", help="dataset repo with the answers, YOUR_NAME/swiss-german-decisions-answers")
     parser.add_argument("--folder", help="local folder with the answers, for example build/answers")
+    parser.add_argument("--ways", help="config names separated by commas, the default is the three ways of chapter 4")
     args = parser.parse_args()
     if bool(args.answers) == bool(args.folder):
         parser.error("give either --answers or --folder")
-    report(load_answers(args.answers, args.folder))
+    report(load_answers(args.answers, args.folder, args.ways.split(",") if args.ways else None))
 
 
 if __name__ == "__main__":

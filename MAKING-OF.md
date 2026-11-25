@@ -91,6 +91,9 @@ What Claude found while following up:
 - The first full run fitted a temperature of exactly 10.00, the upper edge of the range Claude's script tried. Claude noticed the round number in Václav's output, widened the range and found 13.01. The script now says when a fit lands on an edge.
 - The answers repo is public, so Claude could read the results from the Hub. Václav no longer had to paste them.
 - The result was not the one the plan had hoped for. On the outcome of an appeal no way beats "always dismissed", and the decision model is not more accurate than the plain model it is built on. The chapter says so.
+- Claude had written that the result was "not the one the plan hoped for". Václav answered with a better frame: the same accuracy at lower cost is the floor, better accuracy is the ceiling. By that measure the decision model reaches the floor against the plain model. The chapter now uses his frame.
+- He also asked how much smaller the decision model is. It is not smaller at all than the plain model, and that led to the next question: are there smaller ones? Claude had treated Strands Decider as the decision model. The Hub lists more than 1,000 under that tag, down to 150 million parameters. A script for six of them followed.
+- Most of these models bring their own code from their repo. The script starts each of them without the access token and pushes the answers itself.
 - Nobody knows yet what the hosted model costs on 1,000 court cases. The hosted script therefore runs on 100 cases first and keeps every reply, so that the full run can go on from there.
 
 ## Observations so far

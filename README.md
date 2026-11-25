@@ -70,6 +70,8 @@ scripts/
   evaluate_gpu.py              chapter 4, ways 2 and 3 on every court case, runs as a GPU Job
   evaluate_hosted.py           chapter 4, way 1 on the test split
   score.py                     chapter 4, accuracy and calibration
+  evaluate_candidates.py       beyond chapter 4, smaller decision models on the same court cases
+  compare_models.py            beyond chapter 4, all models in one table
 notebooks/
   01_first_decision.py         chapter 1, opens with uvx marimo edit --sandbox
   02_build_the_dataset.py      chapter 2, opens the same way
