@@ -63,11 +63,11 @@ CANDIDATES = {
     "vela-pico-150m": {"repo": "vllm-sr/vela3.1-pico-150m", "loader": "vela", "requires": VELA},
     "vela-pico-380m": {"repo": "vllm-sr/vela3.1-pico-380m", "loader": "vela", "requires": VELA},
     "d1-omni-600m": {"repo": "LiquidAI/d1-omni-600M", "loader": "automodel", "dtype": "float16", "requires": LIQUID},
-    "d3-lite": {"repo": "vllm-sr/d3-lite", "loader": "automodel", "requires": D3},
+    "d3-lite": {"repo": "vllm-sr/d3-lite", "loader": "automodel-named", "requires": D3},
     "d1-2b": {"repo": "LiquidAI/d1-2B", "loader": "automodel", "dtype": "bfloat16", "requires": LIQUID},
     "pplx-flash": {"repo": "perplexity-ai/pplx-decider-flash-v1.2", "loader": "pplx", "requires": PPLX},
 }
-REQUIRES = {"vela": VELA, "automodel": LIQUID, "pplx": PPLX, "pipeline": PLAIN}
+REQUIRES = {"vela": VELA, "automodel": LIQUID, "automodel-named": D3, "pplx": PPLX, "pipeline": PLAIN}
 
 
 def label(value) -> str:
@@ -150,7 +150,7 @@ def load_vela(repo: str, dtype: str | None):
     return lambda state, questions: model.system_one(state, questions)["answers"]
 
 
-def load_automodel(repo: str, dtype: str | None):
+def load_automodel(repo: str, dtype: str | None, named: bool = False):
     import torch
     from transformers import AutoModel
 
@@ -161,10 +161,15 @@ def load_automodel(repo: str, dtype: str | None):
     model = AutoModel.from_pretrained(repo, **options).to(device)
 
     def decide(state: str, questions: dict) -> dict:
-        result = model.system_one(state, questions)
+        # Some models take the state and the questions only by name.
+        result = model.system_one(state=state, questions=questions) if named else model.system_one(state, questions)
         return result.get("answers", result)
 
     return decide
+
+
+def load_automodel_named(repo: str, dtype: str | None):
+    return load_automodel(repo, dtype, named=True)
 
 
 def load_pplx(repo: str, dtype: str | None):
@@ -191,7 +196,13 @@ def load_pipeline(repo: str, dtype: str | None):
     return lambda state, questions: pipe({"state": state, "questions": questions})
 
 
-LOADERS = {"vela": load_vela, "automodel": load_automodel, "pplx": load_pplx, "pipeline": load_pipeline}
+LOADERS = {
+    "vela": load_vela,
+    "automodel": load_automodel,
+    "automodel-named": load_automodel_named,
+    "pplx": load_pplx,
+    "pipeline": load_pipeline,
+}
 
 
 def run_candidate(name: str, repo: str, loader: str, dtype: str | None, work: Path) -> None:
