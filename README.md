@@ -66,6 +66,9 @@ scripts/
   three_ways_hosted.py         chapter 3, way 1, a hosted LLM writes JSON
   three_ways_gpu.py            chapter 3, ways 2 and 3, runs as a GPU Job
   three_ways_compare.py        chapter 3, the three ways side by side
+  evaluate_gpu.py              chapter 4, ways 2 and 3 on every court case, runs as a GPU Job
+  evaluate_hosted.py           chapter 4, way 1 on the test split
+  score.py                     chapter 4, accuracy and calibration
 notebooks/
   01_first_decision.py         chapter 1, opens with uvx marimo edit --sandbox
   02_build_the_dataset.py      chapter 2, opens the same way

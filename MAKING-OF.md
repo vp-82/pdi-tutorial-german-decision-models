@@ -84,6 +84,12 @@ What Claude found while following up:
 - Václav asked whether a library like pydantic could have forced the right answer. It cannot, but a schema enforced by the provider can. The answer became a section of the chapter, and it connects the first way to the second. His run with a schema confirmed it: the form was repaired, no answer changed, and the stated confidence still had no fixed meaning.
 - The chapter 2 notebook was added the same day. It shows that the first 500 usable cases of a source file come from one court.
 
+## 25 November 2026: chapter 4 starts with its scripts
+
+- Václav kept chapter 4 to the German court cases. The comparison of German and English on a second dataset was dropped, so that the chapter does not carry two questions.
+- As in chapter 3, the scripts come before the text. Claude tested the evaluation on CPU with a small model on 25 court cases, the hosted way with a made-up client, and the formulas of the scores on values with known results. No real answer of the three systems exists yet.
+- Nobody knows yet what the hosted model costs on 1,000 court cases. The hosted script therefore runs on 100 cases first and keeps every reply, so that the full run can go on from there.
+
 ## Observations so far
 
 To be checked against the later chapters.
