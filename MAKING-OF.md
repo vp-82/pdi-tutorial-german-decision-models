@@ -84,6 +84,30 @@ What Claude found while following up:
 - Václav asked whether a library like pydantic could have forced the right answer. It cannot, but a schema enforced by the provider can. The answer became a section of the chapter, and it connects the first way to the second. His run with a schema confirmed it: the form was repaired, no answer changed, and the stated confidence still had no fixed meaning.
 - The chapter 2 notebook was added the same day. It shows that the first 500 usable cases of a source file come from one court.
 
+## 25 November 2026: chapter 4 starts with its scripts
+
+- Václav kept chapter 4 to the German court cases. The comparison of German and English on a second dataset was dropped, so that the chapter does not carry two questions.
+- As in chapter 3, the scripts come before the text. Claude tested the evaluation on CPU with a small model on 25 court cases, the hosted way with a made-up client, and the formulas of the scores on values with known results. No real answer of the three systems exists yet.
+- The first full run fitted a temperature of exactly 10.00, the upper edge of the range Claude's script tried. Claude noticed the round number in Václav's output, widened the range and found 13.01. The script now says when a fit lands on an edge.
+- The answers repo is public, so Claude could read the results from the Hub. Václav no longer had to paste them.
+- The result was not the one the plan had hoped for. On the outcome of an appeal no way beats "always dismissed", and the decision model is not more accurate than the plain model it is built on. The chapter says so.
+- Claude had written that the result was "not the one the plan hoped for". Václav answered with a better frame: the same accuracy at lower cost is the floor, better accuracy is the ceiling. By that measure the decision model reaches the floor against the plain model. The chapter now uses his frame.
+- He also asked how much smaller the decision model is. It is not smaller at all than the plain model, and that led to the next question: are there smaller ones? Claude had treated Strands Decider as the decision model. The Hub lists more than 1,000 under that tag, down to 150 million parameters. A script for six of them followed.
+- Most of these models bring their own code from their repo. The script starts each of them without the access token and pushes the answers itself.
+- Nobody knows yet what the hosted model costs on 1,000 court cases. The hosted script therefore runs on 100 cases first and keeps every reply, so that the full run can go on from there.
+
+## 25 November 2026: six smaller models
+
+- None of the six loaders had run when Václav started the trial. Claude does not run code from model repos on its test machine, because that machine can write to this repository. The trial with five court cases was the test.
+- Five models ran, and one failed: `d3-lite` takes its arguments by name. The Job was reported as failed, which Václav noticed first. That is intended. One failed model fails the Job, so that it cannot be overlooked.
+- The full run took about 35 minutes for six models. The accuracy on the area of law holds down to 4.5 billion parameters and falls below that. On the outcome of an appeal the small models are below the baseline.
+- Claude listed "one task, and a hard one" among the limits of the result. Václav answered that the task is hard on purpose. The chapter now says so at the start of the section.
+- Claude had told Václav that no model gets worse on long court cases. While writing the section, Claude computed it again by thirds of the length. One model does get worse. The chapter has the corrected statement.
+- The model with 4.5 billion parameters holds the accuracy, but on the same GPU it is slower than the model with 8 billion. Claude saw that only when it put the seconds next to the sizes. The saving depends on a smaller machine that nobody has tested, and the chapter says so.
+- Václav decided that the comparison becomes a section of chapter 4, and that chapter 5 asks a sharper question than the plan had: can training on the 4,000 Swiss cases lift a small model to the accuracy of the large ones?
+- The section came out with 159 lines and two Jobs, and Claude's outline for chapter 5 had six steps. Václav reminded Claude of the goal: learning and an introduction to decision models and Hugging Face, not a high accuracy. He would rather extend the tutorial when real questions come than spend effort on a direction that may be too deep.
+- So the section was cut to about half. Students read the table of nine models from the published answers with one command, and the two Jobs are optional. Chapter 5 will ask what training changes, with one model, one route and one run.
+
 ## Observations so far
 
 To be checked against the later chapters.
