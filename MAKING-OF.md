@@ -117,7 +117,7 @@ What Claude found while following up:
 - Václav could not keep his laptop open for 70 minutes. He did not have to: a Job started with `--detach` runs on without the laptop. Claude could not start the Jobs itself. Its session has no login for his account, and a token does not belong into a chat.
 - The six Jobs ran for 236 minutes together, about 3 dollars. What they showed: two passes are better than one for all three seeds. The larger model is not better. The lower learning rate is worse. The outcome of an appeal stays at the baseline in every run.
 - Claude had expected the trained model to fail on any question it was not trained on. It named the right department for all five messages of chapter 1, in all five runs. It did fail on the yes-or-no question and on the scale, where it gives the same answer every time.
-- One mistake in the process: Claude pushed the exploration script to the branch of a pull request that Václav had merged 17 minutes before, and told him that GitHub was slow to show the commit. The script reached `main` only through a pull request of its own.
+- One mistake in the process: Claude pushed the exploration script to the branch of a pull request that Václav had merged 17 minutes before. It saw that the page did not show the commit, reported that as an oddity and did not look further. The script reached `main` only through a pull request of its own.
 
 ## Observations so far
 
