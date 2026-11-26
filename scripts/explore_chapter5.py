@@ -29,6 +29,14 @@ touched here, so that it can give the final number of chapter 5 once.
 A run with a decision model also answers the five messages of chapter 1 at the
 end. They ask other questions than the court cases.
 
+A second group of runs tests a teaser for the start of the tutorial: a short
+training that a reader can watch in a few minutes.
+
+    teaser-a, teaser-b, teaser-c   three identical runs: 100 steps on 800 cases
+    teaser-50, teaser-200          the same with 50 and with 200 steps
+    small-untrained                the same model without training, read through
+                                   the decision pipeline of Transformers
+
 The result of a run is one JSON file in the results repo: runs/NAME.json.
 The training runs in a process of its own, without the access token.
 """
@@ -58,10 +66,16 @@ RUNS = {
     "small-low-rate": {"kind": "decider", "model": SMALL, "rate": 2e-5, "seed": 3407},
     "large": {"kind": "decider", "model": "unsloth/Qwen3.5-2B", "rate": 2e-4, "seed": 3407},
     "classifier": {"kind": "classifier", "model": "jhu-clsp/mmBERT-base", "rate": 3e-5, "seed": 3407},
+    "small-untrained": {"kind": "readout", "model": SMALL, "seed": 3407},
 }
+# The teaser: one short pass with a learning rate that falls to zero, as a reader would run it.
+TEASER = {"kind": "decider", "model": SMALL, "rate": 2e-4, "seed": 3407, "schedule": "cosine"}
+for _name, _steps in {"teaser-a": 100, "teaser-b": 100, "teaser-c": 100, "teaser-50": 50, "teaser-200": 200}.items():
+    RUNS[_name] = {**TEASER, "measure_at": str(_steps), "train_rows": _steps * CASES_PER_STEP}
 REQUIREMENTS = {
     "decider": ["unsloth", "datasets"],
     "classifier": ["transformers", "torch", "datasets", "accelerate"],
+    "readout": ["transformers>=5.23", "torch", "datasets", "accelerate"],
 }
 
 # The questions and the five messages of chapter 1, as in scripts/three_ways_gpu.py.
@@ -179,6 +193,14 @@ def score(kind: str, golds: list, answers: list, confidences: list[float], p_tru
     return result
 
 
+def first_right(collected: dict, count: int = 100) -> dict:
+    """The share right among the first cases only, which is what a reader of the teaser would see."""
+    return {
+        name: round(sum(a == g for a, g in zip(e["answer"][:count], e["gold"][:count])) / min(count, len(e["gold"])), 3)
+        for name, e in collected.items()
+    }
+
+
 def show(point: dict) -> None:
     parts = [f"step {point['step']:>5}, {point['cases_seen']:>5} cases"]
     for name, numbers in point["questions"].items():
@@ -217,9 +239,11 @@ def run_decider(args, work: Path, run: dict, result: dict) -> None:
     )
 
     set_seed(run["seed"])
+    start = time.time()
     model, tokenizer = FastDecisionModel.from_pretrained(
         model_name=run["model"], max_seq_length=args.max_length, load_in_4bit=False
     )
+    result["load_seconds"] = round(time.time() - start)
     result["parameters_billion"] = round(sum(p.numel() for p in model.parameters()) / 1e9, 2)
     model = FastDecisionModel.get_peft_model(model, r=16, lora_alpha=16, random_state=run["seed"])
 
@@ -257,6 +281,7 @@ def run_decider(args, work: Path, run: dict, result: dict) -> None:
             "questions": {
                 name: score(e["kind"], e["gold"], e["answer"], e["top"], e["true"]) for name, e in collected.items()
             },
+            "first_100_right": first_right(collected),
         }
 
     class Measure(TrainerCallback):
@@ -273,7 +298,7 @@ def run_decider(args, work: Path, run: dict, result: dict) -> None:
         warmup_steps=min(10, max(checkpoints) // 10),
         max_steps=max(checkpoints),
         learning_rate=run["rate"],
-        lr_scheduler_type="constant_with_warmup",
+        lr_scheduler_type=run.get("schedule", "constant_with_warmup"),
         weight_decay=0.01,
         bf16=gpu and torch.cuda.is_bf16_supported(),
         fp16=gpu and not torch.cuda.is_bf16_supported(),
@@ -432,7 +457,67 @@ def run_classifier(args, work: Path, run: dict, result: dict) -> None:
     )
 
 
-RUNNERS = {"decider": run_decider, "classifier": run_classifier}
+# ----- the plain model without training, read through the decision pipeline of Transformers -----
+
+
+def run_readout(args, work: Path, run: dict, result: dict) -> None:
+    import torch
+    import transformers
+    from transformers import AutoModelForCausalLM, AutoTokenizer, pipeline
+
+    gpu = torch.cuda.is_available()
+    result.update(transformers=transformers.__version__, hardware=torch.cuda.get_device_name(0) if gpu else "no GPU")
+    start = time.time()
+    tokenizer = AutoTokenizer.from_pretrained(run["model"])
+    model = AutoModelForCausalLM.from_pretrained(run["model"], dtype=torch.bfloat16 if gpu else torch.float32)
+    pipe = pipeline("decision", model=model, tokenizer=tokenizer, device="cuda" if gpu else "cpu")
+    result.update(
+        load_seconds=round(time.time() - start),
+        parameters_billion=round(sum(p.numel() for p in model.parameters()) / 1e9, 2),
+    )
+    save(work, result)
+
+    validation = cases(args.repo, "calibration", args.validation)
+    collected, problems = {}, 0
+    start = time.time()
+    for row in validation:
+        questions, gold = parsed(row["questions"]), parsed(row["gold"])
+        try:
+            answers = pipe({"state": row["state"][:MAX_STATE_CHARS], "questions": questions})
+        except Exception as error:
+            problems += 1
+            result.setdefault("first_problem", short(error))
+            answers = {}
+        for name, question in questions.items():
+            answer = answers.get(name) or {}
+            entry = collected.setdefault(name, {"kind": question["type"], "gold": [], "answer": [], "top": [], "true": []})
+            entry["gold"].append(gold[name])
+            if question["type"] == "noul":
+                yes = float(answer.get("noul", 0.0))
+                entry["answer"].append(yes > 0.5 if answer else None)
+                entry["top"].append(max(yes, 1 - yes))
+                entry["true"].append(yes)
+            else:
+                probabilities = answer.get("probabilities") or {}
+                entry["answer"].append(answer.get("choice"))
+                entry["top"].append(max(probabilities.values()) if probabilities else 0.0)
+                entry["true"].append(0.0)
+    seconds = time.time() - start
+    point = {
+        "step": 0,
+        "cases_seen": 0,
+        "validation_cases": len(validation),
+        "seconds_per_case": round(seconds / len(validation), 3),
+        "without_answer": problems,
+        "questions": {name: score(e["kind"], e["gold"], e["answer"], e["top"], e["true"]) for name, e in collected.items()},
+        "first_100_right": first_right(collected),
+    }
+    result["checkpoints"].append(point)
+    result["gpu_memory_peak_gb"] = round(torch.cuda.max_memory_allocated() / 1e9, 1) if gpu else None
+    show(point)
+
+
+RUNNERS = {"decider": run_decider, "classifier": run_classifier, "readout": run_readout}
 
 CARD = """---
 viewer: false
@@ -477,9 +562,9 @@ def main() -> None:
     parser.add_argument("--private", action="store_true", help="create the results repo as private")
     parser.add_argument("--repo", default=DATASET, help="the dataset of chapter 2")
     parser.add_argument("--model", help="another model than the run names, for a trial")
-    parser.add_argument("--rows", type=int, default=4000, help="training cases")
+    parser.add_argument("--rows", type=int, help="training cases, 4,000 unless the run says otherwise")
     parser.add_argument("--validation", type=int, default=500, help="cases of the calibration split to measure on")
-    parser.add_argument("--checkpoints", default=CHECKPOINTS, help="steps of 8 cases at which to measure, the last one ends the run")
+    parser.add_argument("--checkpoints", help="steps of 8 cases at which to measure, the last one ends the run")
     parser.add_argument("--max-length", type=int, default=4096, help="tokens per case")
     parser.add_argument("--minutes", type=int, default=105, help="time limit for the training process")
     parser.add_argument("--work", help="folder for the result, kept when given")
@@ -489,6 +574,9 @@ def main() -> None:
     run = dict(RUNS[args.run])
     if args.model:
         run["model"] = args.model
+    args.rows = args.rows or run.get("train_rows", 4000)
+    args.checkpoints = args.checkpoints or run.get("measure_at", CHECKPOINTS)
+    run.update(train_rows=args.rows, measure_at=args.checkpoints)
 
     if args.inside:
         work = Path(args.work)
