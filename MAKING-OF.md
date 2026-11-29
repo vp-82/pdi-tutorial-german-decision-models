@@ -138,6 +138,7 @@ What Claude found while following up:
 - Václav asked whether anything shows which GPU is delivered faster. Nothing published does, so three tiny Jobs measured it for one moment: a T4 and an A10G started within 12 seconds, an L4 after almost two minutes, while another L4 Job had been waiting for 27 minutes. Reading the result also showed that the tool records how long every Job waited. Claude had estimated the waits from time stamps in the logs until then.
 - The recorded waits corrected several of those estimates. The run that Claude had called "under 6 minutes" was 1 minute for one Job and 8 for the other. On 26 November, with six Jobs at once, the last one had waited 114 minutes. And each of the three times another kind of GPU was used, it started within seconds. Václav decided to test a fallback on another GPU and asked for a short note on what these GPUs are.
 - The fallback held. On an A10G both Jobs started within 11 seconds and gave the same counts, 63 of 100 before the training and 93 after, for about 3 cents more. The A10G was not faster. The box in chapter 0 now names it as the way out when an L4 does not come.
+- Claude asked whether the teaser should start on the A10G at once, for about 3 cents more. Václav's answer became a rule for the tutorial: a cost far below 20 dollars does not matter, the experience does. The teaser now starts on the A10G, and the L4 is the fallback.
 
 ## Observations so far
 

@@ -18,13 +18,13 @@ Readers who know Python and git and have not yet used Hugging Face Jobs, Spaces 
 - [uv](https://docs.astral.sh/uv/) to run the scripts and notebooks. Every file declares its own dependencies, so `uv run` and `uvx marimo` need no further setup.
 - About 8 GB of free disk space and 4 GB of free memory for chapters 1 and 2.
 - From chapter 3 on, credits of about 20 to 35 US dollars on your Hugging Face account. Chapters 1 and 2 cost nothing.
-- Chapter 0 needs about 15 cents of credits.
+- Chapter 0 needs about 20 cents of credits.
 
 ## Chapters
 
 | # | Chapter | Hugging Face service | Decision-model essential | Cost | Status |
 | --- | --- | --- | --- | --- | --- |
-| 0 | [A decision model, trained in four minutes](00-teaser.md) | Jobs, Inference Providers | A probability for every allowed answer, and what training changes | about $0.15 | Scripts run twice, text new |
+| 0 | [A decision model, trained in four minutes](00-teaser.md) | Jobs, Inference Providers | A probability for every allowed answer, and what training changes | about $0.20 | Scripts run three times, text new |
 | 1 | [Explore the Hub](01-explore-the-hub.md) | Hub, model cards, tags, CLI | State, questions, the three answer types | $0 | Walked through |
 | 2 | [Publish the evaluation dataset](02-publish-the-dataset.md) | Dataset repos, cards, viewer, cache | One state, several typed questions | $0 | Walked through |
 | 3 | [Three ways to get a decision](03-three-ways-to-decide.md) | Inference Providers, Jobs | Generated text, a readout from a chat model, a trained readout | about $0.10 | Scripts run once, text new |

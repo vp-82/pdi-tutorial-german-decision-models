@@ -14,7 +14,7 @@ what it knows, and a small set of added parameters learns the task.
 
 Run it as a Job, from the repository root:
 
-    hf jobs uv run --flavor l4x1 --timeout 30m scripts/teaser_train.py
+    hf jobs uv run --flavor a10g-small --timeout 30m scripts/teaser_train.py
 
 The Job needs no access token. The dataset and the model are public, and
 nothing is uploaded. The trained model is gone when the Job ends. The result
