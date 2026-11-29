@@ -273,7 +273,7 @@ One L4 with the decision model answers about 9,000 court cases per hour. At the 
 A useful way to judge a decision model: the same accuracy at lower cost is the floor, better accuracy is the ceiling.
 
 - **Against the plain model it is built on, the floor is reached.** The accuracy is the same on both questions. The decision model takes half the time, and its confidence is better as delivered.
-- **Against the hosted model, which is seven times larger, it is 1.4 points behind on the area of law.** It needs a quarter of the memory and costs less per case when the GPU is busy.
+- **Against the hosted model, which is about four times larger, it is 1.4 points behind on the area of law.** It needs a quarter of the memory and costs less per case when the GPU is busy.
 - **The ceiling is not reached.** No way is more accurate than the large hosted model on the area of law, and on the outcome of an appeal none of the three beats the baseline.
 - **With a temperature the plain model catches up on confidence.** That needs 500 labelled cases, and it only holds while new cases resemble them.
 
