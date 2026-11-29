@@ -19,7 +19,7 @@ court cases from the dataset of chapter 2.
 
 Run it as a Job, from the repository root:
 
-    hf jobs uv run --flavor l4x1 --timeout 30m --secrets HF_TOKEN \
+    hf jobs uv run --flavor a10g-large --timeout 30m --secrets HF_TOKEN \
         scripts/three_ways_gpu.py --repo YOUR_NAME/swiss-german-decisions
 
 A Job receives only this one file. That is why the cases live here, and

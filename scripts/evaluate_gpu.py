@@ -17,7 +17,7 @@ because the machine of a Job is gone when the Job ends.
 
 Run it as a Job, from the repository root:
 
-    hf jobs uv run --flavor l4x1 --timeout 90m --secrets HF_TOKEN \
+    hf jobs uv run --flavor a10g-large --timeout 90m --secrets HF_TOKEN \
         scripts/evaluate_gpu.py --repo YOUR_NAME/swiss-german-decisions \
         --answers YOUR_NAME/swiss-german-decisions-answers
 

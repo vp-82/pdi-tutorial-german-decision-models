@@ -9,6 +9,8 @@
 | **Time** | About 20 minutes, of which 5 are waiting |
 | **Downloads** | About 1.5 GB, cached after the first run |
 
+The 100 court cases of chapter 0 came from a dataset that was built for this tutorial. In this chapter you build the same dataset yourself and publish it under your own account. From chapter 3 on, every command reads your copy.
+
 Everything in the later chapters is measured on this dataset. A mistake here would flow into every result, so this chapter builds, checks and only then publishes.
 
 ## 1. The row format
@@ -57,6 +59,8 @@ Four things about this source shape the build:
 - **The splits follow time.** Training cases end in 2015, calibration cases are from 2016 and 2017, and test cases from 2018 to 2022. A model is tested on cases newer than anything it was trained on.
 
 ### MASSIVE
+
+The second source is another kind of decision: short everyday requests with many possible answers. No later chapter depends on it. It is in the dataset for your own experiments, and an exercise at the end of chapter 4 uses it.
 
 [MASSIVE](https://huggingface.co/datasets/AmazonScience/massive) holds the same voice assistant utterances in 51 languages, under CC BY 4.0. The build uses the copy at [mteb/amazon_massive_intent](https://huggingface.co/datasets/mteb/amazon_massive_intent), which loads without a script.
 
@@ -123,7 +127,7 @@ The sample is drawn with a fixed seed, so your numbers should match these.
 - **Usable rows.** A row is usable if it is German, names one of the four areas of law, is labelled approval or dismissal, and has at least 200 characters of facts. Between a quarter and a third of the source rows pass.
 - **The majority baseline.** A model that always answers "dismissed" is right in 72.8 percent of the test cases. A model that always answers `social_law` is right in 44.9 percent. Every later result has to be read against these numbers. An accuracy of 75 percent on `approved` would be close to worthless.
 - **Text length.** The median state has about 2,700 characters, and one test case in ten exceeds 6,700. One measured row of 2,231 characters came to 990 tokens. By that ratio the median state is about 1,200 tokens and the 90th percentile about 3,000. Long documents are the stated weak spot of Strands Decider, so truncation will matter in chapter 3.
-- **Three splits, three purposes.** `train` is for fine-tuning in chapter 5. `calibration` is for fitting the model's confidence. `test` is for the final numbers and for nothing else.
+- **Three splits, three purposes.** `train` is for training: chapter 0 used 800 of its cases, and chapter 5 will use all 4,000. `calibration` is for fitting the model's confidence and for trying things out, as chapter 0 did with 100 of its cases. `test` is for the final numbers and for nothing else.
 
 ### The same step as a notebook
 
@@ -208,6 +212,14 @@ uv run scripts/check_dataset.py --repo YOUR_NAME/swiss-german-decisions
 ### A note on licences
 
 The Swiss source is CC BY-SA 4.0. Material derived from it must be shared under the same licence and must name the source. MASSIVE is CC BY 4.0 and requires attribution. The card template does both. This is a description of the licence terms, not legal advice. Read the source cards before you publish.
+
+## It depends
+
+Where does a small decision model do the work of a large LLM? This chapter adds three conditions.
+
+- **On cases with correct answers.** Without them you can neither measure a model nor train one. Here the courts have published them. In a project of your own they have to come from somewhere: from past decisions, or from people who label cases.
+- **On the baseline.** A question where one answer dominates leaves little to win. 72.8% of the appeals in the test split were dismissed, and chapter 0 showed what follows: all three systems ended where "always no" ends.
+- **On the question itself.** A dataset does not tell you in advance whether a question can be answered from the text. Chapter 4 finds that for the outcome of an appeal no system gets past the baseline.
 
 ## Done when
 
