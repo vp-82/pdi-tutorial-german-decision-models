@@ -86,8 +86,8 @@ What the two Jobs do:
 > - **How to watch it.** `hf jobs ps` lists your waiting and running Jobs. The page of each Job shows the same status. Afterwards `hf jobs inspect JOB_ID --no-truncate` shows how long the Job waited, in the column DURATIONS.
 > - **How to use the time.** Go on with section 3. A Job started with `--detach` needs neither your terminal nor your laptop.
 > - **The time limit is safe.** The wait does not count against `--timeout`. One of our Jobs waited 29 minutes with a limit of 30 and still ran to the end.
+> - **If the wait gets too long.** After ten minutes, cancel the Job with `hf jobs cancel JOB_ID` and start it again with `--flavor a10g-small` in place of `--flavor l4x1`. Both Jobs give the same results on that GPU, for about 3 cents more in total, see Note 4. In our runs every Job on an A10G started within 16 seconds.
 > - **What does not help.** We found no plan and no setting that buys a faster queue for Jobs, and the list of hardware does not show which flavour is free.
-> - **How to give up.** `hf jobs cancel JOB_ID` ends the wait.
 
 ## 3. While you wait: ask the LLM
 
@@ -258,7 +258,7 @@ Observed on 29 November 2026. Job 2 ran with Unsloth 2026.11.12 and Transformers
 
 ### Note 3: The waits we measured
 
-Hugging Face records for every Job how long it had the status Scheduling. These are the waits of all Jobs that were run for this tutorial, read on 29 November 2026.
+Hugging Face records for every Job how long it had the status Scheduling. These are the waits of all 30 Jobs that were run for this tutorial, read on 29 November 2026.
 
 | When, in UTC | Jobs started together | Flavour | Wait in Scheduling |
 | --- | --- | --- | --- |
@@ -270,10 +270,11 @@ Hugging Face records for every Job how long it had the status Scheduling. These 
 | 29 November, 09:31 | 2 | `l4x1` | 1 and 8 minutes |
 | 29 November, 10:16 | 2 | `l4x1` | 10 and 29 minutes |
 | 29 November, 10:43 | 1 of each | `t4-small`, `a10g-small`, `l4x1` | 16 seconds, 16 seconds, 1 minute 53 seconds |
+| 29 November, 11:54 | 2 | `a10g-small` | 4 and 11 seconds |
 
-The last row is a probe: three tiny Jobs that only print the time, started while the Job with the wait of 29 minutes was still waiting.
+The row of 10:43 is a probe: three tiny Jobs that only print the time, started while the Job with the wait of 29 minutes was still waiting. The last row is the two Jobs of this chapter on the A10G.
 
-Two things stand out. Many Jobs at once wait longer. And each of the three Jobs on another flavour started within seconds, on two occasions where an L4 Job was stuck. Three samples are an indication and no more.
+Two things stand out. Many Jobs at once wait longer. And each of the five Jobs on another flavour started within 16 seconds, twice while an L4 Job was stuck. Five samples on two days are an indication and no more.
 
 ### Note 4: The GPUs of this chapter
 
@@ -287,21 +288,37 @@ The T4 and the L4 are small cards that need little power and were built for runn
 
 Prices as `hf jobs hardware` listed them on 29 November 2026.
 
+The two Jobs of this chapter ran on the L4 and on the A10G. The T4 was only used for the probe in Note 3.
+
+| | `l4x1` | `a10g-small` |
+| --- | --- | --- |
+| Job 1, area of law right | 63 of 100, twice | 63 of 100 |
+| Job 2, area of law right | 93 and 92 of 100 | 93 of 100 |
+| The speeding case before and after | `penal_law` 0.90, `public_law` 0.99 | `penal_law` 0.91, `public_law` 0.99 |
+| Training, seconds per step | 2.46 | 2.35 |
+| Job 1, seconds per court case | 0.45 | 0.53 |
+| Both Jobs, run time | 7 minutes | 7.5 minutes |
+| Both Jobs, cost | about 9 cents | about 12 cents |
+
+The A10G is not faster here. Its flavour comes with 4 processor cores where `l4x1` has 8, and the model is small.
+
 ## Tested
 
 | Step | Status | Date |
 | --- | --- | --- |
 | `scripts/teaser_before.py` as a Job on `l4x1` | Run twice. 63 of 100 both times | 29 Nov 2026 |
 | `scripts/teaser_train.py` as a Job on `l4x1` | Run twice. 93 and 92 of 100 | 29 Nov 2026 |
+| Both Jobs on `a10g-small` | Run once. 63 and 93 of 100, see Note 4 | 29 Nov 2026 |
 | `scripts/teaser_llm.py` | Run twice, with the provider chosen automatically. 90 and 92 of 100 | 29 Nov 2026 |
 | The output blocks of the two Jobs in section 4 | Copied from the logs of the second run | 29 Nov 2026 |
 | The output block of the LLM in section 3 | Rebuilt from the saved replies of the second run. The terminal output was not kept, so the line with the total time is missing | 29 Nov 2026 |
 | `hf jobs logs JOB_ID` | Run for all four Jobs | 29 Nov 2026 |
 | `hf jobs ps -a` and `hf jobs cancel JOB_ID` | Not confirmed for this chapter. Taken from the help of the tool, version 2.4.0 | |
+| Cancelling a waiting Job and starting it again on `a10g-small` | Not run as one sequence. Both Jobs were started on `a10g-small` directly | 29 Nov 2026 |
 | The setup in section 1, as a new user | Not yet run. The account of the test runs was already set up | |
 | The hint for a token without access to Inference Providers | Not yet run | |
 | The cost of about 15 cents | Computed from the recorded run times, about 1.5 minutes for Job 1 and 5.5 minutes for Job 2, and from the listed prices. Not read from the billing page | 29 Nov 2026 |
 | `--steps 50` and `--steps 200` | Not run with this script. The numbers come from test runs with the same settings on 27 November | 27 Nov 2026 |
-| The waits in Note 3 | Read from the record that Hugging Face keeps for every Job, with the Python library, for all 28 Jobs | 29 Nov 2026 |
+| The waits in Note 3 | Read from the record that Hugging Face keeps for every Job, with the Python library, for all 30 Jobs | 29 Nov 2026 |
 | `hf jobs inspect JOB_ID --no-truncate` | Not confirmed in this form. `hf jobs inspect JOB_ID` was run and showed the column DURATIONS cut off, with a hint to this option | 29 Nov 2026 |
 | The wait does not count against `--timeout` | Seen once: a Job with a limit of 30 minutes waited 29 minutes, ran for 5.5 minutes and completed | 29 Nov 2026 |
