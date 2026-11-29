@@ -32,7 +32,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from evaluate_hosted import ask_with_retries
-from teaser_before import CASES, DATASET, SPLIT, load_cases, report, say, short, show_first
+from teaser_before import CASES, DATASET, SPLIT, example_of, load_cases, report, say, short, show_case
 from three_ways_hosted import MODEL, check_reply, explain, extract_json
 
 
@@ -69,16 +69,17 @@ def main() -> None:
             replies = pool.map(lambda case: ask_with_retries(case, args.model, args.provider), cases)
             for number, record in enumerate(replies, start=1):
                 records.append(record)
-                if number == 1:
-                    reply = short(record.get("reply") or record["error"], 160)
-                    correct = ", ".join(f"{name} {say(value)}" for name, value in cases[0]["gold"].items())
-                    show_first(cases[0], {"reply": reply, "correct": correct})
                 if number % 25 == 0 or number == len(cases):
                     print(f"    {number} of {len(cases)} decided, {time.time() - start:.0f} seconds", flush=True)
     except Exception as error:
         print(f"\nThe run stopped: {type(error).__name__}: {error}")
         sys.exit(explain(error, schema=True))
     seconds = time.time() - start
+
+    example = example_of(cases)
+    reply = short(records[example].get("reply") or records[example]["error"], 160)
+    correct = ", ".join(f"{name} {say(value)}" for name, value in cases[example]["gold"].items())
+    show_case(cases[example], {"reply": reply, "correct": correct})
 
     answers = {name: [] for name in cases[0]["questions"]}
     saved = []

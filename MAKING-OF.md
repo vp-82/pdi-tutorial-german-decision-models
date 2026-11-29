@@ -130,6 +130,7 @@ What Claude found while following up:
 - What the result files could not show was the wait for a GPU. Václav read it from the Jobs page: 15 to 20 minutes when six Jobs start together.
 - Decided: the teaser compares the same small model before and after training with the LLM. The two halves are two Jobs, and the LLM answers from the laptop. Each step is one short script. Without a GPU, Claude ran the two Job scripts with tiny settings and replayed the stored replies of the LLM through the third, which gave the known 91 of 100.
 - The first run on a GPU, on 29 November: the untrained model has 63 of 100 areas of law right, the trained one 93, the LLM 90. The tests had predicted 63, 92 to 94 and about 91. On the outcome both Jobs have 77 of 100, which is what always saying "dismissed" gives, and the LLM has 76.
+- The scripts print one court case with its full answer. At first that was simply the first case, a migration case whose opening line names the nationality and the ethnicity of the appellant. Václav asked what other cases there are and which one would teach something. Looking through them showed a pattern: the untrained model almost never answers "public law", 13 times in 500 cases where 161 are right. So the example became a public-law case that most readers would also get wrong: a driver who was convicted for speeding and now appeals against the withdrawal of his licence. Václav chose it because people relate to speeding.
 
 ## Observations so far
 

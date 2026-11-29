@@ -26,6 +26,7 @@ live here, and why scripts/teaser_llm.py imports them from here.
 
 import argparse
 import json
+import re
 import time
 from collections import Counter
 
@@ -36,6 +37,9 @@ CASES = 100
 MAX_STATE_CHARS = 25_000  # longer court cases are cut here, as everywhere in the tutorial
 MODEL = "unsloth/Qwen3.5-0.8B"
 PLAIN = {"law_area": "area of law", "approved": "appeal approved"}
+# The court case that every script of the teaser prints with its full answer: a driver
+# who lost his licence for speeding. Its area of law is public law.
+EXAMPLE = "724d8dc5-a2f1-4e67-b61d-919e02d2f863"
 
 
 def load_cases(repo: str, split: str, count: int) -> list[dict]:
@@ -67,18 +71,32 @@ def short(text: str, length: int = 110) -> str:
     return text if len(text) <= length else text[:length] + " ..."
 
 
+def opening(text: str, limit: int = 260) -> str:
+    """The first sentence or two of a text on one line."""
+    text = " ".join(text.split())
+    if len(text) <= limit:
+        return text
+    ends = [match.end() for match in re.finditer(r"[a-zäöüß]\.(?= [A-ZÄÖÜ])", text[:limit])]
+    return text[: ends[-1]] if ends else text[:limit] + " ..."
+
+
 def spread(chances: dict) -> str:
     """All options with their probabilities, the most likely one first."""
     ordered = sorted(chances.items(), key=lambda item: -item[1])
     return " | ".join(f"{option} {chance:.2f}" for option, chance in ordered)
 
 
-def show_first(case: dict, shown: dict) -> None:
-    """The first court case with its full answer, to show what a decision looks like."""
-    print(f'\nThe first court case: "{short(case["state"])}"')
+def show_case(case: dict, shown: dict) -> None:
+    """One court case with its full answer, to show what a decision looks like."""
+    print(f'\nOne of the court cases: "{opening(case["state"])}"')
     for name, text in shown.items():
         correct = f"   (correct: {say(case['gold'][name])})" if name in case["gold"] else ""
         print(f"    {PLAIN.get(name, name):<18}{text}{correct}", flush=True)
+
+
+def example_of(cases: list[dict]) -> int:
+    """The position of the example among the cases, or the first case if it is not among them."""
+    return next((position for position, case in enumerate(cases) if case["id"] == EXAMPLE), 0)
 
 
 def report(title: str, cases: list[dict], answers: dict, notes: list[str]) -> None:
@@ -136,6 +154,7 @@ def main() -> None:
 
     answers = {name: [] for name in cases[0]["questions"]}
     failed = 0
+    example, example_shown = example_of(cases), {}
     start = time.time()
     for number, case in enumerate(cases, start=1):
         try:
@@ -146,11 +165,12 @@ def main() -> None:
             given, shown = {}, {"problem": f"{type(error).__name__}: {short(str(error))}"}
         for name in answers:
             answers[name].append(given.get(name))
-        if number == 1:
-            show_first(case, shown)
+        if number - 1 == example:
+            example_shown = shown
         if number % 25 == 0 or number == len(cases):
             print(f"    {number} of {len(cases)} decided, {time.time() - start:.0f} seconds", flush=True)
     seconds = time.time() - start
+    show_case(cases[example], example_shown)
 
     notes = [f"{seconds / len(cases):.2f} seconds per court case"]
     if gpu:
