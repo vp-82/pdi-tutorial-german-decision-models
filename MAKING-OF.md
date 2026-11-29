@@ -119,6 +119,17 @@ What Claude found while following up:
 - Claude had expected the trained model to fail on any question it was not trained on. It named the right department for all five messages of chapter 1, in all five runs. It did fail on the yes-or-no question and on the scale, where it gives the same answer every time.
 - One mistake in the process: Claude pushed the exploration script to the branch of a pull request that Václav had merged 17 minutes before. It saw that the page did not show the commit, reported that as an oddity and did not look further. The script reached `main` only through a pull request of its own.
 
+## 26 to 29 November 2026: a teaser at the start, tested before it is written
+
+- Václav asked for a graph of what the tutorial teaches. His reason: a graph tells more than a lot of prose and can hint at didactic problems in a tutorial of several parts. Claude's first version had 17 threads. Václav said that nobody would understand it, and the second version had three strands and six chapters.
+- The graph showed what the text had hidden. No chapter answers the question in the README, English against German. The second dataset is built and never used. Chapters 2 and 3 barely build on each other.
+- Claude had been cautious about a GPU before chapter 3. Václav disagreed: you need a GPU if you want to do AI, students are excited to get their hands on one, and at this scale it costs little. He named the idea of the whole tutorial: show that decision models work and make sense in certain scenarios, compared to full LLMs. So the tutorial should lead with a strong teaser and go into the "it depends" from there.
+- Nothing was written. First came six short runs with three criteria, stated before the runs. All three were met. Three identical runs of 100 steps on 800 court cases had 91.8%, 92.0% and 92.2% of the areas of law right on 500 cases. The same model untrained had 58.8%. A run took 6 to 9 minutes and about 10 cents.
+- One correction to the story. Claude had spoken of "from guessing to about 90". The untrained model does not guess: it is above the 46.4% of the most frequent answer. The probe had shown 12 of 100 before training, measured through Unsloth. Claude reads that number as the effect of a new decision head and has not tested this.
+- Václav then gave the teaser its claim: you trained a small decision model within minutes to be on par with a real LLM. That was tested as well, with a criterion of 3 points. The hosted LLM with 31 billion parameters has 92.0% on the same 500 cases, 460 right. The three trained runs have 459 to 461 right.
+- What the result files could not show was the wait for a GPU. Václav read it from the Jobs page: 15 to 20 minutes when six Jobs start together.
+- Decided: the teaser compares the same small model before and after training with the LLM. The two halves are two Jobs, and the LLM answers from the laptop. Each step is one short script. Without a GPU, Claude ran the two Job scripts with tiny settings and replayed the stored replies of the LLM through the third, which gave the known 91 of 100.
+
 ## Observations so far
 
 To be checked against the later chapters.

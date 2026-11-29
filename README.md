@@ -74,6 +74,9 @@ scripts/
   compare_models.py            chapter 4, all models in one table
   probe_chapter5.py            preparation for chapter 5, ran once on a GPU Job
   explore_chapter5.py          preparation for chapter 5, six runs that chose its model and settings
+  teaser_llm.py                teaser, a hosted LLM decides 100 court cases
+  teaser_before.py             teaser, Job 1: a small model decides the same court cases before any training
+  teaser_train.py              teaser, Job 2: the small model after a few minutes of training
 notebooks/
   01_first_decision.py         chapter 1, opens with uvx marimo edit --sandbox
   02_build_the_dataset.py      chapter 2, opens the same way
