@@ -300,7 +300,7 @@ The two Jobs of this chapter ran on the L4 and on the A10G. The T4 was only used
 | Both Jobs, run time | 7 minutes | 7.5 minutes |
 | Both Jobs, cost | about 9 cents | about 12 cents |
 
-The A10G is not faster here. Its flavour comes with 4 processor cores where `l4x1` has 8, and the model is small.
+The A10G is not faster here. One reason may be that its flavour comes with 4 processor cores where `l4x1` has 8.
 
 ## Tested
 
