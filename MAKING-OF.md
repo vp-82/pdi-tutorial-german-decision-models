@@ -129,6 +129,7 @@ What Claude found while following up:
 - Václav then gave the teaser its claim: you trained a small decision model within minutes to be on par with a real LLM. That was tested as well, with a criterion of 3 points. The hosted LLM with 31 billion parameters has 92.0% on the same 500 cases, 460 right. The three trained runs have 459 to 461 right.
 - What the result files could not show was the wait for a GPU. Václav read it from the Jobs page: 15 to 20 minutes when six Jobs start together.
 - Decided: the teaser compares the same small model before and after training with the LLM. The two halves are two Jobs, and the LLM answers from the laptop. Each step is one short script. Without a GPU, Claude ran the two Job scripts with tiny settings and replayed the stored replies of the LLM through the third, which gave the known 91 of 100.
+- The first run on a GPU, on 29 November: the untrained model has 63 of 100 areas of law right, the trained one 93, the LLM 90. The tests had predicted 63, 92 to 94 and about 91. On the outcome both Jobs have 77 of 100, which is what always saying "dismissed" gives, and the LLM has 76.
 
 ## Observations so far
 
