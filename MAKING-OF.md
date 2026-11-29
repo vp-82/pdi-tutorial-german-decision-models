@@ -136,6 +136,7 @@ What Claude found while following up:
 - With the rerun in, Claude wrote the teaser as chapter 0 and left the other chapters as they are. Václav's go came with the remark that it can be adjusted later anyway. The output blocks of the two Jobs are copied from the logs. The block of the LLM is rebuilt from its saved replies, because the terminal output was not kept.
 - While writing, Claude found that chapter 3 already had a note on Jobs that wait for a GPU, written on 24 November. It had answered Václav's questions about the wait without that note in mind.
 - Václav asked whether anything shows which GPU is delivered faster. Nothing published does, so three tiny Jobs measured it for one moment: a T4 and an A10G started within 12 seconds, an L4 after almost two minutes, while another L4 Job had been waiting for 27 minutes. Reading the result also showed that the tool records how long every Job waited. Claude had estimated the waits from time stamps in the logs until then.
+- The recorded waits corrected several of those estimates. The run that Claude had called "under 6 minutes" was 1 minute for one Job and 8 for the other. On 26 November, with six Jobs at once, the last one had waited 114 minutes. And each of the three times another kind of GPU was used, it started within seconds. Václav decided to test a fallback on another GPU and asked for a short note on what these GPUs are.
 
 ## Observations so far
 

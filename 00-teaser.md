@@ -5,8 +5,8 @@
 | **Goal** | Train a small decision model on a rented GPU and compare it with a large LLM, before anything is explained |
 | **Hugging Face service** | Jobs, Inference Providers |
 | **Decision-model essential** | A probability for every allowed answer, and what a few minutes of training change |
-| **Cost** | About 25 cents |
-| **Time** | About 15 minutes of work, plus 5 to 30 minutes of waiting for a GPU |
+| **Cost** | About 15 cents |
+| **Time** | About 15 minutes of work, plus the wait for a GPU. In our runs that was between a few seconds and half an hour |
 | **Downloads** | None on your machine |
 
 This chapter comes before the explanations. You run three commands and get one result: a model with 0.8 billion parameters, trained for four minutes, decides Swiss court cases as well as an LLM that is about 35 times larger. The chapters after this one take that result apart.
@@ -33,7 +33,7 @@ The court cases come from a public dataset, [vaclavpechtor/swiss-german-decision
 ## 1. Set up
 
 1. Create an account at [huggingface.co/join](https://huggingface.co/join) if you do not have one.
-2. Add credits at [huggingface.co/settings/billing](https://huggingface.co/settings/billing). Jobs are paid from them. This chapter needs about 25 cents.
+2. Add credits at [huggingface.co/settings/billing](https://huggingface.co/settings/billing). Jobs are paid from them. This chapter needs about 15 cents.
 3. Install [uv](https://docs.astral.sh/uv/) and the command line tool:
 
    ```bash
@@ -66,7 +66,7 @@ hf jobs uv run --detach --flavor l4x1 --timeout 30m scripts/teaser_train.py
 
 Each command prints the id of its Job and a link to its page. Keep both ids.
 
-- **`--flavor l4x1`** picks the hardware: one Nvidia L4 with 24 GB of GPU memory, at $0.80 per hour.
+- **`--flavor l4x1`** picks the hardware: one Nvidia L4 with 24 GB of GPU memory, at $0.80 per hour. Note 4 says what the GPUs of this chapter are.
 - **`--timeout 30m`** stops a Job after 30 minutes of running, whatever happens. That caps the cost of one Job at 40 cents.
 - **`--detach`** returns at once. Without it the command stays open and prints the log as it grows.
 - **No token** is passed to the Jobs. Everything they read is public, and they upload nothing.
@@ -81,11 +81,11 @@ What the two Jobs do:
 >
 > A Job does not start at once. First its status is Scheduling: the Job is accepted and waits for a free machine of the flavour you asked for. The documentation does not describe this stage, and nothing shows how long it will take.
 >
-> - **How long it takes.** In our runs between 5 and almost 30 minutes, on the same Sunday morning. Plan for 30.
+> - **How long it takes.** On an L4, in twelve runs with one or two Jobs at a time: between 4 seconds and 29 minutes, and under 9 minutes in ten of them. Plan for 30. Note 3 lists every wait.
 > - **What it costs.** Nothing. According to the [pricing page for Jobs](https://huggingface.co/docs/hub/jobs-pricing), a Job costs money only while it is starting or running.
-> - **How to watch it.** `hf jobs ps` lists your waiting and running Jobs. The page of each Job shows the same status.
+> - **How to watch it.** `hf jobs ps` lists your waiting and running Jobs. The page of each Job shows the same status. Afterwards `hf jobs inspect JOB_ID --no-truncate` shows how long the Job waited, in the column DURATIONS.
 > - **How to use the time.** Go on with section 3. A Job started with `--detach` needs neither your terminal nor your laptop.
-> - **The time limit is safe.** The wait does not count against `--timeout`. One of our Jobs waited more than 25 minutes with a limit of 30 and still ran to the end.
+> - **The time limit is safe.** The wait does not count against `--timeout`. One of our Jobs waited 29 minutes with a limit of 30 and still ran to the end.
 > - **What does not help.** We found no plan and no setting that buys a faster queue for Jobs, and the list of hardware does not show which flavour is free.
 > - **How to give up.** `hf jobs cancel JOB_ID` ends the wait.
 
@@ -209,7 +209,7 @@ Every allowed answer has a probability, and together they are 1. The answer of t
 ## 5. What you have seen
 
 - **A small model reaches a large one.** After four minutes of training on 800 court cases, the model with 0.8 billion parameters is right as often as the LLM with 31 billion, on this question and these 100 cases. On 500 cases, measured before this chapter was written, the LLM had 460 right and three training runs 459 to 461.
-- **The training is small.** It ran for four minutes on one GPU, used 3.2 GB of GPU memory and trained 38 million of 891 million parameters. The Job cost about 10 cents.
+- **The training is small.** It ran for four minutes on one GPU, used 3.2 GB of GPU memory and trained 38 million of 891 million parameters. Job 2 ran for five and a half minutes in all, which is about 8 cents.
 - **What it taught.** Before the training the small model almost never answers `public_law`: 13 times in 500 cases, where 161 would be right. After the training it gives that answer about 160 times. The model already read German. What it mainly learned is where public law begins.
 
 ## 6. What you have not seen
@@ -258,24 +258,34 @@ Observed on 29 November 2026. Job 2 ran with Unsloth 2026.11.12 and Transformers
 
 ### Note 3: The waits we measured
 
-All on the flavour `l4x1`.
+Hugging Face records for every Job how long it had the status Scheduling. These are the waits of all Jobs that were run for this tutorial, read on 29 November 2026.
 
-| Date | Jobs started together | Wait in Scheduling |
-| --- | --- | --- |
-| 24 November 2026 | 1 | 15 minutes without starting. A Job later that day did start |
-| 27 November 2026 | 6 | 15 to 20 minutes |
-| 29 November 2026, about 09:30 UTC | 2 | Under 6 minutes |
-| 29 November 2026, about 10:15 UTC | 2 | More than 25 minutes for one of the two |
+| When, in UTC | Jobs started together | Flavour | Wait in Scheduling |
+| --- | --- | --- | --- |
+| 24 November, 08:38 | 1 | `l4x1` | Cancelled after 18 minutes without a start |
+| 24 November, 08:56 | 1 | `a10g-large` | 4 seconds |
+| 24 and 25 November | 1 at a time, 7 Jobs | `l4x1` | 4 seconds to 9 minutes |
+| 26 November, 07:41 | 6 | `l4x1` | 17 seconds, then 20, 30, 67, 103 and 114 minutes |
+| 27 November, 17:13 | 6 | `l4x1` | 3 to 15 minutes |
+| 29 November, 09:31 | 2 | `l4x1` | 1 and 8 minutes |
+| 29 November, 10:16 | 2 | `l4x1` | 10 and 29 minutes |
+| 29 November, 10:43 | 1 of each | `t4-small`, `a10g-small`, `l4x1` | 16 seconds, 16 seconds, 1 minute 53 seconds |
 
-Other flavours were compared once, with three tiny Jobs that only print the time. They were started together on 29 November 2026 at 10:43 UTC, while the L4 Job of the last row was still waiting.
+The last row is a probe: three tiny Jobs that only print the time, started while the Job with the wait of 29 minutes was still waiting.
 
-| Flavour | Price per hour | Started after |
-| --- | --- | --- |
-| `t4-small` | $0.40 | 11 seconds |
-| `a10g-small` | $1.00 | 12 seconds |
-| `l4x1` | $0.80 | 1 minute 50 seconds |
+Two things stand out. Many Jobs at once wait longer. And each of the three times that another flavour was tried, it started within seconds, twice while an L4 Job was stuck. Three samples are an indication and no more.
 
-One sample per flavour is an indication and no more. The scripts of this chapter have only run on `l4x1`.
+### Note 4: The GPUs of this chapter
+
+| Flavour | GPU | On the market since | GPU memory | Price per hour |
+| --- | --- | --- | --- | --- |
+| `t4-small` | Nvidia T4 | 2018 | 16 GB | $0.40 |
+| `l4x1` | Nvidia L4 | 2023 | 24 GB | $0.80 |
+| `a10g-small` | Nvidia A10G | 2021 | 24 GB | $1.00 |
+
+The T4 and the L4 are small cards that need little power and were built for running models. The L4 is the successor of the T4. The A10G is a larger card of the generation in between, a variant of the Nvidia A10 that cloud providers rent out. All three are far below the GPUs that large models are trained on. For this chapter that does not matter: the training peaks at 3.2 GB of GPU memory.
+
+Prices as `hf jobs hardware` listed them on 29 November 2026.
 
 ## Tested
 
@@ -290,7 +300,8 @@ One sample per flavour is an indication and no more. The scripts of this chapter
 | `hf jobs ps -a` and `hf jobs cancel JOB_ID` | Not confirmed for this chapter. Taken from the help of the tool, version 2.4.0 | |
 | The setup in section 1, as a new user | Not yet run. The account of the test runs was already set up | |
 | The hint for a token without access to Inference Providers | Not yet run | |
-| The cost of about 25 cents | Estimated from the run times in the logs and the listed prices. Not read from the billing page | |
+| The cost of about 15 cents | Computed from the recorded run times, about 1.5 minutes for Job 1 and 5.5 minutes for Job 2, and from the listed prices. Not read from the billing page | 29 Nov 2026 |
 | `--steps 50` and `--steps 200` | Not run with this script. The numbers come from test runs with the same settings on 27 November | 27 Nov 2026 |
-| The three probes in Note 3 | Run once. The start times are read from their logs, measured from the time of the start command | 29 Nov 2026 |
-| The wait does not count against `--timeout` | Seen once: a Job with a limit of 30 minutes ended about 35 minutes after its start command | 29 Nov 2026 |
+| The waits in Note 3 | Read from the record that Hugging Face keeps for every Job, with the Python library, for all 28 Jobs | 29 Nov 2026 |
+| `hf jobs inspect JOB_ID --no-truncate` | Not confirmed in this form. `hf jobs inspect JOB_ID` was run and showed the column DURATIONS cut off, with a hint to this option | 29 Nov 2026 |
+| The wait does not count against `--timeout` | Seen once: a Job with a limit of 30 minutes waited 29 minutes, ran for 5.5 minutes and completed | 29 Nov 2026 |
