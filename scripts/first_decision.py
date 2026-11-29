@@ -85,7 +85,7 @@ CASES = [
 
 def main() -> None:
     # Load the model explicitly and hand the objects to the pipeline.
-    # See chapter 1, Note 1, for why the one-line form is avoided here.
+    # See chapter 1, step 5, for why the one-line form is avoided here.
     tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
     model = AutoModelForCausalLM.from_pretrained(MODEL_ID, dtype=torch.float32)
     decide = pipeline("decision", model=model, tokenizer=tokenizer, device="cpu")
