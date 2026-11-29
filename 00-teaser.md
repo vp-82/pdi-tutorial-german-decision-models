@@ -273,7 +273,7 @@ Hugging Face records for every Job how long it had the status Scheduling. These 
 
 The last row is a probe: three tiny Jobs that only print the time, started while the Job with the wait of 29 minutes was still waiting.
 
-Two things stand out. Many Jobs at once wait longer. And each of the three times that another flavour was tried, it started within seconds, twice while an L4 Job was stuck. Three samples are an indication and no more.
+Two things stand out. Many Jobs at once wait longer. And each of the three Jobs on another flavour started within seconds, on two occasions where an L4 Job was stuck. Three samples are an indication and no more.
 
 ### Note 4: The GPUs of this chapter
 
@@ -283,7 +283,7 @@ Two things stand out. Many Jobs at once wait longer. And each of the three times
 | `l4x1` | Nvidia L4 | 2023 | 24 GB | $0.80 |
 | `a10g-small` | Nvidia A10G | 2021 | 24 GB | $1.00 |
 
-The T4 and the L4 are small cards that need little power and were built for running models. The L4 is the successor of the T4. The A10G is a larger card of the generation in between, a variant of the Nvidia A10 that cloud providers rent out. All three are far below the GPUs that large models are trained on. For this chapter that does not matter: the training peaks at 3.2 GB of GPU memory.
+The T4 and the L4 are small cards that need little power and were built for running models. The L4 is the successor of the T4. The A10G is a larger card of the generation in between, a variant of the Nvidia A10 that was made for Amazon's cloud. All three are far below the GPUs that large models are trained on. For this chapter that does not matter: the training peaks at 3.2 GB of GPU memory.
 
 Prices as `hf jobs hardware` listed them on 29 November 2026.
 
