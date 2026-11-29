@@ -1,0 +1,287 @@
+# Chapter 0: A decision model, trained in four minutes
+
+| | |
+| --- | --- |
+| **Goal** | Train a small decision model on a rented GPU and compare it with a large LLM, before anything is explained |
+| **Hugging Face service** | Jobs, Inference Providers |
+| **Decision-model essential** | A probability for every allowed answer, and what a few minutes of training change |
+| **Cost** | About 25 cents |
+| **Time** | About 15 minutes of work, plus 5 to 30 minutes of waiting for a GPU |
+| **Downloads** | None on your machine |
+
+This chapter comes before the explanations. You run three commands and get one result: a model with 0.8 billion parameters, trained for four minutes, decides Swiss court cases as well as an LLM that is about 35 times larger. The chapters after this one take that result apart.
+
+The task is the one of the whole tutorial. A court case is the facts section of a Swiss court decision, in German. Two questions are asked about it:
+
+| Question | Allowed answers |
+| --- | --- |
+| Which area of law does the case belong to? | `public_law`, `civil_law`, `penal_law`, `social_law` |
+| Does the court approve the appeal? | yes or no |
+
+A decision model does not write an answer. It gives a probability to every allowed answer.
+
+Three systems decide the same 100 court cases:
+
+| System | Size | Where it runs |
+| --- | --- | --- |
+| A large LLM, Gemma 4 31B | 31 billion parameters | At an inference provider |
+| A small model, Qwen3.5 0.8B, as it is | 0.8 billion parameters | On a GPU that you rent, Job 1 |
+| The same small model after four minutes of training | 0.8 billion parameters | On a GPU that you rent, Job 2 |
+
+The court cases come from a public dataset, [vaclavpechtor/swiss-german-decisions](https://huggingface.co/datasets/vaclavpechtor/swiss-german-decisions). Chapter 2 shows how it was built. None of the 100 cases is used for the training.
+
+## 1. Set up
+
+1. Create an account at [huggingface.co/join](https://huggingface.co/join) if you do not have one.
+2. Add credits at [huggingface.co/settings/billing](https://huggingface.co/settings/billing). Jobs are paid from them. This chapter needs about 25 cents.
+3. Install [uv](https://docs.astral.sh/uv/) and the command line tool:
+
+   ```bash
+   uv tool install huggingface_hub
+   hf --version
+   ```
+
+   Expected output: a version number, `2.4.0` at the time of writing.
+
+4. Create an access token at [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens). Give it write access to your own repositories, which chapter 2 needs, and tick "Make calls to Inference Providers".
+5. Log in and check:
+
+   ```bash
+   hf auth login
+   hf auth whoami
+   ```
+
+   `whoami` prints your user name.
+
+The token is stored on your machine. Never commit it to a repository. Chapter 1 repeats most of these steps, so skip its first section later.
+
+## 2. Start the two Jobs
+
+A [Job](https://huggingface.co/docs/huggingface_hub/guides/jobs) is a script, a kind of hardware and a time limit. Hugging Face starts a machine, runs the script and stops the machine.
+
+```bash
+hf jobs uv run --detach --flavor l4x1 --timeout 30m scripts/teaser_before.py
+hf jobs uv run --detach --flavor l4x1 --timeout 30m scripts/teaser_train.py
+```
+
+Each command prints the id of its Job and a link to its page. Keep both ids.
+
+- **`--flavor l4x1`** picks the hardware: one Nvidia L4 with 24 GB of GPU memory, at $0.80 per hour.
+- **`--timeout 30m`** stops a Job after 30 minutes of running, whatever happens. That caps the cost of one Job at 40 cents.
+- **`--detach`** returns at once. Without it the command stays open and prints the log as it grows.
+- **No token** is passed to the Jobs. Everything they read is public, and they upload nothing.
+
+What the two Jobs do:
+
+- **Job 1**, `teaser_before.py`, loads the small model as it is and lets it decide the 100 court cases. Nothing is trained.
+- **Job 2**, `teaser_train.py`, trains the same model on 800 other court cases with their correct answers, in 100 steps of 8 cases. Then it decides the same 100 court cases. This is fine-tuning: the model keeps its weights, and a small set of added parameters is trained for the task.
+
+> [!IMPORTANT]
+> **Waiting for a GPU: the status "Scheduling"**
+>
+> A Job does not start at once. First its status is Scheduling: the Job is accepted and waits for a free machine of the flavour you asked for. The documentation does not describe this stage, and nothing shows how long it will take.
+>
+> - **How long it takes.** In our runs between 5 and almost 30 minutes, on the same Sunday morning. Plan for 30.
+> - **What it costs.** Nothing. According to the [pricing page for Jobs](https://huggingface.co/docs/hub/jobs-pricing), a Job costs money only while it is starting or running.
+> - **How to watch it.** `hf jobs ps` lists your waiting and running Jobs. The page of each Job shows the same status.
+> - **How to use the time.** Go on with section 3. A Job started with `--detach` needs neither your terminal nor your laptop.
+> - **The time limit is safe.** The wait does not count against `--timeout`. One of our Jobs waited more than 25 minutes with a limit of 30 and still ran to the end.
+> - **What does not help.** We found no plan and no setting that buys a faster queue for Jobs, and the list of hardware does not show which flavour is free.
+> - **How to give up.** `hf jobs cancel JOB_ID` ends the wait.
+
+## 3. While you wait: ask the LLM
+
+The LLM does not run on a GPU of yours. [Inference Providers](https://huggingface.co/docs/inference-providers/index) routes each request to a company that serves the model, and Hugging Face bills you per token. The script sends the same 100 court cases and asks for the answers as JSON.
+
+```bash
+uv run scripts/teaser_llm.py
+```
+
+The 100 court cases are about 128,000 tokens. That costs between 1 and 10 cents, depending on the provider. Every account has monthly credits for Inference Providers, 10 cents for a free account and 2 dollars with PRO, according to the [pricing page](https://huggingface.co/docs/inference-providers/pricing).
+
+If the script stops with an error 403, your token may not call Inference Providers. Step 4 of the setup fixes that.
+
+The lines to look for, from our second run. One line with the total time is left out:
+
+```
+One of the court cases: "Sachverhalt: A. A._ überschritt am 17. August 2014 in Piotta als Führer eines Motorfahrzeugs bei einem Überholmanöver die zugelassene Geschwindigkeit von 80 km/h nach Abzug der Sicherheitsmarge um 44 km/h."
+    reply             {"law_area": {"answer": "public_law", "confidence": 1.0}, "approved": {"answer": false, "confidence": 0.9}}
+    correct           law_area public_law, approved no
+
+===== TEASER RESULT =====
+google/gemma-4-31B-it, hosted
+                      right         always the same answer
+    area of law       92 of 100     52 of 100 (social_law)
+    appeal approved   76 of 100     77 of 100 (no)
+    128,620 tokens in, 3,795 tokens out
+===== END =====
+```
+
+The script saves all replies to `build/teaser/llm.json`.
+
+## 4. Read the results
+
+Check whether the Jobs are done, then read their logs. Put the id of each Job in the place of `JOB_ID`:
+
+```bash
+hf jobs ps -a
+hf jobs logs JOB_ID
+```
+
+A log starts with more than 50 lines of package downloads. Then come warnings, among them one that no token is set. That is intended here, see Note 2. The result is at the end.
+
+The end of the log of Job 1, the small model as it is:
+
+```
+One of the court cases: "Sachverhalt: A. A._ überschritt am 17. August 2014 in Piotta als Führer eines Motorfahrzeugs bei einem Überholmanöver die zugelassene Geschwindigkeit von 80 km/h nach Abzug der Sicherheitsmarge um 44 km/h."
+    area of law       penal_law 0.90 | public_law 0.06 | civil_law 0.04 | social_law 0.00  ->  penal_law   (correct: public_law)
+    appeal approved   no 0.99 | yes 0.01  ->  no   (correct: no)
+
+===== TEASER RESULT =====
+unsloth/Qwen3.5-0.8B, untrained, on NVIDIA L4
+                      right         always the same answer
+    area of law       63 of 100     52 of 100 (social_law)
+    appeal approved   77 of 100     77 of 100 (no)
+    0.45 seconds per court case
+    2.0 GB of GPU memory at the peak
+===== END =====
+```
+
+Job 2 first prints the training, one line every 25 steps:
+
+```
+Training: 100 steps of 8 court cases, 800 cases from the split train
+    38 million of 891 million parameters are trained
+    step  25 of 100, loss 0.715, 1.9 minutes
+    step  50 of 100, loss 0.491, 2.6 minutes
+    step  75 of 100, loss 0.458, 3.3 minutes
+    step 100 of 100, loss 0.385, 4.1 minutes
+```
+
+The loss says how far the answers of the model are from the correct ones on the cases it is training on. It falls, so the model is learning. Between these lines the log also shows a banner of Unsloth, left out here.
+
+The end of the log of Job 2, the same model after the training:
+
+```
+One of the court cases: "Sachverhalt: A. A._ überschritt am 17. August 2014 in Piotta als Führer eines Motorfahrzeugs bei einem Überholmanöver die zugelassene Geschwindigkeit von 80 km/h nach Abzug der Sicherheitsmarge um 44 km/h."
+    area of law       public_law 0.99 | penal_law 0.00 | social_law 0.00 | civil_law 0.00  ->  public_law   (correct: public_law)
+    appeal approved   no 0.71 | yes 0.29  ->  no   (correct: no)
+
+===== TEASER RESULT =====
+unsloth/Qwen3.5-0.8B after 100 steps of training on 800 court cases, on NVIDIA L4
+                      right         always the same answer
+    area of law       92 of 100     52 of 100 (social_law)
+    appeal approved   77 of 100     77 of 100 (no)
+    training took 4.1 minutes, 2.46 seconds per step
+    loss 0.715 at the first report, 0.385 at the last
+    0.22 seconds per court case
+    3.2 GB of GPU memory at the peak
+===== END =====
+```
+
+Side by side:
+
+| System | Area of law right | The court case shown, correct: `public_law` |
+| --- | --- | --- |
+| The LLM, 31 billion parameters | 92 of 100 | `public_law`, and it writes a confidence of 1.0 |
+| The small model as it is | 63 of 100 | `penal_law` with a probability of 0.90 |
+| The small model after four minutes of training | 92 of 100 | `public_law` with a probability of 0.99 |
+| Always the most frequent answer, `social_law` | 52 of 100 | |
+
+Your counts can differ by a case or two. In our two runs the trained model had 93 and 92 right, the LLM 90 and 92.
+
+### The court case that is shown
+
+A driver overtakes at 44 km/h above the limit. Which area of law? Many readers would say criminal law, and so does the untrained model, with 0.90 for `penal_law`.
+
+The text goes on. The driver was already convicted for the speeding, and that was criminal law. This appeal is about something else: the road traffic office withdrew his licence, and he fights that decision. A dispute with an authority about its decision is public law. One act led to two proceedings.
+
+After four minutes of training the small model gives 0.99 to `public_law`.
+
+### How to read one line
+
+```
+    area of law       penal_law 0.90 | public_law 0.06 | civil_law 0.04 | social_law 0.00  ->  penal_law   (correct: public_law)
+```
+
+Every allowed answer has a probability, and together they are 1. The answer of the model, after the arrow, is the one with the highest probability. The LLM returns something else: one answer as text, and next to it a confidence that it writes itself.
+
+## 5. What you have seen
+
+- **A small model reaches a large one.** After four minutes of training on 800 court cases, the model with 0.8 billion parameters is right as often as the LLM with 31 billion, on this question and these 100 cases. On 500 cases, measured before this chapter was written, the LLM had 460 right and three training runs 459 to 461.
+- **The training is small.** It ran for four minutes on one GPU, used 3.2 GB of GPU memory and trained 38 million of 891 million parameters. The Job cost about 10 cents.
+- **What it taught.** Before the training the small model almost never answers `public_law`: 13 times in 500 cases, where 161 would be right. After the training it gives that answer about 160 times. The model already read German. What it mainly learned is where public law begins.
+
+## 6. What you have not seen
+
+The result holds for one question and 100 cases. Each of the following points is the subject of a later chapter.
+
+- **The second question.** On "does the court approve the appeal" all three systems have 76 or 77 of 100 right. That is what always answering "no" gives, because 77 of the 100 appeals were dismissed. The training changed nothing here. A count means something only next to such a baseline. Chapter 4 measures both questions against it.
+- **100 cases are few.** One case is one point, and the counts move from run to run. Chapter 4 measures on 1,000 cases and says how far a count can be trusted.
+- **What a probability is worth.** The trained model gave 0.99 to its answer and was right. Whether its answers with 0.99 are right 99 times out of 100 is a separate question, called calibration. The LLM wrote 1.0, and that number is text like the rest of its reply. Chapters 3 and 4.
+- **How a model decides without training.** 63 of 100 is not guessing. Chapters 1 and 3 show how a plain chat model is read as a decision model.
+- **One question against any question.** The small model was trained for these two questions. The LLM can be asked anything. Chapter 5, which is not written yet, will look at what a trained model can still do with other questions.
+- **The cost at scale.** A GPU is paid per minute, an LLM per token. Which one is cheaper depends on how many cases you have. Chapters 3 and 4.
+- **The trained model is gone.** The machine of Job 2 was stopped, and its files with it. Chapter 5 will train the model for longer and publish it.
+
+## Done when
+
+- [ ] Both Jobs ended with a block `TEASER RESULT`.
+- [ ] `build/teaser/llm.json` exists.
+- [ ] You can say what the three counts on the area of law are, and what the fourth number next to them means.
+- [ ] You can explain why the speeding case is public law.
+- [ ] You can name two things that this chapter does not show.
+
+## Extend it
+
+- Train for half as long or twice as long: add `--steps 50` or `--steps 200` to the command of Job 2. In our tests on 500 cases, 50 steps gave 86.0% and 200 steps 93.6%, against 92.0% for 100 steps.
+- Run `scripts/teaser_llm.py` a second time. Do the counts move?
+- Open `build/teaser/llm.json` and look at the confidence that the LLM writes for the second question. Which values does it use?
+
+## Notes
+
+Observations that depend on the software version. They may no longer apply when you read this.
+
+### Note 1: Job 1 and Job 2 read the model in two ways
+
+Job 1 reads the plain model through the `decision` pipeline of Transformers, which compares how strongly the model leans toward each option. Job 2 uses Unsloth. Unsloth gives the model a decision head, a small new output layer, and trains it together with an adapter.
+
+The new head knows nothing before the training. In a probe on 26 November 2026 the model had 12 of 100 areas of law right when it was read through that head before the training, on 100 other court cases. We read this as the effect of the untrained head and have not tested it further. It is the reason why "before" is measured in Job 1 and not at the start of Job 2.
+
+### Note 2: Warnings in the logs
+
+- **"You are sending unauthenticated requests to the HF Hub."** Intended. The Jobs carry no token.
+- **"`causal_conv1d_fn` is falling back to its reference PyTorch implementation."** A faster kernel is not installed. The message itself says that the result is correct and only slower.
+- **"You seem to be using the pipelines sequentially on GPU."** Job 1 decides one court case after the other. That is slower than batches and simpler to read.
+
+Observed on 29 November 2026. Job 2 ran with Unsloth 2026.11.12 and Transformers 5.17.0.
+
+### Note 3: The waits we measured
+
+All on the flavour `l4x1`.
+
+| Date | Jobs started together | Wait in Scheduling |
+| --- | --- | --- |
+| 24 November 2026 | 1 | 15 minutes without starting. A Job later that day did start |
+| 27 November 2026 | 6 | 15 to 20 minutes |
+| 29 November 2026, about 09:30 UTC | 2 | Under 6 minutes |
+| 29 November 2026, about 10:15 UTC | 2 | More than 25 minutes for one of the two |
+
+Other flavours were not compared.
+
+## Tested
+
+| Step | Status | Date |
+| --- | --- | --- |
+| `scripts/teaser_before.py` as a Job on `l4x1` | Run twice. 63 of 100 both times | 29 Nov 2026 |
+| `scripts/teaser_train.py` as a Job on `l4x1` | Run twice. 93 and 92 of 100 | 29 Nov 2026 |
+| `scripts/teaser_llm.py` | Run twice, with the provider chosen automatically. 90 and 92 of 100 | 29 Nov 2026 |
+| The output blocks of the two Jobs in section 4 | Copied from the logs of the second run | 29 Nov 2026 |
+| The output block of the LLM in section 3 | Rebuilt from the saved replies of the second run. The terminal output was not kept, so the line with the total time is missing | 29 Nov 2026 |
+| `hf jobs logs JOB_ID` | Run for all four Jobs | 29 Nov 2026 |
+| `hf jobs ps -a` and `hf jobs cancel JOB_ID` | Not confirmed for this chapter. Taken from the help of the tool, version 2.4.0 | |
+| The setup in section 1, as a new user | Not yet run. The account of the test runs was already set up | |
+| The hint for a token without access to Inference Providers | Not yet run | |
+| The cost of about 25 cents | Estimated from the run times in the logs and the listed prices. Not read from the billing page | |
+| `--steps 50` and `--steps 200` | Not run with this script. The numbers come from test runs with the same settings on 27 November | 27 Nov 2026 |
+| The wait does not count against `--timeout` | Seen once: a Job with a limit of 30 minutes ended about 35 minutes after its start command | 29 Nov 2026 |
