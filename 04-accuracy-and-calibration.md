@@ -5,11 +5,11 @@
 | **Goal** | Measure on 1,000 court cases how often each way is right, how far its confidence can be trusted, and how small a decision model can be |
 | **Hugging Face service** | Jobs, Inference Providers, a dataset repo for results |
 | **Decision-model essential** | Accuracy against a baseline, calibration, temperature, size against accuracy |
-| **Cost** | About 1 dollar |
+| **Cost** | About 2 dollars |
 | **Time** | About 1 hour, of which 45 minutes are waiting |
 | **Downloads** | None on your machine |
 
-Chapter 3 showed on seven cases what each of the three ways returns. Seven cases cannot say which way is right more often, or whose confidence means something. This chapter measures both on the test split of your dataset. It then compares six smaller decision models on the same cases.
+Chapter 0 compared three systems on 100 court cases and called the result level. Chapter 3 showed on seven cases what each of three ways returns. Neither can say which way is right more often, or whose confidence means something. This chapter measures both on the 1,000 cases of the test split of your dataset, against a baseline and with a margin. It then compares six smaller decision models on the same cases.
 
 ## 1. What is measured
 
@@ -33,10 +33,10 @@ The rows go to a dataset repo on the Hub. The machine of a Job is gone when the 
 
 ## 2. Ways 2 and 3 as a Job
 
-Start with a trial on 20 court cases per split. It takes about 5 minutes and costs about 6 cents, and it shows that the answers arrive on the Hub before a long Job depends on it.
+Start with a trial on 20 court cases per split. It takes a few minutes and costs about 10 cents, and it shows that the answers arrive on the Hub before a long Job depends on it. The Jobs run on `a10g-large`, as in chapter 3.
 
 ```bash
-hf jobs uv run --flavor l4x1 --timeout 20m --secrets HF_TOKEN \
+hf jobs uv run --flavor a10g-large --timeout 20m --secrets HF_TOKEN \
     scripts/evaluate_gpu.py --repo YOUR_NAME/swiss-german-decisions \
     --answers YOUR_NAME/swiss-german-decisions-answers --limit 20
 ```
@@ -46,12 +46,12 @@ The first lines of the log name the repo for the answers. The script creates it 
 When the trial ends with `done`, open the repo on the Hub. It has two configs, `pipeline` and `strands`, each with the splits `calibration` and `test`. Then start the full run. It replaces the answers of the trial.
 
 ```bash
-hf jobs uv run --flavor l4x1 --timeout 90m --secrets HF_TOKEN \
+hf jobs uv run --flavor a10g-large --timeout 90m --secrets HF_TOKEN \
     scripts/evaluate_gpu.py --repo YOUR_NAME/swiss-german-decisions \
     --answers YOUR_NAME/swiss-german-decisions-answers
 ```
 
-Expected output, the end of the log, shortened:
+Expected output, the end of the log, shortened. This block is from the first walkthrough, which ran on an L4. On the A10G the summary line names that GPU, and the seconds per case are about the same:
 
 ```
 strands, test: 1,000 court cases
@@ -69,7 +69,7 @@ done
 
 Between these lines the log also shows the progress bars of the upload and a warning from Transformers about `past_key_values`. Both can be ignored.
 
-In the first walkthrough the trial took under 5 minutes and the full run 33 minutes, which is about 45 cents on an L4. The plain model needed 0.83 seconds per court case on average, the decision model 0.39. With the cut at 25,000 characters the decision model used at most 16.8 GB of GPU memory.
+On the A10G the full run started after 9 seconds and took 31 minutes, which is about 80 cents. In the first walkthrough, on an L4, the trial took under 5 minutes and the full run 33 minutes. The plain model needed 0.83 seconds per court case on average there, the decision model 0.39. On the A10G it was 0.85 and 0.38. With the cut at 25,000 characters the decision model used at most 16.8 GB of GPU memory on both.
 
 ## 3. Way 1 on your machine
 
@@ -175,7 +175,22 @@ Ways 2 and 3 with their temperature, where a calibration split was answered.
   above 0.99          11% decided, 84% right        none decided                  none decided
 ```
 
-Your numbers for ways 2 and 3 should match these exactly. The models, the cases and the cut are the same, and nothing in a readout is left to chance. Way 1 can differ by a few cases.
+### The same Job on another GPU
+
+The output above is from the first walkthrough, where ways 2 and 3 ran on an L4. Your Job runs on an A10G, and your numbers for these two ways can differ from the ones above in the last digit. We ran both:
+
+| 1,000 test cases | Right on the L4 | Right on the A10G | Answers that differ |
+| --- | --- | --- | --- |
+| Plain model, area of law | 926 | 927 | 1 |
+| Plain model, outcome | 733 | 735 | 2 |
+| Decision model, area of law | 938 | 939 | 3 |
+| Decision model, outcome | 736 | 737 | 1 |
+
+The models, the cases and the cut are the same, and nothing in a readout is left to chance. But the two kinds of GPU do not compute in exactly the same way in the last digits. 97 of 100 probabilities move by less than 0.01, a few by up to 0.09. All seven answers that differ were close calls: on both GPUs the model gave its answer a probability below 0.6.
+
+In the tables of `score.py` about half of the lines for ways 2 and 3 change in the last digit. 92.6% becomes 92.7%, and one temperature moves from 2.25 to 2.36. No conclusion of this chapter changes. The text below quotes the numbers of the run on the L4.
+
+Way 1 can differ by a few cases for another reason. A hosted model can answer differently from one day to the next, and from one provider to the next.
 
 ## 5. How to read it
 
@@ -233,6 +248,8 @@ Cost per 1,000 court cases, from the runs above:
 | Plain model on an L4 | about 18 cents | 0.83 seconds per case |
 | Hosted model | 15 cents to about 1 dollar | 1.42 million tokens, depending on the provider |
 
+The two GPU rows are computed for an L4, the cheapest GPU that fits these models, with the times measured on it. Your Jobs ran on an A10G so that they start without a long wait. For a cost comparison the L4 is the right basis: a decision model in production runs all the time, so the price of the machine counts and the wait for it does not.
+
 The decision model and the plain model are the same size, and still one takes half the time. The reason is in how they are read. The pipeline builds one prompt per question, so the plain model reads each court case twice. The decision model reads the case once and answers both questions from it. The more questions you ask about one text, the larger this advantage becomes.
 
 Two limits apply to the table. The GPU prices hold only while the GPU is busy: loading a model and waiting are paid too. And against the cheapest provider the hosted model is not far away.
@@ -247,7 +264,7 @@ A service that has to answer at any time, such as a support desk or an incident 
 | Gemma 4 31B | 63 GB of weights, its card asks for 80 GB | `a100-large` | $2.50 | $1,800 |
 | For comparison: no GPU, 8 CPU cores | | `cpu-upgrade` | $0.03 | $22 |
 
-These are the prices of Jobs on 25 November 2026, for 720 hours. Read them as a snapshot. A permanent service would run on Inference Endpoints or on your own hardware, and both have their own prices.
+These are the prices of Jobs on 25 November 2026, for 720 hours. Read them as a snapshot. A permanent service would run on Inference Endpoints or on your own hardware, and both have their own prices. Chapter 6 will come back to running a model permanently.
 
 One L4 with the decision model answers about 9,000 court cases per hour. At the hosted prices above, 576 dollars buy between half a million and four million court cases. Below that volume a hosted model is cheaper than a GPU of your own that runs all month. Above it, or when the texts may not leave your own machines, the smaller model on the smaller machine wins.
 
@@ -256,7 +273,7 @@ One L4 with the decision model answers about 9,000 court cases per hour. At the 
 A useful way to judge a decision model: the same accuracy at lower cost is the floor, better accuracy is the ceiling.
 
 - **Against the plain model it is built on, the floor is reached.** The accuracy is the same on both questions. The decision model takes half the time, and its confidence is better as delivered.
-- **Against the hosted model, which is seven times larger, it is 1.4 points behind on the area of law.** It needs a quarter of the memory and costs less per case when the GPU is busy.
+- **Against the hosted model, which is about four times larger, it is 1.4 points behind on the area of law.** It needs a quarter of the memory and costs less per case when the GPU is busy.
 - **The ceiling is not reached.** No way is more accurate than the large hosted model on the area of law, and on the outcome of an appeal none of the three beats the baseline.
 - **With a temperature the plain model catches up on confidence.** That needs 500 labelled cases, and it only holds while new cases resemble them.
 
@@ -326,17 +343,17 @@ The rows are sorted by size. The last three are the ways of sections 2 and 3, as
 
 The table is one task with the settings of each publisher, and some things were not checked. Note 7 lists them.
 
-No model in this table was trained on these court cases in this tutorial. The dataset holds 4,000 training cases that no chapter has used so far. Chapter 5 asks what training changes.
+No model in this table was trained on these court cases. Chapter 0 gave a first hint of what training changes: a model with 0.8 billion parameters, trained for four minutes on 800 of the 4,000 training cases, had 92 or 93 of 100 court cases right. The ready-made model of that size in the table has 80.2%. The two numbers come from different cases, so they are a hint and not a comparison. Chapter 5 will measure a trained model on the test split.
 
 ### Run the six models yourself (optional)
 
-Two Jobs produced the answers above: a trial with five court cases and the full run. Together they take about 40 minutes and cost about 55 cents on an L4.
+Two Jobs produced the answers above: a trial with five court cases and the full run. On an L4 they took about 40 minutes together. On the A10G of the commands below that time costs about 1 dollar. The trial alone ran there in 3 minutes.
 
 ```bash
-hf jobs uv run --flavor l4x1 --timeout 30m \
+hf jobs uv run --flavor a10g-large --timeout 30m \
     scripts/evaluate_candidates.py --repo YOUR_NAME/swiss-german-decisions --limit 5
 
-hf jobs uv run --flavor l4x1 --timeout 90m --secrets HF_TOKEN \
+hf jobs uv run --flavor a10g-large --timeout 90m --secrets HF_TOKEN \
     scripts/evaluate_candidates.py --repo YOUR_NAME/swiss-german-decisions \
     --answers YOUR_NAME/swiss-german-decisions-answers
 ```
@@ -363,11 +380,21 @@ uvx marimo edit --sandbox notebooks/04_accuracy_and_calibration.py
 
 The notebook reads the answers from the Hub. It opens with the answers of the first walkthrough, so it also works before you have run anything. Put in your own repo name to see yours.
 
+## It depends
+
+Where does a small decision model do the work of a large LLM? This chapter gives the answer its numbers.
+
+- **On the question.** On the area of law every system is far above the baseline. On the outcome of an appeal none is. No choice of model helps where the text does not carry the answer.
+- **On what "as good" has to mean.** The LLM with 31 billion parameters is 1.4 points ahead of the decision model with 8 billion on the area of law, and case by case that lead is real. Whether 1.4 points matter depends on what a wrong answer costs.
+- **On whether you need a confidence.** If the sure cases are to be decided automatically and the rest by a person, the probabilities of a decision model can be used for that. The confidence that the LLM writes cannot.
+- **On the number of cases, and on where the texts may go.** Below half a million to four million court cases a month, a hosted LLM is cheaper than a GPU of your own that runs all month. Above that, or when the texts may not leave your machines, the small model on the small machine wins.
+- **On the size you take ready-made.** On this task ready-made decision models hold their accuracy down to 4.5 billion parameters and lose it below 2 billion. Chapter 0 hints that training on your own cases moves that limit, and chapter 5 will measure it.
+
 ## Done when
 
 - [ ] Your answers repo has the configs `hosted`, `pipeline` and `strands`.
 - [ ] `scripts/score.py` prints all tables for three ways.
-- [ ] Your numbers for ways 2 and 3 match the ones above.
+- [ ] Your numbers for ways 2 and 3 are within a few cases of the ones above.
 - [ ] You can explain why 73.6% on the outcome question is not a result.
 - [ ] You can say what a temperature changes and what it leaves as it is.
 - [ ] You can read the table of nine models and say at which size the accuracy on the area of law starts to fall.
@@ -437,16 +464,18 @@ Checked on 25 November 2026.
 | --- | --- | --- |
 | `scripts/evaluate_gpu.py` as a Job, trial with `--limit 20` | Confirmed in the first walkthrough, under 5 minutes | 25 Nov 2026 |
 | `scripts/evaluate_gpu.py` as a Job, full run | Confirmed in the first walkthrough, 33 minutes on an L4 | 25 Nov 2026 |
+| The full run on `a10g-large` | Run once, 31 minutes. Its answers went to a repo of their own and were compared with the published ones case by case | 29 Nov 2026 |
+| The trial with `--limit 20` on `a10g-large` | Not yet run on this flavour | |
 | `scripts/evaluate_hosted.py --limit 100`, then the full run | Confirmed in the first walkthrough, with the provider chosen automatically | 25 Nov 2026 |
 | Resuming `scripts/evaluate_hosted.py` | Confirmed in the first walkthrough: the full run went on from the 100 cases. Stopping in the middle was only tested with a made-up client | 25 Nov 2026 |
 | `scripts/score.py` on the published answers | Run on the test machine. The output in section 4 is that run | 25 Nov 2026 |
 | The formulas of the scores | Checked on the test machine against values worked out by hand | 25 Nov 2026 |
 | One prompt per question in the Transformers pipeline | Checked on the test machine with a request of three questions | 25 Nov 2026 |
 | `notebooks/04_accuracy_and_calibration.py` | All cells run on the test machine, also in a clean environment with `uv`. The five charts were rendered and looked at. Not opened in a browser | 25 Nov 2026 |
-| The Job on `a10g-large` | Not yet run | |
 | `scripts/evaluate_candidates.py` as a Job, trial with `--limit 5` | Confirmed in the first walkthrough. Five models ran, `d3-lite` failed and the script was corrected | 25 Nov 2026 |
 | `scripts/evaluate_candidates.py` as a Job, full run | Confirmed in the first walkthrough for all six models, with the timeout of 3 hours that the script named then. The 35 minutes are read from the times of the uploads to the answers repo | 25 Nov 2026 |
-| The trial after the correction, and the timeouts of 30 and 90 minutes | Not yet run | |
+| The trial after the correction, with the timeout of 30 minutes | Run once on `a10g-large`. All six models answered, in 3 minutes | 29 Nov 2026 |
+| The full run of the six models with the timeout of 90 minutes, and on `a10g-large` | Not yet run | |
 | `scripts/evaluate_candidates.py` with `--add`, `--only` and `--out` | Run on the test machine without a GPU, with a small chat model through the loader `pipeline` | 25 Nov 2026 |
 | The loaders of the six models | Only run in the Jobs of the first walkthrough, see Note 6 | 25 Nov 2026 |
 | `scripts/compare_models.py` on the published answers | Run on the test machine. The output in section 6 is that run | 25 Nov 2026 |

@@ -9,6 +9,8 @@
 | **Time** | About 30 minutes, of which 10 are waiting |
 | **Downloads** | None on your machine |
 
+Chapter 0 put a decision model next to an LLM and compared how often each was right. This chapter looks at how each of them gets to an answer in the first place.
+
 Chapter 1 made a decision with a small model on your own machine. This chapter asks three stronger systems, and each of them works in a different way. The chapter does not measure which one is best. Seven cases cannot show that, and chapter 4 does it properly. What seven cases can show is the mechanism: what each way returns, and what can go wrong with it.
 
 ## 1. The three ways
@@ -103,11 +105,9 @@ stelle: 'tiefbauamt: Strassen, Beleuchtung, öffentlicher Raum' is not one of th
 
 Your replies can differ from these. A hosted model can answer differently from one day to the next, and from one provider to the next. Section 5 comes back to what this reply shows.
 
-## 3. Ways 2 and 3: your first GPU Job
+## 3. Ways 2 and 3 as a GPU Job
 
-Both models need a GPU with 24 GB of memory. You rent one for a few minutes with a [Job](https://huggingface.co/docs/huggingface_hub/guides/jobs): a script, a kind of hardware and a time limit. Hugging Face starts a machine, runs the script and stops the machine.
-
-Jobs are paid from the credits on your account. Add some at [huggingface.co/settings/billing](https://huggingface.co/settings/billing) before you start. This chapter needs a few cents.
+Both models need a GPU with 24 GB of memory. You rent one for a few minutes with a [Job](https://huggingface.co/docs/huggingface_hub/guides/jobs), as in chapter 0. The Job costs a few cents of your credits.
 
 The hardware that matters here, as `hf jobs hardware` listed it on 24 November 2026:
 
@@ -117,34 +117,36 @@ The hardware that matters here, as `hf jobs hardware` listed it on 24 November 2
 | `a10g-large` | Nvidia A10G | 24 GB | $1.50 |
 | `l40sx1` | Nvidia L40S | 48 GB | $1.80 |
 
+This chapter uses `a10g-large`. Chapter 0 used the smaller `a10g-small`, which has 15 GB of main memory. Each of the two models here has 16 GB of weights, so this chapter takes the flavour with 46 GB of main memory. We did not try the smaller one.
+
 Start the Job:
 
 ```bash
-hf jobs uv run --flavor l4x1 --timeout 30m --secrets HF_TOKEN \
+hf jobs uv run --flavor a10g-large --timeout 30m --secrets HF_TOKEN \
     scripts/three_ways_gpu.py --repo YOUR_NAME/swiss-german-decisions
 ```
 
 What the parts mean:
 
-- **`--flavor l4x1`** picks the hardware. Without it the Job runs on a small CPU machine.
-- **`--timeout 30m`** stops the Job after 30 minutes, whatever happens. On an L4 that caps the cost at 40 cents. Always set it.
+- **`--flavor a10g-large`** picks the hardware. Without it the Job runs on a small CPU machine.
+- **`--timeout 30m`** stops the Job after 30 minutes, whatever happens. On this flavour that caps the cost at 75 cents. Always set it.
 - **`--secrets HF_TOKEN`** passes your token to the Job in encrypted form. The Job needs it if your dataset is private.
 - **`--repo`** after the script name goes to the script, not to the Job.
 
 What happens next:
 
 1. The command uploads the script to a private bucket named `jobs-artifacts` in your account. A Job receives only this one file. Then it prints the id of the Job and a link to its page.
-2. The Job shows the status Scheduling until a machine is free. This wait is not billed. According to the [pricing page for Jobs](https://huggingface.co/docs/hub/jobs-pricing), a Job costs money only while it is starting or running.
+2. The Job shows the status Scheduling until a machine is free. This wait is not billed. The box in section 2 of [chapter 0](00-teaser.md) says how long it can take and what to do meanwhile.
 3. The logs appear in your terminal. Each model is downloaded, loaded and asked the seven cases. Loading takes one to two minutes per model, and for that time the log is silent.
 4. The Job ends with the line `done`.
 
-If the Job is still in Scheduling after ten minutes, no L4 is free. Cancel it with `hf jobs cancel JOB_ID` and start it again with `--flavor a10g-large`. See Note 4.
+If the Job is still in Scheduling after ten minutes, cancel it with `hf jobs cancel JOB_ID` and start it again with `--flavor l4x1`. See Note 4.
 
-In the first walkthrough the Job ran on an L4 and took under four minutes, which is about 5 cents. For each model it ends with a summary line:
+In our run on this flavour the Job started after 11 seconds and ran for under two minutes, which is about 5 cents. For each model it ends with a summary line:
 
 ```
-RESULT_JSON:{"way": "pipeline", "summary": true, "model": "google/gemma-4-E4B-it", "load_seconds": 75, "gpu": "NVIDIA L4", "gpu_memory_peak_gb": 16.0}
-RESULT_JSON:{"way": "strands", "summary": true, "model": "StrandsAgents/strands-decider-E4B-gemma4-v2-2611", "load_seconds": 96, "gpu": "NVIDIA L4", "gpu_memory_peak_gb": 15.4}
+RESULT_JSON:{"way": "pipeline", "summary": true, "model": "google/gemma-4-E4B-it", "load_seconds": 29, "gpu": "NVIDIA A10G", "gpu_memory_peak_gb": 16.0}
+RESULT_JSON:{"way": "strands", "summary": true, "model": "StrandsAgents/strands-decider-E4B-gemma4-v2-2611", "load_seconds": 19, "gpu": "NVIDIA A10G", "gpu_memory_peak_gb": 15.4}
 ```
 
 The machine is gone when the Job ends, and so are its files. What remains is the log. The script therefore prints every result as one line of JSON, and the next step reads those lines.
@@ -165,13 +167,13 @@ Expected output of `three_ways_compare.py`, shortened to three of the seven case
 message 1: Seit drei Tagen ist die Strassenlaterne vor unserem Haus defekt. Abends ist es stockdunkel, und gestern ist ei ...
                           correct           way 1, hosted LLM             way 2, plain model            way 3, decision model
   stelle                  tiefbauamt        no usable answer *            tiefbauamt 1.00               tiefbauamt 1.00
-  dringlichkeit           hoch              hoch (says 0.90)              hoch 1.00                     hoch 0.93
+  dringlichkeit           hoch              hoch (says 0.90)              hoch 1.00                     hoch 0.92
   beschwerde              nein              ja (says 0.90) *              ja 1.00 *                     ja 0.97 *
 
 message 4: Unser Verein möchte am 14. Juni ein Quartierfest auf dem Schulhausplatz durchführen. Wo beantragen wir die Bew ...
                           correct           way 1, hosted LLM             way 2, plain model            way 3, decision model
   stelle                  bewilligungen     no usable answer *            bewilligungen 1.00            bewilligungen 1.00
-  dringlichkeit           niedrig           mittel (says 0.80) *          hoch 0.73 *                   mittel 0.76 *
+  dringlichkeit           niedrig           mittel (says 0.80) *          hoch 0.73 *                   mittel 0.77 *
   beschwerde              nein              nein (says 1.00)              nein 1.00                     nein 1.00
 
 court case 1: Sachverhalt: A. Mit Beschluss vom 15. März 2016 erteilte die Bausektion der Stadt Zürich der C._ AG die baurec ...
@@ -188,14 +190,16 @@ Models
 
 What one decision takes
                           way 1, hosted LLM             way 2, plain model            way 3, decision model
-  seconds per message     1.14                          0.36                          0.15
-  seconds per court case  1.08                          0.45                          0.23
+  seconds per message     1.14                          0.42                          0.16
+  seconds per court case  1.08                          0.51                          0.23
   tokens per message      316 in, 75 out
   tokens per court case   772 in, 44 out
   replies with problems   3 of 7
 ```
 
 The number after an answer is the probability that the system gave to it. For way 1 it is the confidence that the model wrote, which is why the output says "says".
+
+Your probabilities for ways 2 and 3 can differ from these in the last digit. Note 5 says why.
 
 ## 5. How to read it
 
@@ -287,7 +291,7 @@ The urgency question shows the same in a smaller way. On messages 2 and 4 the la
 
 ### What one decision takes
 
-On the L4, the decision model needed 0.15 to 0.23 seconds per case, the plain model 0.36 to 0.45, the hosted model about 1.1.
+On the A10G, the decision model needed 0.16 to 0.23 seconds per case, the plain model 0.42 to 0.51, the hosted model about 1.1.
 
 The two kinds of cost behave differently:
 
@@ -295,6 +299,14 @@ The two kinds of cost behave differently:
 - **A GPU is paid per minute.** It costs the same whether it decides, loads a model or waits. In this Job, loading the two models took longer than all decisions together.
 
 For seven cases the hosted model is the cheaper and simpler way. For a million cases the picture changes. Chapter 4 gives numbers for 1,000.
+
+## It depends
+
+Where does a small decision model do the work of a large LLM? This chapter adds three conditions.
+
+- **On what has to come back.** If a program reads the answer, it has to be one of the options. A decision model cannot answer anything else. An LLM needs a schema for that, and a provider that enforces it.
+- **On whether you need to know how sure the system is.** A confidence that an LLM writes is text. The probabilities of ways 2 and 3 are measured, which does not yet make them good. Chapter 4 measures that.
+- **On the number of cases.** For seven cases the hosted LLM is the cheaper and simpler way: no GPU, no Job, a few cents. A GPU pays off when it is busy.
 
 ## Done when
 
@@ -334,9 +346,17 @@ Version 2 of Strands Decider came out on 17 November 2026. Version 1 is an adapt
 
 The card of version 2 asks for a GPU with 40 GB. On these seven cases it used 15.4 GB. With the longest court case of the test split it used 20.7 GB.
 
-### Note 4: No free L4
+### Note 4: Waiting for a GPU
 
-A Job waits in Scheduling until a machine of the chosen flavour is free. On 24 November 2026 an `l4x1` Job waited 15 minutes without starting. A Job later the same day did get an L4. `a10g-large` has the same GPU memory and costs $1.50 per hour instead of $0.80.
+A Job waits in Scheduling until a machine of the chosen flavour is free. On 24 November 2026 an `l4x1` Job for this chapter waited about 15 minutes without a start and was cancelled. That is why the chapter starts on an A10G: our four Jobs on `a10g-large` each started within two minutes. `l4x1` has the same GPU memory and costs $0.80 per hour instead of $1.50.
+
+Chapter 0 has a box on the wait, and its Note 3 lists every wait we recorded.
+
+### Note 5: The same Job on an L4
+
+The Job of this chapter first ran on an L4, on 24 November 2026, and on an A10G five days later. The two runs agree on 37 of the 38 answers of ways 2 and 3. For message 2 the plain model said `mittel` with 0.53 on the L4 and `hoch` with 0.53 on the A10G. Five other probabilities moved by 0.01 or 0.02.
+
+The models and the cases are the same. The two kinds of GPU do not compute in exactly the same way in the last digits, and where two answers are almost level that is enough. Chapter 4 looks at this on 1,000 cases.
 
 ## Tested
 
@@ -348,7 +368,7 @@ A Job waits in Scheduling until a machine of the chosen flavour is free. On 24 N
 | `scripts/three_ways_hosted.py --schema` | Confirmed in the first walkthrough, with the provider chosen automatically. All seven replies followed the schema | 24 Nov 2026 |
 | The hint for a token without access to Inference Providers | Not yet run. The token of the first walkthrough worked as it was | |
 | `scripts/three_ways_gpu.py` as a Job on `l4x1` | Confirmed in the first walkthrough, under four minutes | 24 Nov 2026 |
-| The same Job on `a10g-large` | Not yet run. Both models ran on that flavour in an earlier test with other cases | |
+| `scripts/three_ways_gpu.py` as a Job on `a10g-large` | Run once, under two minutes. The summary lines in section 3 and the block in section 4 show this run | 29 Nov 2026 |
 | Way 2 on CPU with a small model in place of Gemma | Run on the test machine | 24 Nov 2026 |
-| `hf jobs logs` into a file, then `scripts/three_ways_compare.py` | Confirmed in the first walkthrough | 24 Nov 2026 |
+| `hf jobs logs` into a file, then `scripts/three_ways_compare.py` | Confirmed in the first walkthrough. Run again on the test machine with the log of the A10G run and the replies of way 1 from the first walkthrough | 29 Nov 2026 |
 | The wording "no usable answer" in the comparison | Changed after the first walkthrough, where it read "no answer". The block in section 4 shows that run with the new wording | 24 Nov 2026 |

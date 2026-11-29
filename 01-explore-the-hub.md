@@ -9,35 +9,27 @@
 | **Time** | About 30 minutes |
 | **Downloads** | About 1 GB for one small model |
 
-## 1. Set up your account and the command line tool
+Chapter 0 used a decision model and trained one, without a look inside. This chapter takes that look: what goes into a decision model, what comes out, and where such models are found on the Hub. It costs nothing and runs on your own machine.
 
-1. Create an account at [huggingface.co/join](https://huggingface.co/join) if you do not have one.
-2. Install the command line tool:
+## 1. Check your setup
 
-   ```bash
-   uv tool install huggingface_hub
-   hf --version
-   ```
+The account, the command line tool and the token come from section 1 of [chapter 0](00-teaser.md). If you start here, do that section first. Credits are not needed for this chapter or the next.
 
-   Expected output: a version number, `2.4.0` at the time of writing.
+Check that you are logged in:
 
-3. Create an access token at [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens). Give it write access to your own repositories. Chapter 2 needs that to create a dataset repo.
-4. Log in and check:
+```bash
+hf auth whoami
+```
 
-   ```bash
-   hf auth login
-   hf auth whoami
-   ```
+It prints your user name. Without a login it prints `Error: Not logged in.`
 
-   `whoami` prints your user name. Before the login it prints `Error: Not logged in.`
-
-The token is stored on your machine. Never commit it to a repository.
+Your token needs write access to your own repositories. Chapter 2 uses that to create a dataset repo.
 
 ## 2. Read a model card
 
 A model card is the README of a model repo. It is the first place to check what a model is, how it runs and where it fails.
 
-Open the card of [Strands Decider E4B](https://huggingface.co/StrandsAgents/strands-decider-E4B-gemma4-v1-2610). This is the pretrained decision model used from chapter 3 on. Find the answers to these questions:
+Open the card of [Strands Decider E4B](https://huggingface.co/StrandsAgents/strands-decider-E4B-gemma4-v1-2610). This is version 1 of a pretrained decision model. Chapters 3 and 4 use its version 2, and Note 3 of chapter 3 says what changed. Version 1 is read here because its repo shows how such a model is put together. Find the answers to these questions:
 
 1. Which base model is it built on, and what does the repo itself contain?
 2. Under which licence is it published?
@@ -56,6 +48,8 @@ Then compare with the answers:
 ### Terms on the card
 
 **Base model and adapter.** A base model is a complete, general model, here Gemma 4 E4B. An adapter is a small set of extra weights that is trained on top of it while the base weights stay frozen. The common kind is LoRA, which adds two small matrices to selected layers. An adapter is cheap to train and small to share. It does nothing on its own: you load the base model first and then the adapter, and it fits only the base it was trained on. Strands Decider is an adapter plus a small readout head.
+
+You have seen this at work. Job 2 of chapter 0 trained 38 million added parameters and left the other 853 million as they were. Those 38 million were an adapter and a head.
 
 **Model tree.** Every model page shows where a model comes from and what was built on it. The tree is assembled from the `base_model` entry that each publisher writes into the card. Three kinds of descendants appear:
 
@@ -110,10 +104,11 @@ For a wider comparison, the community page [Typed decisions explorer](https://hu
 
 The dataset viewer shows the rows of a dataset in the browser, without a download.
 
-1. Open [mteb/amazon_massive_intent](https://huggingface.co/datasets/mteb/amazon_massive_intent). Choose the subset `de` and the split `test`. Each row has an utterance and an intent label such as `alarm_set`. Now choose the subset `en`. The row with the same `id` is the same utterance in English.
-2. Open [rcds/swiss_judgment_prediction_xl](https://huggingface.co/datasets/rcds/swiss_judgment_prediction_xl). Here the viewer is not available. The Hub reports that the repo loads its data with Python code, which the viewer does not run.
+1. Open [vaclavpechtor/swiss-german-decisions](https://huggingface.co/datasets/vaclavpechtor/swiss-german-decisions), the dataset of chapter 0. Choose the subset `swiss_de` and the split `calibration`. Each row has a court case in `state`, the two questions in `questions` and the correct answers in `gold`. Chapter 0 decided 100 of these rows.
+2. Open [mteb/amazon_massive_intent](https://huggingface.co/datasets/mteb/amazon_massive_intent). Choose the subset `de` and the split `test`. Each row has an utterance and an intent label such as `alarm_set`. Now choose the subset `en`. The row with the same `id` is the same utterance in English.
+3. Open [rcds/swiss_judgment_prediction_xl](https://huggingface.co/datasets/rcds/swiss_judgment_prediction_xl). Here the viewer is not available. The Hub reports that the repo loads its data with Python code, which the viewer does not run.
 
-Not every dataset on the Hub loads the same way. Chapter 2 reads the files of the second dataset directly.
+Not every dataset on the Hub loads the same way. The third dataset is the source of the first, and chapter 2 reads its files directly.
 
 ## 5. A first decision on your own machine
 
@@ -174,7 +169,7 @@ Expected output, first three of five cases:
 - **`dringlichkeit` does not depend on the message.** Every case scores about 1.7, with `hoch` near 0.8. A request for a list of documents is rated like an accident risk.
 - **`beschwerde` ranks correctly and is too low.** The one real complaint gets the highest value, 0.30. That is still below one half.
 
-The model here is a general chat model with half a billion parameters. It has no decision head. The pipeline reads its answers off the next-token logits of the option labels. That gives the right shape and unreliable numbers.
+The model here is a general chat model with half a billion parameters. It has no decision head. The pipeline reads its answers off the next-token logits of the option labels. That gives the right shape and unreliable numbers. Job 1 of chapter 0 read its model in the same way, there on a GPU and with a model of 0.8 billion parameters.
 
 A decision model is trained to do two things better: pick the right option, and state probabilities that can be trusted. The second property is called calibration. The rest of this walkthrough measures both, on German.
 
@@ -205,6 +200,14 @@ To show the notebook to others as an application, without the code:
 uvx marimo run --sandbox notebooks/01_first_decision.py
 ```
 
+## It depends
+
+Where does a small decision model do the work of a large LLM? This chapter adds three conditions.
+
+- **On the kind of answer.** A decision model answers questions whose answers can be listed: one of several options, a level on a scale, yes or no. A summary, a reply to a citizen or an explanation is text, and text is the work of an LLM.
+- **On more than the form.** The small chat model of this chapter returned an answer of the right type to every question, and numbers that cannot be trusted. A decision in the right form is not yet a right decision. That is what training adds.
+- **On the language.** Seven of the ten most downloaded decision models state English only. Whether one of them works on German has to be measured, and chapters 3 and 4 do that.
+
 ## Done when
 
 - [ ] `hf auth whoami` prints your user name.
@@ -233,13 +236,14 @@ Observed on 19 November 2026 with transformers 5.23.0 on a CPU machine with 8 GB
 
 | Step | Status | Date |
 | --- | --- | --- |
-| `uv tool install huggingface_hub`, `hf --version` | Run on the test machine | 19 Nov 2026 |
-| `hf auth login` | Confirmed in the first walkthrough | 22 Nov 2026 |
+| `uv tool install huggingface_hub`, `hf --version` | Run on the test machine. The step now stands in chapter 0 | 19 Nov 2026 |
+| `hf auth login` | Confirmed in the first walkthrough. The step now stands in chapter 0 | 22 Nov 2026 |
 | `hf auth whoami` | Confirmed in the first walkthrough | 22 Nov 2026 |
 | Model card answers | Checked against the card | 17 Nov 2026 |
 | Model tree of Strands Decider | Checked through the Hub API and seen on the page, four adapters listed | 22 Nov 2026 |
 | `scripts/list_decision_models.py` | Run on the test machine, confirmed in the first walkthrough | 22 Nov 2026 |
-| Dataset viewer, both datasets | Checked through the Hub API, not in a browser | 17 Nov 2026 |
+| Dataset viewer, the two source datasets | Checked through the Hub API, not in a browser | 17 Nov 2026 |
+| Dataset viewer, the dataset of chapter 0 | The page and its viewer were confirmed in the first walkthrough of chapter 2 | 22 Nov 2026 |
 | `scripts/first_decision.py` | Run on the test machine, confirmed in the first walkthrough | 22 Nov 2026 |
 | `notebooks/01_first_decision.py`, all cells | Run as a script and exported with every cell executed, on the test machine | 22 Nov 2026 |
 | Notebook settings | All six combinations of option order and language run in code | 22 Nov 2026 |

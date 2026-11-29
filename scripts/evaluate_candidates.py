@@ -14,12 +14,12 @@ can put them next to the three ways of chapter 4.
 
 Run it as a Job, from the repository root. First a trial with five cases:
 
-    hf jobs uv run --flavor l4x1 --timeout 30m \
+    hf jobs uv run --flavor a10g-large --timeout 30m \
         scripts/evaluate_candidates.py --repo YOUR_NAME/swiss-german-decisions --limit 5
 
 Then the full run, with a token that may write to the answers repo:
 
-    hf jobs uv run --flavor l4x1 --timeout 90m --secrets HF_TOKEN \
+    hf jobs uv run --flavor a10g-large --timeout 90m --secrets HF_TOKEN \
         scripts/evaluate_candidates.py --repo YOUR_NAME/swiss-german-decisions \
         --answers YOUR_NAME/swiss-german-decisions-answers
 

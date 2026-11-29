@@ -9,7 +9,7 @@
 | **Time** | About 20 minutes. In our runs the Jobs started within seconds. The box in section 2 says what to do if yours do not |
 | **Downloads** | None on your machine |
 
-This chapter comes before the explanations. You run three commands and get one result: a model with 0.8 billion parameters, trained for four minutes, decides Swiss court cases as well as an LLM that is about 35 times larger. The chapters after this one take that result apart.
+This chapter comes before the explanations. You run three commands and get one result: a model with 0.8 billion parameters, trained for four minutes, decides Swiss court cases as well as an LLM that is about 35 times larger. That is the idea of this tutorial in one result: decision models work, and in certain scenarios they make more sense than a full LLM. The chapters after this one take the result apart and show where it holds.
 
 The task is the one of the whole tutorial. A court case is the facts section of a Swiss court decision, in German. Two questions are asked about it:
 
@@ -53,7 +53,7 @@ The court cases come from a public dataset, [vaclavpechtor/swiss-german-decision
 
    `whoami` prints your user name.
 
-The token is stored on your machine. Never commit it to a repository. Chapter 1 repeats most of these steps, so skip its first section later.
+The token is stored on your machine. Never commit it to a repository. The later chapters build on this setup.
 
 ## 2. Start the two Jobs
 
@@ -66,7 +66,7 @@ hf jobs uv run --detach --flavor a10g-small --timeout 30m scripts/teaser_train.p
 
 Each command prints the id of its Job and a link to its page. Keep both ids.
 
-- **`--flavor a10g-small`** picks the hardware: one Nvidia A10G with 24 GB of GPU memory, at $1.00 per hour. The L4 of the later chapters is 20 cents cheaper per hour, but it often kept us waiting. Note 4 says what these GPUs are.
+- **`--flavor a10g-small`** picks the hardware: one Nvidia A10G with 24 GB of GPU memory, at $1.00 per hour. An L4 is 20 cents cheaper per hour, but it often kept us waiting. Note 4 says what these GPUs are.
 - **`--timeout 30m`** stops a Job after 30 minutes of running, whatever happens. That caps the cost of one Job at 50 cents.
 - **`--detach`** returns at once. Without it the command stays open and prints the log as it grows.
 - **No token** is passed to the Jobs. Everything they read is public, and they upload nothing.
@@ -263,7 +263,7 @@ Hugging Face records for every Job how long it had the status Scheduling. These 
 
 | When, in UTC | Jobs started together | Flavour | Wait in Scheduling |
 | --- | --- | --- | --- |
-| 24 November, 08:38 | 1 | `l4x1` | Cancelled after 18 minutes without a start |
+| 24 November, 08:38 | 1 | `l4x1` | Cancelled after about 15 minutes without a start |
 | 24 November, 08:56 | 1 | `a10g-large` | 4 seconds |
 | 24 and 25 November | 1 at a time, 7 Jobs | `l4x1` | 4 seconds to 9 minutes |
 | 26 November, 07:41 | 6 | `l4x1` | 17 seconds, then 20, 30, 67, 103 and 114 minutes |
@@ -284,8 +284,11 @@ Two things stand out. Many Jobs at once wait longer. And each of the five Jobs t
 | `t4-small` | Nvidia T4 | 2018 | 16 GB | $0.40 |
 | `l4x1` | Nvidia L4 | 2023 | 24 GB | $0.80 |
 | `a10g-small` | Nvidia A10G | 2021 | 24 GB | $1.00 |
+| `a10g-large` | Nvidia A10G | 2021 | 24 GB | $1.50 |
 
 The T4 and the L4 are small cards that need little power and were built for running models. The L4 is the successor of the T4. The A10G is a larger card of the generation in between, a variant of the Nvidia A10 that was made for Amazon's cloud. All three are far below the GPUs that large models are trained on. For this chapter that does not matter: the training peaks at 3.2 GB of GPU memory.
+
+`a10g-large` is the same GPU in a machine with more processor cores and 46 GB of main memory in place of 15. Chapters 3 and 4 use it, because their models are ten times larger.
 
 Prices as `hf jobs hardware` listed them on 29 November 2026.
 
@@ -316,7 +319,7 @@ The A10G is not faster here. One reason may be that its flavour comes with 4 pro
 | `hf jobs logs JOB_ID` | Run for all six Jobs | 29 Nov 2026 |
 | `hf jobs ps -a` and `hf jobs cancel JOB_ID` | Not confirmed for this chapter. Taken from the help of the tool, version 2.4.0 | |
 | Cancelling a waiting Job and starting it again on the other flavour | Not run as one sequence. Both Jobs were started on each flavour directly | 29 Nov 2026 |
-| The setup in section 1, as a new user | Not yet run. The account of the test runs was already set up | |
+| The setup in section 1 | The installation and the login were confirmed in the first walkthrough of chapter 1, where these steps stood before. Adding credits and the token permission were not run as a new user | 22 Nov 2026 |
 | The hint for a token without access to Inference Providers | Not yet run | |
 | The cost of about 20 cents | Computed: about 12 cents for the two Jobs, from the recorded run times on `a10g-small` and the listed price, plus 1 to 10 cents for the LLM. Not read from the billing page | 29 Nov 2026 |
 | `--steps 50` and `--steps 200` | Not run with this script. The numbers come from test runs with the same settings on 27 November | 27 Nov 2026 |

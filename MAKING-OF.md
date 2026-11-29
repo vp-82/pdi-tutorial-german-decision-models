@@ -140,6 +140,17 @@ What Claude found while following up:
 - The fallback held. On an A10G both Jobs started within 11 seconds and gave the same counts, 63 of 100 before the training and 93 after, for about 3 cents more. The A10G was not faster. The box in chapter 0 now names it as the way out when an L4 does not come.
 - Claude asked whether the teaser should start on the A10G at once, for about 3 cents more. Václav's answer became a rule for the tutorial: a cost far below 20 dollars does not matter, the experience does. The teaser now starts on the A10G, and the L4 is the fallback.
 
+## 29 November 2026: the chapters aligned with the idea
+
+- With the teaser merged, Václav decided two things. The faster GPUs go into the other chapters as well. And the cost section of chapter 4 keeps the L4, because a decision model in production runs all the time and is not a Job.
+- Before the switch the Jobs of chapters 3 and 4 ran once on the larger A10G flavour. They work there. Chapter 3 took under two minutes where the L4 had taken under four.
+- The run showed something nobody had looked for: the two kinds of GPU do not give identical answers. Of 1,000 answers, one to three differ, all of them close calls with a probability below 0.6. Chapter 4 had promised numbers that "match exactly". Václav chose to keep the numbers of the L4 and to say so. A rebase on the A10G can follow when that chapter is reworked.
+- Two of Claude's command blocks failed in Václav's terminal on this day. One held a placeholder for a Job id, the other read files that an earlier block should have written and had not. The lesson for blocks that are pasted as a whole: no placeholders, and nothing that depends on an earlier paste.
+- Then Václav asked to restructure everything that is needed to match the idea of the tutorial, and not to forget the core idea: decision models work, and in certain scenarios they make more sense than a full LLM.
+- Claude's reading of "needed": with the teaser in front the order of the chapters already fits, if every chapter is tied to the idea. So no chapter was merged or renumbered. The README now states the idea and shows in a diagram how chapter 0 opens the questions that the later chapters answer. Every chapter says at its start what it adds to the teaser and ends with a section "It depends". Chapter 1 takes its setup from chapter 0. Chapter 2 says that the second dataset is only for exercises.
+- Left for later, with a fresh overview: merging chapters 1 and 2, and moving the accuracy part from chapter 4 to chapter 3.
+- Václav also asked where the tutorial shows how to run a model permanently. Nowhere so far. It is planned for chapter 6 and will be explored first.
+
 ## Observations so far
 
 To be checked against the later chapters.
