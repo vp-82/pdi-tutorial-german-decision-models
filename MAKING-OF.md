@@ -108,6 +108,17 @@ What Claude found while following up:
 - The section came out with 159 lines and two Jobs, and Claude's outline for chapter 5 had six steps. Václav reminded Claude of the goal: learning and an introduction to decision models and Hugging Face, not a high accuracy. He would rather extend the tutorial when real questions come than spend effort on a direction that may be too deep.
 - So the section was cut to about half. Students read the table of nine models from the published answers with one command, and the two Jobs are optional. Chapter 5 will ask what training changes, with one model, one route and one run.
 
+## 26 November 2026: explore first, then write chapter 5
+
+- Claude proposed a full training run from one short probe: 100 steps, one seed. Václav offered a wider test and gave the reason: nobody writes a tutorial on material that was not explored before, and a tutorial should present a deliberate choice, not trial and error. So chapter 5 got two preparations, and neither is on the student path.
+- **The probe** asked whether the route works at all. Claude had agreed to probe two routes and probed one. Unsloth needs one package and about 40 lines. The route of Strands Decider needs a cloned repository, a config file, a converter and an export step. After 100 steps on 800 cases both models had 93 or 94 of 100 areas of law right.
+- **The exploration** asked which model and which settings. Six runs: three seeds of a model with 0.8 billion parameters, a lower learning rate, a model with 2 billion parameters and a plain classifier. Each trained for two passes and was measured at five points.
+- The probe had compared two models on 100 cases of the test split. From the exploration on, everything is measured on the calibration split, so that the test split gives the final number once.
+- Václav could not keep his laptop open for 70 minutes. He did not have to: a Job started with `--detach` runs on without the laptop. Claude could not start the Jobs itself. Its session has no login for his account, and a token does not belong into a chat.
+- The six Jobs ran for 236 minutes together, about 3 dollars. What they showed: two passes are better than one for all three seeds. The larger model is not better. The lower learning rate is worse. The outcome of an appeal stays at the baseline in every run.
+- Claude had expected the trained model to fail on any question it was not trained on. It named the right department for all five messages of chapter 1, in all five runs. It did fail on the yes-or-no question and on the scale, where it gives the same answer every time.
+- One mistake in the process: Claude pushed the exploration script to the branch of a pull request that Václav had merged 17 minutes before. It saw that the page did not show the commit, reported that as an oddity and did not look further. The script reached `main` only through a pull request of its own.
+
 ## Observations so far
 
 To be checked against the later chapters.

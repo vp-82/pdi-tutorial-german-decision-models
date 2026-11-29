@@ -72,6 +72,8 @@ scripts/
   score.py                     chapter 4, accuracy and calibration
   evaluate_candidates.py       chapter 4, optional: six smaller decision models on the same court cases, runs as a GPU Job
   compare_models.py            chapter 4, all models in one table
+  probe_chapter5.py            preparation for chapter 5, ran once on a GPU Job
+  explore_chapter5.py          preparation for chapter 5, six runs that chose its model and settings
 notebooks/
   01_first_decision.py         chapter 1, opens with uvx marimo edit --sandbox
   02_build_the_dataset.py      chapter 2, opens the same way
