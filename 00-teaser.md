@@ -267,7 +267,15 @@ All on the flavour `l4x1`.
 | 29 November 2026, about 09:30 UTC | 2 | Under 6 minutes |
 | 29 November 2026, about 10:15 UTC | 2 | More than 25 minutes for one of the two |
 
-Other flavours were not compared.
+Other flavours were compared once, with three tiny Jobs that only print the time. They were started together on 29 November 2026 at 10:43 UTC, while the L4 Job of the last row was still waiting.
+
+| Flavour | Price per hour | Started after |
+| --- | --- | --- |
+| `t4-small` | $0.40 | 11 seconds |
+| `a10g-small` | $1.00 | 12 seconds |
+| `l4x1` | $0.80 | 1 minute 50 seconds |
+
+One sample per flavour is an indication and no more. The scripts of this chapter have only run on `l4x1`.
 
 ## Tested
 
@@ -284,4 +292,5 @@ Other flavours were not compared.
 | The hint for a token without access to Inference Providers | Not yet run | |
 | The cost of about 25 cents | Estimated from the run times in the logs and the listed prices. Not read from the billing page | |
 | `--steps 50` and `--steps 200` | Not run with this script. The numbers come from test runs with the same settings on 27 November | 27 Nov 2026 |
+| The three probes in Note 3 | Run once. The start times are read from their logs, measured from the time of the start command | 29 Nov 2026 |
 | The wait does not count against `--timeout` | Seen once: a Job with a limit of 30 minutes ended about 35 minutes after its start command | 29 Nov 2026 |

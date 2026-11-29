@@ -135,6 +135,7 @@ What Claude found while following up:
 - The rerun also showed the wait for a GPU again. One Job had the status "Scheduling" for more than 25 minutes, on a morning where another had started within 6. The documentation does not explain the stage or say how long it lasts, the hardware list shows no availability, and we found no plan that buys a faster queue for Jobs. Václav asked for a box on this in the tutorial. One thing the long wait settled: the Job had a time limit of 30 minutes and still finished about 35 minutes after its start command, so the wait does not count against the limit.
 - With the rerun in, Claude wrote the teaser as chapter 0 and left the other chapters as they are. Václav's go came with the remark that it can be adjusted later anyway. The output blocks of the two Jobs are copied from the logs. The block of the LLM is rebuilt from its saved replies, because the terminal output was not kept.
 - While writing, Claude found that chapter 3 already had a note on Jobs that wait for a GPU, written on 24 November. It had answered Václav's questions about the wait without that note in mind.
+- Václav asked whether anything shows which GPU is delivered faster. Nothing published does, so three tiny Jobs measured it for one moment: a T4 and an A10G started within 12 seconds, an L4 after almost two minutes, while another L4 Job had been waiting for 27 minutes. Reading the result also showed that the tool records how long every Job waited. Claude had estimated the waits from time stamps in the logs until then.
 
 ## Observations so far
 
