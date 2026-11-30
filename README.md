@@ -50,6 +50,9 @@ flowchart LR
 
 Readers who know Python and git and have not yet used Hugging Face Jobs, Spaces or rented GPUs.
 
+If the platform is new to you, [Hugging Face in brief](hugging-face-in-brief.md) is one page on
+what Hugging Face is and which of its services the chapters use.
+
 ## What you need
 
 - A Hugging Face account. A PRO subscription is optional.
@@ -118,6 +121,7 @@ README.md                      this file
 LICENSE                        Apache License 2.0, for the code
 .github/STYLE.md               how a chapter is written
 .github/check_style.py         checks a chapter against the countable rules of the style guide
+hugging-face-in-brief.md       what Hugging Face is and which services the chapters use
 00-teaser.md                   chapter 0, the teaser: three commands before any explanation
 01-explore-the-hub.md          chapter 1
 02-publish-the-dataset.md      chapter 2

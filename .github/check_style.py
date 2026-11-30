@@ -1,6 +1,6 @@
 """Check a chapter against the countable rules of .github/STYLE.md.
 
-    python .github/check_style.py                 all chapters, the README and the style guide
+    python .github/check_style.py                 chapters, README, platform page and style guide
     python .github/check_style.py 03-three-ways-to-decide.md
     python .github/check_style.py --wrap 03-three-ways-to-decide.md
 
@@ -255,7 +255,11 @@ def main():
             path.write_text(wrap(path.read_text()))
             print(f"wrapped {name}")
         return 0
-    files = args or sorted(str(p.relative_to(root)) for p in root.glob("0*.md")) + ["README.md", ".github/STYLE.md"]
+    files = args or sorted(str(p.relative_to(root)) for p in root.glob("0*.md")) + [
+        "README.md",
+        "hugging-face-in-brief.md",
+        ".github/STYLE.md",
+    ]
     failed = False
     for name in files:
         problems, hints = check(root / name if not Path(name).is_absolute() else name)

@@ -163,6 +163,16 @@ What Claude found while following up:
 - The price: the chapters have 40 to 55 percent more words than before. The prose shrank in every chapter. The boxes and tables grew.
 - Open: nobody has walked through a chapter in its new form. The notebooks and the text that the scripts print still use some of the old names. Claude read only the guide and not the lesson that it names as its template, because the rules of that repository reserve the lessons for an explicit request.
 
+## 30 November 2026: a page on the platform
+
+- Václav started his review of the rebuilt chapters in a new session, with one rule: discuss first, write after. His first observation was not about a sentence. The tutorial calls itself a Hugging Face tour and never says what Hugging Face is.
+- Claude found it confirmed in the text. "The Hub" first appears in the map of the teaser without an explanation, and the paragraph on Inference Providers stands almost word for word in chapters 0 and 3.
+- Agreed before anything was written: a reference page outside the chapter template, `hugging-face-in-brief.md`, linked from "What this is about" in the teaser and from the README. It turns the chapter table of the README around, with one row per service, and it also lists services that the tutorial does not cover yet.
+- Claude had proposed one screen of 300 to 400 words. The page has about 200 words of prose and about 700 with its tables.
+- The check against the documentation changed the draft three times. Jobs and Inference Endpoints are both billed per minute, so the map no longer separates them by "per minute" and "per hour". What separates them is when the machine stops. An endpoint can be paused and can scale to zero, so "runs until you stop it" was wrong. And since summer 2026 a Space that runs code needs a paid plan to be created, with an exception for ZeroGPU. That last point touches chapter 6, which plans a demo on Spaces.
+- The map was rendered in five layouts before one was readable. The first, from left to right, put a label on top of a title.
+- Not done: Claude could not open the linked pages in this session, because the request for it went unanswered. The statements rest on the excerpts that a web search returned for these pages, and on what chapters 0 to 4 had already tested. No link was opened in a browser.
+
 ## Observations so far
 
 To be checked against the later chapters.

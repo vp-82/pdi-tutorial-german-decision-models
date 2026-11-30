@@ -27,6 +27,9 @@ Three systems decide the same 100 court cases:
 | The small model, Qwen3.5 0.8B, untrained | 0.8 billion parameters | On a rented GPU, in Job 1 |
 | The small model after four minutes of training | 0.8 billion parameters | On a rented GPU, in Job 2 |
 
+If Hugging Face is new to you, [Hugging Face in brief](hugging-face-in-brief.md) shows on one
+page what the platform is and where Jobs and Inference Providers belong in it.
+
 ## The case
 
 A court case is the facts section of a Swiss court decision, in German. Every court case gets
