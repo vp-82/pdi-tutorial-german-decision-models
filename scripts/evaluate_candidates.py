@@ -5,7 +5,7 @@
 #     "huggingface_hub>=1.0",
 # ]
 # ///
-"""Chapter 4, section 6: answer the court cases with other, smaller decision models.
+"""Chapter 4, step 12: answer the court cases with other, smaller decision models.
 
 Strands Decider is one decision model of many. This script runs a list of
 smaller ones over the same court cases, with the same cut and the same

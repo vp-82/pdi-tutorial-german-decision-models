@@ -151,6 +151,18 @@ What Claude found while following up:
 - Left for later, with a fresh overview: merging chapters 1 and 2, and moving the accuracy part from chapter 4 to chapter 3.
 - Václav also asked where the tutorial shows how to run a model permanently. Nowhere so far. It is planned for chapter 6 and will be explored first.
 
+## 29 November 2026: one style for all chapters
+
+- After the merge of the alignment, Václav pointed to the style guide of his Data Engineering lessons, `.github/STIL.md` in `vp-82/daeng-hs26-gcp`, and asked what of it could be applied here.
+- Claude compared the two. Most of the guide applies. A rough count over the chapters found one system under four names, 13 places that announce structure and a README diagram with 13 nodes whose labels were sentences. One of the announcing lines was the sentence that Claude had added to every "It depends" section a few hours before.
+- Claude proposed three scopes and would have taken a pilot with one chapter. Václav chose the largest one: all chapters at once.
+- The guide was adapted and not translated. The readers of this tutorial type the commands themselves, so a step has no prompt for a coding agent. The block on the output keeps a copy of real output lines, because reading them is part of this tutorial. The sections "What it depends on" and "Tested" stay, because the German guide has no counterpart for them.
+- Every chapter now has the same sections, and every step the same blocks. The notes at the end of the chapters are gone. Their content sits at the step where it matters, collapsed, or in a table "If something goes wrong".
+- A script compared every command and every output line of the rebuilt chapters with the tested versions. While moving the blocks of chapter 3 by hand, Claude mistyped one number in an output line and found it on reading. Chapter 4, the longest, was then assembled by a script from the blocks of the tested version.
+- A second script, `.github/check_style.py`, checks the countable rules: sections, boxes, blocks, the length of paragraphs and lines, semicolons, the size of diagrams and the names that the guide rules out.
+- The price: the chapters have 40 to 55 percent more words than before. The prose shrank in every chapter. The boxes and tables grew.
+- Open: nobody has walked through a chapter in its new form. The notebooks and the text that the scripts print still use some of the old names. Claude read only the guide and not the lesson that it names as its template, because the rules of that repository reserve the lessons for an explicit request.
+
 ## Observations so far
 
 To be checked against the later chapters.
