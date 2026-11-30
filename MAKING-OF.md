@@ -173,6 +173,8 @@ What Claude found while following up:
 - The map was rendered in five layouts before one was readable. The first, from left to right, put a label on top of a title.
 - The first version of the page rested on excerpts that a web search returned for the documentation, because the request to open the pages went unanswered. After the push Claude opened all 27 linked pages. Two excerpts were older than the pages. The Hub now counts more than three million models, not two. And a free account no longer has monthly credits for Inference Providers.
 - That second point contradicts a sentence in step 3 of chapter 0 and in step 2 of chapter 3, which name 10 cents for a free account. The sentence is left as it is in this pull request, for Václav to decide. The steps still work, because step 1 of chapter 0 adds credits.
+- Václav checked the page on GitHub and had two points. The map was complicated, and it mixed general labels such as "models" with chapter references such as "asks, chapters 0, 3, 4". The second map has six arrows in place of nine and one node for the Hub. Every label names what moves, and the chapters stand only in the tables.
+- His second point was the map in the README: MASSIVE is still in it, although it was dropped from the tutorial. The check showed that it was dropped only from the evaluation. Chapter 1 still looks at it, chapter 2 still builds two configs from it, and no step after chapter 2 reads them. Open: Václav decides whether it leaves the tutorial.
 
 ## Observations so far
 

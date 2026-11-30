@@ -36,7 +36,7 @@ The map shows what the chapters create and what each of them reads:
 
 ```mermaid
 flowchart LR
-    H[("the Hub<br/>model cards, tags, viewer")] -->|"chapter 1"| F["first decision<br/>on your computer"]
+    H[("the Hub<br/>model cards, tags, viewer")] -->|"chapter 1"| F["first decision<br/>on your local CPU"]
     S[("public sources<br/>court decisions, MASSIVE")] -->|"chapter 2"| D[("swiss-german-decisions<br/>dataset on the Hub")]
     D -->|"100 court cases, chapter 0"| T["the small model<br/>untrained and trained"]
     D -->|"two court cases, chapter 3"| W["three ways<br/>to get a decision"]

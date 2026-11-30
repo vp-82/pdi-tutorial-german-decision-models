@@ -11,30 +11,22 @@ which you first use it.
 ## The map
 
 ```mermaid
-flowchart TB
-    subgraph HUB["stored on the Hub"]
-        M[("model repos")]
-        D[("dataset repos")]
-    end
-    C["your computer<br/>hf, scripts, notebooks"]
+flowchart LR
+    C["your computer"]
+    H[("the Hub<br/>model repos, dataset repos")]
     subgraph RUN["runs at Hugging Face or at a provider"]
         P["Inference Providers<br/>paid per request"]
         J["Jobs<br/>paid per minute"]
         E["Inference Endpoints<br/>paid per minute"]
         S["Spaces<br/>an app with a page"]
     end
-    M -->|"a model, chapter 1"| C
-    C -->|"your dataset, chapter 2"| D
-    C -->|"asks, chapters 0, 3, 4"| P
-    C -->|"starts, chapters 0, 3, 4"| J
-    D -->|"court cases"| J
-    J -->|"answers, chapter 4"| D
-    M -->|"models"| J
-    M -.->|"chapter 6"| E
-    M -.->|"chapter 6"| S
+    C -->|"requests"| P
+    C -->|"a script"| J
+    C <-->|"upload, download"| H
+    H <-->|"models, datasets, results"| J
+    H -->|"a model"| E
+    H -->|"an app"| S
 ```
-
-A dotted arrow belongs to a chapter that is planned and not written yet.
 
 ## What is stored: the Hub
 
