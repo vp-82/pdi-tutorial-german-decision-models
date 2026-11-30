@@ -2,7 +2,7 @@
 
 Hugging Face is a company and its platform for machine learning. The centre of the platform is
 the Hub at [huggingface.co](https://huggingface.co), where people and companies publish models,
-datasets and apps. The Hub holds more than two million models. Around the Hub, Hugging Face
+datasets and apps. The Hub holds more than three million models. Around the Hub, Hugging Face
 rents out compute and maintains open-source libraries.
 
 This page is a reference, and no chapter requires it. For each service it names the chapter in
@@ -80,7 +80,7 @@ The libraries are open source and cost nothing.
 | Thing | What it is | In this tutorial |
 | --- | --- | --- |
 | [Access token](https://huggingface.co/docs/hub/security-tokens) | The secret that lets `hf` and the scripts act under your account | [Step 1 of chapter 0](00-teaser.md#1-set-up-the-account-and-the-command-line-tool) |
-| [Credits](https://huggingface.co/docs/hub/billing) | Prepaid money on your account. Jobs are paid from it | The same step |
+| [Credits](https://huggingface.co/docs/hub/billing) | Prepaid money on your account. Jobs and requests to Inference Providers are paid from it | The same step |
 | [PRO](https://huggingface.co/pricing) | A paid subscription with monthly credits and higher limits | Optional for chapters 0 to 4 |
 
 ## Not in this tutorial yet
@@ -90,8 +90,9 @@ The libraries are open source and cost nothing.
 | [Storage Buckets](https://huggingface.co/docs/hub/storage-buckets) | Storage without versions, for files that change often, such as checkpoints |
 | [A model served from a Job](https://huggingface.co/docs/hub/jobs-serving) | A Job with an open port that answers requests while it runs |
 | [ZeroGPU](https://huggingface.co/docs/hub/spaces-zerogpu) | Shared GPUs for Spaces. An app gets one only while it computes |
-| [Organizations](https://huggingface.co/docs/hub/organizations) | Shared accounts for teams and classes, with the plans Team and Enterprise |
+| [Organizations](https://huggingface.co/docs/hub/organizations) | A shared account for a group of users and their repos, with the paid plans Team and Enterprise |
 | [Tools for coding agents](https://huggingface.co/docs/hub/agents) | An MCP server and skills that connect a coding agent to the Hub |
-| [More libraries](https://huggingface.co/docs) | Among them are Diffusers for image models, PEFT and TRL for training, and Gradio for apps |
+| [More libraries](https://huggingface.co/docs) | Among them are Diffusers for image generation, PEFT and TRL for training, and Gradio for apps |
 
-Prices, plans and limits are those of 30 November 2026. The linked pages have the current state.
+Prices, plans and limits were read on the linked pages on 30 November 2026. The pages have the
+current state.

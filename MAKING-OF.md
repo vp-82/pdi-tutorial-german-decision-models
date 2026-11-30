@@ -171,7 +171,8 @@ What Claude found while following up:
 - Claude had proposed one screen of 300 to 400 words. The page has about 200 words of prose and about 700 with its tables.
 - The check against the documentation changed the draft three times. Jobs and Inference Endpoints are both billed per minute, so the map no longer separates them by "per minute" and "per hour". What separates them is when the machine stops. An endpoint can be paused and can scale to zero, so "runs until you stop it" was wrong. And since summer 2026 a Space that runs code needs a paid plan to be created, with an exception for ZeroGPU. That last point touches chapter 6, which plans a demo on Spaces.
 - The map was rendered in five layouts before one was readable. The first, from left to right, put a label on top of a title.
-- Not done: Claude could not open the linked pages in this session, because the request for it went unanswered. The statements rest on the excerpts that a web search returned for these pages, and on what chapters 0 to 4 had already tested. No link was opened in a browser.
+- The first version of the page rested on excerpts that a web search returned for the documentation, because the request to open the pages went unanswered. After the push Claude opened all 27 linked pages. Two excerpts were older than the pages. The Hub now counts more than three million models, not two. And a free account no longer has monthly credits for Inference Providers.
+- That second point contradicts a sentence in step 3 of chapter 0 and in step 2 of chapter 3, which name 10 cents for a free account. The sentence is left as it is in this pull request, for Václav to decide. The steps still work, because step 1 of chapter 0 adds credits.
 
 ## Observations so far
 
