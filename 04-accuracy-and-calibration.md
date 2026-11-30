@@ -869,7 +869,7 @@ What the measurement says about Strands Decider:
 | The hosted LLM, which is about four times larger | 1.4 points behind on the area of law | Strands Decider needs a quarter of the memory and costs less per court case when the GPU is busy |
 | The baseline on the outcome | No way is above it | |
 
-## What it depends on
+## What the result depends on
 
 | It depends on | What this chapter showed |
 | --- | --- |

@@ -176,6 +176,17 @@ What Claude found while following up:
 - Václav checked the page on GitHub and had two points. The map was complicated, and it mixed general labels such as "models" with chapter references such as "asks, chapters 0, 3, 4". The second map has six arrows in place of nine and one node for the Hub. Every label names what moves, and the chapters stand only in the tables.
 - His second point was the map in the README: MASSIVE is still in it, although it was dropped from the tutorial. The check showed that it was dropped only from the evaluation. Chapter 1 still looks at it, chapter 2 still builds two configs from it, and no step after chapter 2 reads them. Open: Václav decides whether it leaves the tutorial.
 
+## 30 November 2026: the teaser, read by Václav
+
+- Václav read chapter 0 on GitHub and came back with ten points. None was about a number or a command. All were about what a reader understands.
+- The box at the top listed artefacts: two logs and a file. He asked whether the log matters, and proposed to call the file a test set. The file holds the answers of the hosted LLM and not the test set, so that name was not taken. The box now says what the reader did: trained a small decision model, and let three systems decide the same 100 court cases.
+- The text never said which of the three systems is a decision model. It said "the small model" throughout. Václav: always mention when it is a decision model. The name is now "the small decision model" in the chapter, the README and the style guide, and the first table says what each system returns. Claude pointed out that the untrained model is a chat model read through the `decision` pipeline. That stays in the collapsed note of step 4.
+- The chapter had no command that gets the repository. Claude found this while answering his question from where the code is run. Step 1 now clones it, and the three scripts are linked.
+- The result of the chapter stood in a plain paragraph of step 6. It now stands in a box "The result", a new kind of box in the style guide, allowed once in a chapter.
+- "What it depends on" became "What the result depends on" in all chapters, because a reader could not tell what "it" was.
+- "11 court cases above the baseline" gave way to both numbers, 63 and 52 of 100.
+- Open: the address of the list of Jobs, `huggingface.co/settings/jobs`, is not confirmed. The documentation gives a path and no address, and without a login every address under the settings shows the login page. The sentence on 10 cents of monthly credits in step 3 is still in the text.
+
 ## Observations so far
 
 To be checked against the later chapters.

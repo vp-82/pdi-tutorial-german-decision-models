@@ -28,7 +28,7 @@ CHAPTER_SECTIONS = [
     "The map",
     "Before you start",
     "What you have now",
-    "What it depends on",
+    "What the result depends on",
     "Exercises",
     "If something goes wrong",
     "Tested",
@@ -47,6 +47,7 @@ BOX_TITLES = {
     "NOTE": ("At the end of this chapter", "In this step"),
     "IMPORTANT": ("Check yourself",),
     "WARNING": ("Waiting for a GPU",),
+    "TIP": ("The result",),
 }
 
 # One thing has one name. The left side is not used, the right side says what to write.
@@ -64,6 +65,11 @@ TERMS = {
     r"\bNote \d": "the table at the end or a details block",
     r"\bExpected output\b": "the block In the output",
     r"\bDone when\b": "the boxes Check yourself",
+}
+
+# Names that hold for one file only.
+TERMS_IN = {
+    "00-teaser.md": {r"\bsmall model\b": "the small decision model"},
 }
 
 # The idea of the tutorial is quoted in the words in which it was stated.
@@ -175,7 +181,7 @@ def check(path):
         if kind in ("prose", "table", "heading", "html") and ";" in without_code(line):
             problems.append(f"{number}: semicolon")
         if kind in ("prose", "table", "heading"):
-            for pattern, better in TERMS.items():
+            for pattern, better in {**TERMS, **TERMS_IN.get(Path(path).name, {})}.items():
                 found = re.search(pattern, without_code(line), re.IGNORECASE)
                 if found and IDEA not in line and not is_guide:
                     problems.append(f"{number}: '{found.group(0)}', write {better}")
@@ -207,6 +213,9 @@ def check(path):
             problems.append(f"{number}: box [!{name}] is not used in this tutorial")
         elif title not in BOX_TITLES[name]:
             problems.append(f"{number}: box [!{name}] with the title '{title}', allowed: {', '.join(BOX_TITLES[name])}")
+
+    if [title for _, _, title in boxes].count("The result") > 1:
+        problems.append("more than one box 'The result'")
 
     if is_chapter:
         heads = [(number, line[3:].strip()) for number, kind, line in kinds if kind == "heading" and line.startswith("## ")]

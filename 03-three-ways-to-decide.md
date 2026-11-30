@@ -626,7 +626,7 @@ Chapter 4 gives numbers for 1,000.
 | The script that the Job ran | The private bucket `jobs-artifacts` in your account |
 | Your credits | About 10 cents less |
 
-## What it depends on
+## What the result depends on
 
 | It depends on | What this chapter showed |
 | --- | --- |

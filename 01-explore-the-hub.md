@@ -422,7 +422,7 @@ uvx marimo run --sandbox notebooks/01_first_decision.py
 | The decisions on five messages | Your terminal. The script saves nothing |
 | Your notes on where the answers are wrong | With you. Chapter 3 sends the same five messages to three stronger systems |
 
-## What it depends on
+## What the result depends on
 
 | It depends on | What this chapter showed |
 | --- | --- |
