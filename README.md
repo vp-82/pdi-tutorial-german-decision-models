@@ -36,7 +36,7 @@ The map shows what the chapters create and what each of them reads:
 
 ```mermaid
 flowchart LR
-    H[("the Hub<br/>model cards, tags, viewer")] -->|"chapter 1"| F["first decision<br/>on your computer"]
+    H[("the Hub<br/>model cards, tags, viewer")] -->|"chapter 1"| F["first decision<br/>on your local CPU"]
     S[("public sources<br/>court decisions, MASSIVE")] -->|"chapter 2"| D[("swiss-german-decisions<br/>dataset on the Hub")]
     D -->|"100 court cases, chapter 0"| T["the small model<br/>untrained and trained"]
     D -->|"two court cases, chapter 3"| W["three ways<br/>to get a decision"]
@@ -49,6 +49,9 @@ flowchart LR
 ## Who this is for
 
 Readers who know Python and git and have not yet used Hugging Face Jobs, Spaces or rented GPUs.
+
+If the platform is new to you, [Hugging Face in brief](hugging-face-in-brief.md) is one page on
+what Hugging Face is and which of its services the chapters use.
 
 ## What you need
 
@@ -118,6 +121,7 @@ README.md                      this file
 LICENSE                        Apache License 2.0, for the code
 .github/STYLE.md               how a chapter is written
 .github/check_style.py         checks a chapter against the countable rules of the style guide
+hugging-face-in-brief.md       what Hugging Face is and which services the chapters use
 00-teaser.md                   chapter 0, the teaser: three commands before any explanation
 01-explore-the-hub.md          chapter 1
 02-publish-the-dataset.md      chapter 2

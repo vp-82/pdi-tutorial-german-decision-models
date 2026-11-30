@@ -163,6 +163,19 @@ What Claude found while following up:
 - The price: the chapters have 40 to 55 percent more words than before. The prose shrank in every chapter. The boxes and tables grew.
 - Open: nobody has walked through a chapter in its new form. The notebooks and the text that the scripts print still use some of the old names. Claude read only the guide and not the lesson that it names as its template, because the rules of that repository reserve the lessons for an explicit request.
 
+## 30 November 2026: a page on the platform
+
+- Václav started his review of the rebuilt chapters in a new session, with one rule: discuss first, write after. His first observation was not about a sentence. The tutorial calls itself a Hugging Face tour and never says what Hugging Face is.
+- Claude found it confirmed in the text. "The Hub" first appears in the map of the teaser without an explanation, and the paragraph on Inference Providers stands almost word for word in chapters 0 and 3.
+- Agreed before anything was written: a reference page outside the chapter template, `hugging-face-in-brief.md`, linked from "What this is about" in the teaser and from the README. It turns the chapter table of the README around, with one row per service, and it also lists services that the tutorial does not cover yet.
+- Claude had proposed one screen of 300 to 400 words. The page has about 200 words of prose and about 700 with its tables.
+- The check against the documentation changed the draft three times. Jobs and Inference Endpoints are both billed per minute, so the map no longer separates them by "per minute" and "per hour". What separates them is when the machine stops. An endpoint can be paused and can scale to zero, so "runs until you stop it" was wrong. And since summer 2026 a Space that runs code needs a paid plan to be created, with an exception for ZeroGPU. That last point touches chapter 6, which plans a demo on Spaces.
+- The map was rendered in five layouts before one was readable. The first, from left to right, put a label on top of a title.
+- The first version of the page rested on excerpts that a web search returned for the documentation, because the request to open the pages went unanswered. After the push Claude opened all 27 linked pages. Two excerpts were older than the pages. The Hub now counts more than three million models, not two. And a free account no longer has monthly credits for Inference Providers.
+- That second point contradicts a sentence in step 3 of chapter 0 and in step 2 of chapter 3, which name 10 cents for a free account. The sentence is left as it is in this pull request, for Václav to decide. The steps still work, because step 1 of chapter 0 adds credits.
+- Václav checked the page on GitHub and had two points. The map was complicated, and it mixed general labels such as "models" with chapter references such as "asks, chapters 0, 3, 4". The second map has six arrows in place of nine and one node for the Hub. Every label names what moves, and the chapters stand only in the tables.
+- His second point was the map in the README: MASSIVE is still in it, although it was dropped from the tutorial. The check showed that it was dropped only from the evaluation. Chapter 1 still looks at it, chapter 2 still builds two configs from it, and no step after chapter 2 reads them. Open: Václav decides whether it leaves the tutorial.
+
 ## Observations so far
 
 To be checked against the later chapters.
