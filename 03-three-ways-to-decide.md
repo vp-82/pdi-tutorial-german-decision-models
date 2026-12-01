@@ -2,7 +2,7 @@
 
 > [!NOTE]
 > **At the end of this chapter**
-> - You have sent the same seven cases to three systems: a hosted LLM, a chat model read through
+> - You have sent the same seven cases to three systems: a hosted LLM, a chat model used through
 >   the `decision` pipeline, and a decision model.
 > - You have seen replies of the hosted LLM that a program cannot use, and what a JSON schema
 >   repairs.
@@ -20,8 +20,14 @@ Three systems get the same seven cases, and each works in a different way:
 | Way | The system | How it gets to an answer | Where it runs | What comes back |
 | --- | --- | --- | --- | --- |
 | 1 | The hosted LLM, Gemma 4 31B. It is not a decision model | It is asked to answer in JSON and writes text. Most teams work this way today | At an inference provider | Text that your script has to parse and check |
-| 2 | The plain model, Gemma 4 E4B. It is a chat model that is read as a decision model | The `decision` pipeline of Transformers shows the options to the model as A, B, C and reads how strongly the model leans toward each letter. The model writes nothing | On a GPU that you rent for a few minutes | A probability for every option |
-| 3 | Strands Decider v2 E4B, a decision model | It starts from the same Gemma 4 E4B. It was fine-tuned on 17.5 million decisions, and the output layer that generates text was replaced by a readout for answers, the head of [chapter 1](01-explore-the-hub.md#2-read-a-model-card). Its card says that about 96% of the training rows are English | On the same rented GPU | A probability for every option |
+| 2 | The plain model, Gemma 4 E4B. It is a chat model, trained to write text and used here without any training for decisions | The `decision` pipeline of Transformers shows the options to the model as A, B, C. It then looks at how strongly the model leans toward each letter as the next thing it would write, and turns that into probabilities. No answer text is produced, so there is nothing to parse | On a GPU that you rent for a few minutes | A probability for every option |
+| 3 | Strands Decider v2 E4B, a decision model and a generalist that takes any typed question | It starts from the same Gemma 4 E4B. It was fine-tuned on 17.5 million decisions, and the output layer that generates text was replaced by a readout for answers, the head of [chapter 1](01-explore-the-hub.md#2-read-a-model-card). Its card says that about 96% of the training rows are English | On the same rented GPU | A probability for every option |
+
+The decision model of this chapter is not the small decision model of chapter 0. That one was a
+specialist: you trained it for two questions about court cases, and it was gone when its Job
+ended. This chapter also asks other questions, so it needs a decision model that takes any typed
+question. Strands Decider is such a generalist, and you read the card of its first version in
+chapter 1. In a project of your own this is a choice: several specialists, or one generalist.
 
 Ways 2 and 3 share one base model, so a difference between them comes from the training. The
 hosted LLM of way 1 is about four times larger.
@@ -657,6 +663,7 @@ Chapter 4 gives numbers for 1,000.
 | --- | --- |
 | What has to come back | If a program reads the answer, the answer has to be one of the options. A decision model cannot return anything else. An LLM needs a schema for that, and a provider that enforces it |
 | Whether you need to know how sure the system is | A confidence that an LLM writes is text. The probabilities of ways 2 and 3 are measured. Chapter 4 measures whether they are also right |
+| One generalist or several specialists | The small decision model of chapter 0 answers the two questions it was trained for. Strands Decider takes any typed question. This chapter does not measure which of the two fits a project better. Chapter 5, not written yet, comes back to it |
 | The number of cases | For seven cases the hosted LLM needs no GPU and no Job, and it costs a few cents. A rented GPU is cheaper per case only when it is busy |
 
 ## Exercises

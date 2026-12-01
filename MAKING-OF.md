@@ -214,6 +214,8 @@ What Claude found while following up:
 - The first table says of each system whether it is a decision model. The plain model of way 2 is a chat model that is read as one, and the output of the comparison keeps calling only way 3 a decision model.
 - Step 6 asked about "19 answers", a number that nothing before it explained. "The case" now counts them.
 - Three boxes "Essential", one for each part of the row "Decision-model essential": no answer outside the options, the line from free text to a trained readout, and a written confidence against a probability that is read.
+- Václav read the pull request and asked three things. What does "a chat model that is read as a decision model" mean, what does "the model writes nothing" mean, and why does the chapter suddenly use Strands and not the small model of chapter 0. The first two were Claude's own wording from the day before. The third was a gap that the chapter had had since it was written, five days before the teaser existed.
+- The answer to the third became the bridge of the chapter. The small decision model of chapter 0 is a specialist for two questions, and Strands Decider is a generalist that takes any typed question. Václav saw the real choice behind it: several specialists or one generalist. The chapter names that choice and does not measure it.
 - Not changed: the chapter says what the seven cases are and does not say why it mixes messages and court cases. The log of the making does not say it either, and Claude did not invent a reason.
 
 ## Observations so far
