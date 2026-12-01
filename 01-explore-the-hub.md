@@ -15,20 +15,23 @@ Chapter 0 used a decision model and trained one, without a look inside. This cha
 look: what goes into a decision model, what comes out, and where such models are found on the
 Hub. It costs nothing and runs on your computer.
 
-A decision request has two parts:
-
-| Part | Content |
-| --- | --- |
-| The state | The text to decide about |
-| The questions | Each with a type, an instruction and, where needed, the allowed answers |
-
-A question has one of three types:
-
-| Type | Asks | Returns |
-| --- | --- | --- |
-| `choice` | Which one of these options? | The chosen option and a probability for every option |
-| `score` | Where on this ordered scale? | A probability for every level and their weighted average |
-| `noul` | Yes or no? | One probability that the answer is yes |
+> [!TIP]
+> **Essential**
+>
+> A decision request has two parts:
+>
+> | Part | Content |
+> | --- | --- |
+> | The state | The text to decide about |
+> | The questions | Each with a type, an instruction and, where needed, the allowed answers |
+>
+> A question has one of three types:
+>
+> | Type | Asks | Returns |
+> | --- | --- | --- |
+> | `choice` | Which one of these options? | The chosen option and a probability for every option |
+> | `score` | Where on this ordered scale? | A probability for every level and their weighted average |
+> | `noul` | Yes or no? | One probability that the answer is yes |
 
 ## The case
 
@@ -72,7 +75,7 @@ flowchart LR
 | **Cost** | $0 |
 | **Waits** | The first run of step 5 downloads about 1 GB. The notebook of step 6 needs a few minutes at its first start |
 | **Downloads** | About 1 GB for one small model |
-| **Scripts** | `scripts/list_decision_models.py`, `scripts/first_decision.py`, `notebooks/01_first_decision.py` |
+| **Scripts** | [`scripts/list_decision_models.py`](scripts/list_decision_models.py), [`scripts/first_decision.py`](scripts/first_decision.py) and the notebook [`notebooks/01_first_decision.py`](notebooks/01_first_decision.py). All three run on your computer |
 | **Hugging Face service** | The Hub: model cards, tags, the dataset viewer, the `hf` command line tool |
 | **Decision-model essential** | State, typed questions, and the three answer types `choice`, `score` and `noul` |
 
@@ -146,7 +149,8 @@ This card belongs to version 1 of a pretrained decision model. Chapters 3 and 4 
 | Term on the card | Meaning |
 | --- | --- |
 | Base model | A complete, general model, here Gemma 4 E4B |
-| Adapter | A small set of extra weights that is trained on top of a base model while the base weights stay frozen. The common kind is LoRA, which adds two small matrices to selected layers. An adapter does nothing on its own: you load the base model first and then the adapter, and it fits only the base model it was trained on |
+| Adapter | A small set of extra weights that is trained on top of a base model while the base weights stay frozen. The common kind is LoRA, which adds two small matrices to selected layers. An adapter does nothing on its own: you load the base model first and then the adapter, and it fits only the base model it was trained on. The PEFT documentation [shows LoRA with an animation](https://huggingface.co/docs/peft/conceptual_guides/adapter) |
+| Head | The last layer of a model. It turns what the layers before it have computed into the output of one task. The card calls it a readout head, and chapter 0 called it a decision head. The Transformers glossary has an entry ["head"](https://huggingface.co/docs/transformers/glossary#head) |
 | Model tree | The part of a model page that shows where a model comes from and what was built on it. It is assembled from the `base_model` entry that each publisher writes into the card |
 | Finetune | A full copy of a model with changed weights |
 | Quantization | A compressed copy of the same weights |
@@ -187,6 +191,9 @@ decision adapter, task-specific adapter.
    [huggingface.co/models?other=decision-model&sort=downloads](https://huggingface.co/models?other=decision-model&sort=downloads).
 
 **Commands**
+
+[`scripts/list_decision_models.py`](scripts/list_decision_models.py) asks the Hub for the models
+with this tag:
 
 ```bash
 uv run scripts/list_decision_models.py
@@ -270,13 +277,13 @@ of the first, and chapter 2 reads its files directly.
 >   seen where it is wrong.
 > - **You do:** read the questions in the script, run the script and read its output.
 > - **Wait:** the first run downloads the model, about 1 GB. After that the script takes about
->   15 seconds on two CPU cores.
+>   15 seconds. That was on two CPU cores without a GPU, so a laptop is enough.
 
 **Starting point**
 
-The script `scripts/first_decision.py` sends the five messages of "The case" through the
-`decision` pipeline of Transformers. Open the script and read the block `QUESTIONS` before you
-run it.
+The script [`scripts/first_decision.py`](scripts/first_decision.py) sends the five messages of
+"The case" through the `decision` pipeline of Transformers. Open the script and read the block
+`QUESTIONS` before you run it.
 
 **Commands**
 
@@ -336,6 +343,12 @@ The first three of five messages, from our run on 22 November 2026:
 | `dringlichkeit` | It does not depend on the message. Every message scores about 1.7, with `hoch` near 0.8. A request for a list of documents is rated like an accident risk |
 | `beschwerde` | It ranks correctly and is too low. The one real complaint gets the highest value, 0.30. That is still below one half |
 
+> [!TIP]
+> **Essential**
+>
+> Every question got an answer of its type: one office, one level on a scale, one probability of
+> yes. The model generated no text, and nothing had to be parsed.
+
 The model of this step is a general chat model with half a billion parameters. It has no
 decision head. The pipeline reads its answers off the next-token logits of the option labels.
 That gives answers of the right form and unreliable numbers. Job 1 of chapter 0 read its model
@@ -363,11 +376,25 @@ memory and no GPU. The decision API is marked experimental, so the behaviour may
 > [!NOTE]
 > **In this step**
 > - **Goal:** you have changed the request and seen how the answers react.
-> - **You do:** open the notebook and try two experiments.
+> - **You do:** open the notebook, run all its cells and try two experiments.
 > - **Wait:** the first start takes a few minutes, because `--sandbox` installs what the
 >   notebook needs into its own environment.
 
+**Starting point**
+
+The notebook is written in marimo, a notebook tool whose files are plain Python. If marimo is
+new to you, three places show what it is:
+
+| Place | What you find |
+| --- | --- |
+| [docs.marimo.io](https://docs.marimo.io) | What marimo is, with short videos of a notebook in use |
+| [marimo.io/gallery](https://marimo.io/gallery) | Finished notebooks by other people |
+| `uvx marimo tutorial intro` | The introduction that ships with marimo, as a notebook on your computer. Run all its cells with the button in the lower right corner |
+
 **Commands**
+
+The notebook [`notebooks/01_first_decision.py`](notebooks/01_first_decision.py) opens in your
+browser and runs on your computer:
 
 ```bash
 uvx marimo edit --sandbox notebooks/01_first_decision.py
@@ -375,12 +402,16 @@ uvx marimo edit --sandbox notebooks/01_first_decision.py
 
 **In the output**
 
-- **Must appear:** the notebook opens in your browser.
-- **Stop if:** the cells show no output after opening. Then run them all with the button in the
-  lower right corner.
+- **Must appear:** the notebook opens in your browser. Its cells have not run yet. They show no
+  output, or the output of your last session.
+- **Stop if:** a click on **Decide** does not move the time in the blue box under the form. Then
+  the cells have not run in this session. Run them all with the button in the lower right
+  corner.
 
 > [!IMPORTANT]
 > **Check yourself**
+> - [ ] The notebook → the button in the lower right corner, which runs all cells → the blue box
+>   under the form shows the time of this run.
 > - [ ] The notebook → reverse the order of the options → **Decide** → the answer for the street
 >   lamp message. On the test machine it changed from `einwohnerdienste` to `tiefbauamt`.
 > - [ ] The notebook → switch the instructions to English → **Decide** → the urgency score of
@@ -391,9 +422,8 @@ uvx marimo edit --sandbox notebooks/01_first_decision.py
 Neither change alters what is asked. A trustworthy model would not react to either.
 
 The script shows the result. The notebook shows how the result comes about, one step at a time,
-and lets you change it. [marimo](https://marimo.io) is a notebook tool whose files are plain
-Python. The notebook imports the five messages and the questions from the script, so nothing is
-defined twice.
+and lets you change it. The notebook imports the five messages and the questions from the
+script, so nothing is defined twice.
 
 | In the notebook you can | |
 | --- | --- |
@@ -402,8 +432,11 @@ defined twice.
 | See the prompt | The text that the pipeline builds from each question |
 | Run all five messages | With your settings |
 
-The header of the notebook pins automatic execution. A click on **Decide** therefore updates
-everything below it, whatever your personal marimo settings are.
+By default marimo does not run the cells when a notebook opens. On a second opening it shows the
+output of your last session, and the **Decide** button of that old output does nothing. That is
+why this step starts with the button that runs all cells. Once they have run, one click on
+**Decide** updates everything below it. The header of the notebook pins that, so it also holds
+when your personal marimo setting is lazy.
 
 <details>
 <summary>Show the notebook to others as an application, without the code</summary>
@@ -454,7 +487,7 @@ keep the counts.
 | --- | --- | --- | --- |
 | 1 | `hf auth whoami` prints `Error: Not logged in.` | No access token is stored on your computer | Do step 1 of chapter 0 |
 | 5 | Your own code with `pipeline("decision", model="Qwen/Qwen2.5-0.5B-Instruct")` prints a warning about a model of type `jev` and is killed | The one-line form of the documentation ran out of memory with a chat model on the test machine | Load the model with `AutoModelForCausalLM` and hand it to the pipeline, as `scripts/first_decision.py` does |
-| 6 | The cells of the notebook show no output after opening | Whether marimo runs the cells on opening depends on your settings | Run them all with the button in the lower right corner |
+| 6 | The cells of the notebook show no output, or a click on **Decide** changes nothing | The cells have not run in this session. By default marimo does not run them on opening, and it shows the output of your last session until they have run | Run them all with the button in the lower right corner |
 
 ## Tested
 
@@ -466,11 +499,15 @@ keep the counts.
 | The answers about the model card | Checked against the card | 17 Nov 2026 |
 | The model tree of Strands Decider | Checked through the Hub API and seen on the page, four adapters listed | 22 Nov 2026 |
 | `scripts/list_decision_models.py` | Run on the test machine, confirmed in the first walkthrough | 22 Nov 2026 |
-
 | The dataset viewer, the two source datasets | Checked through the Hub API, not in a browser | 17 Nov 2026 |
 | The dataset viewer, the dataset of chapter 0 | The page and its viewer were confirmed in the first walkthrough of chapter 2 | 22 Nov 2026 |
 | `scripts/first_decision.py` | Run on the test machine, confirmed in the first walkthrough | 22 Nov 2026 |
 | `notebooks/01_first_decision.py`, all cells | Run as a script and exported with every cell executed, on the test machine | 22 Nov 2026 |
 | The settings of the notebook | All six combinations of option order and language run in code | 22 Nov 2026 |
-| Automatic execution pinned in the header of the notebook | Verified in code against a user setting of lazy execution | 22 Nov 2026 |
-| The notebook in the browser | The form and **Decide** were confirmed in the first walkthrough. The run-all button, the tabs and app mode are not yet confirmed | 22 Nov 2026 |
+| Automatic execution pinned in the header of the notebook | Tested in a headless browser with marimo 0.26.0, on a small notebook with the same form and header. With the personal setting lazy, one click on **Decide** reran the cells below. Without the pin it did not | 1 Dec 2026 |
+| Opening the notebook | Tested on the same small notebook. The cells do not run on opening, and a line `auto_instantiate = true` in the header does not change that. On a second opening the old output is shown, and a click on **Decide** does nothing until the cells have run | 1 Dec 2026 |
+| The notebook in the browser | Run once in a headless browser with marimo 0.26.0. After the run-all button, one click on **Decide** with English instructions gave a new decision with an urgency score of 1.00. The change to `tiefbauamt` with the reversed order was not read again. The tabs and app mode are not yet confirmed | 1 Dec 2026 |
+| The text of two cells of the notebook | Changed on 1 December 2026. The file compiles. Not opened in a browser again | 1 Dec 2026 |
+| `uvx marimo tutorial intro` | Run on the test machine. It opened the notebook `intro.py`, which starts with "Welcome to marimo!" | 1 Dec 2026 |
+| The links to the PEFT documentation, the Transformers glossary and docs.marimo.io | Opened | 1 Dec 2026 |
+| The link to marimo.io/gallery | Not opened. The address is the one that docs.marimo.io gives | 1 Dec 2026 |

@@ -138,10 +138,11 @@ job.
 | `[!WARNING]` | **Waiting for a GPU** | a wait or a cost that the screen does not announce. Only where the reader meets it first. |
 | `[!WARNING]` | **Prices and plans change** | once, in the README. A chapter names no price of a subscription and no free allowance. It links to the pricing page. |
 | `[!TIP]` | **The result** | the one result that a chapter is built around. At most once in a chapter, inside "What it means". |
+| `[!TIP]` | **Essential** | what the row "Decision-model essential" of the chapter names, at the place that teaches it. At most three in a chapter. A term that the chapter only uses gets a link and no box. |
 | `[!CAUTION]` | | not used |
 
-A step has at most two boxes, and the warning or the result if needed. More boxes no longer set
-anything apart.
+A step has at most two boxes, and the warning, the result or an essential if needed. More boxes
+no longer set anything apart.
 
 `<details>` is for everything that is not needed to work through the chapter: the reason behind
 a command, a comparison with another run, the answer to an exercise, the commands for a special

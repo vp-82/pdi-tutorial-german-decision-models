@@ -28,15 +28,16 @@ def _(mo):
 
     How to use it:
 
-    - If the cells below show no output yet, run them all with the button in
-      the lower right corner. Whether marimo does this on opening depends on
-      your settings.
+    - Run all cells with the button in the lower right corner, every time
+      you open this notebook. Until then marimo shows no output, or the
+      output of your last session, and the **Decide** button of an old
+      output does nothing.
     - Read from top to bottom. Only two pieces of code are shown: loading the
       model and asking it. The rest is collapsed. You can show it from the
       menu of each cell.
     - Change the message or the settings in step 3 and press **Decide**.
       Everything below updates.
-    - Nothing here costs money. The model runs on your own machine.
+    - Nothing here costs money. The model runs on your computer.
     """)
     return
 
@@ -118,7 +119,9 @@ def _(mo):
 
     **Decide** sends the request to the model. The blue box under the form
     then shows the new answer and the time of the decision. If you change
-    nothing, the answer stays the same and only the time moves.
+    nothing, the answer stays the same and only the time moves. If the time
+    does not move at all, the cells have not run in this session. Run them
+    all with the button in the lower right corner.
     """)
     return
 

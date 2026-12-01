@@ -189,6 +189,17 @@ What Claude found while following up:
 - The sentence on 10 cents of monthly credits is gone from chapters 0 and 3. Václav did not want it corrected. He wanted it removed, and a prominent note that subscriptions and prices change often, at Hugging Face as at other AI services. The README has that note as a box. The style guide now says that a chapter names no price of a subscription and no free allowance.
 - Václav then asked where the 76 and 77 of the last section come from. They stood only in the output, in the line `appeal approved`. The chapter said that every court case gets two questions and never said why. "The case" now says it: the steps follow the first question, and the second one shows whether the result carries over. The historical reason, that the plan had hoped for more from the second question, stays out of the chapter, because it is not the concern of a student.
 
+## 1 December 2026: chapter 1, read by Václav
+
+- Václav's points on chapter 1: link the scripts, give a source for "adapter", explain "head" at all, say that the first decision runs on a laptop, and link marimo to something that shows an example and not only to its home page.
+- Both terms have sources at Hugging Face, so no extra page was needed. The terms table of step 2 has a new row "Head".
+- He then asked for more: where a chapter leads to an important concept, the concept has to be marked so that nobody misses it. The answer is a green box "Essential". To keep it rare, it holds only what the row "Decision-model essential" of the chapter names, at most three times in a chapter.
+- His last point was a screenshot of the notebook. The button says **Decide**, and to him it only chose the question, because the decision came after he ran the next cell. Claude reproduced it with a small notebook in a headless browser. marimo does not run the cells on opening, and on a second opening it shows the output of the last session. The **Decide** button of that old output is a picture and does nothing.
+- So the chapter was wrong. It had said that one click works "whatever your personal marimo settings are". The header of the notebook does pin the rerun after a change, and that held in the test against the setting lazy. It cannot make the cells run on opening. The earlier test had been "in code", without a browser, and could not see this.
+- The label stays, because one click decides once the cells have run. Step 6 and the notebook now tell the reader to run all cells after every opening.
+- Claude then spent most of an hour on a test of the real notebook in a headless browser, and its own test script misread the page three times. Václav stopped it and asked what was going on. One of the two values in "Check yourself" was confirmed, the other was not read again, and "Tested" says so.
+- Open: chapters 2 and 4 still treat cells without output as an exception, in "Stop if" and in "If something goes wrong". Their notebooks carry the same sentence.
+
 ## Observations so far
 
 To be checked against the later chapters.

@@ -47,7 +47,7 @@ BOX_TITLES = {
     "NOTE": ("At the end of this chapter", "In this step"),
     "IMPORTANT": ("Check yourself",),
     "WARNING": ("Waiting for a GPU", "Prices and plans change"),
-    "TIP": ("The result",),
+    "TIP": ("The result", "Essential"),
 }
 
 # One thing has one name. The left side is not used, the right side says what to write.
@@ -216,6 +216,8 @@ def check(path):
 
     if [title for _, _, title in boxes].count("The result") > 1:
         problems.append("more than one box 'The result'")
+    if [title for _, _, title in boxes].count("Essential") > 3:
+        problems.append("more than three boxes 'Essential'")
 
     if is_chapter:
         heads = [(number, line[3:].strip()) for number, kind, line in kinds if kind == "heading" and line.startswith("## ")]
