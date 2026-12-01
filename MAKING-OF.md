@@ -200,6 +200,11 @@ What Claude found while following up:
 - Claude then spent most of an hour on a test of the real notebook in a headless browser, and its own test script misread the page three times. Václav stopped it and asked what was going on. One of the two values in "Check yourself" was confirmed, the other was not read again, and "Tested" says so.
 - Open: chapters 2 and 4 still treat cells without output as an exception, in "Stop if" and in "If something goes wrong". Their notebooks carry the same sentence.
 
+## 1 December 2026: chapter 2, the known fixes
+
+- Before his review of chapter 2 Václav asked for everything that the reviews of chapters 0 and 1 had already settled. That was four things: the scripts linked, the essential in a box, the notebook that says to run its cells, and one name for the question `approved`.
+- Left for his review: MASSIVE, which chapter 2 still builds and no later step reads, and the baseline, which the chapter teaches and which is not in the row "Decision-model essential".
+
 ## Observations so far
 
 To be checked against the later chapters.
