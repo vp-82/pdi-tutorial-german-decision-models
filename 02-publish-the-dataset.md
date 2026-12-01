@@ -231,7 +231,8 @@ English remains informative. The Swiss data appears nowhere on that card.
 **Starting point**
 
 The notebook is written in marimo. If marimo is new to you, [step 6 of chapter
-1](01-explore-the-hub.md#6-the-same-step-as-a-notebook) shows what it is.
+1](01-explore-the-hub.md#6-the-same-step-as-a-notebook) shows what it is and how to read its
+yellow ▷.
 
 **Commands**
 
@@ -249,7 +250,7 @@ uvx marimo edit --sandbox notebooks/02_build_the_dataset.py
 
 > [!IMPORTANT]
 > **Check yourself**
-> - [ ] The notebook → the button in the lower right corner, which runs all cells → every cell
+> - [ ] The notebook → the yellow ▷ in the lower right corner, which runs all cells → every cell
 >   shows its output.
 > - [ ] The notebook → the comparison of the first 500 usable court cases with a random sample →
 >   from how many courts do the first 500 come?
@@ -369,6 +370,11 @@ uv run scripts/publish_dataset.py YOUR_NAME/swiss-german-decisions
 
 **While you wait**
 
+Open the page of your dataset. Its address is the one in the line `done:` and has the form
+`https://huggingface.co/datasets/YOUR_NAME/swiss-german-decisions`. The [search of the Hub for
+the name](https://huggingface.co/datasets?search=swiss-german-decisions) lists every public
+dataset of that name, yours among them.
+
 Right after publishing, the viewer shows "The dataset viewer should be available soon." The Hub
 processes a new dataset in the background, and the rest of the page works at once. Go on with
 step 6 and come back to the viewer afterwards.
@@ -438,7 +444,7 @@ This run reads the files of the repo directly and does not wait for the viewer.
 
 | Thing | Where | Content |
 | --- | --- | --- |
-| Your dataset | `YOUR_NAME/swiss-german-decisions` on the Hub | The configs `swiss_de`, `massive_de` and `massive_en`. Each has the splits `train` with 4,000 rows, `calibration` with 500 and `test` with 1,000 |
+| Your dataset | `YOUR_NAME/swiss-german-decisions` on the Hub, [found by its name](https://huggingface.co/datasets?search=swiss-german-decisions) | The configs `swiss_de`, `massive_de` and `massive_en`. Each has the splits `train` with 4,000 rows, `calibration` with 500 and `test` with 1,000 |
 | The local build | `build/` on your computer | The same rows as Parquet files |
 | The source files | The Hugging Face cache on your computer | About 1.5 GB |
 
@@ -501,4 +507,5 @@ measure whether the language of the instruction matters.
 | Reproducibility of the build | The published dataset is identical, row for row, to the build on the test machine | 22 Nov 2026 |
 | `scripts/build_dataset.py` split into smaller functions | All three Swiss splits are identical, in every column, to the published dataset | 24 Nov 2026 |
 | `notebooks/02_build_the_dataset.py` | All cells run on the test machine, also in a clean environment with `uv`. The charts were rendered and looked at. Not opened in a browser | 24 Nov 2026 |
+| The search of the Hub for the name of the dataset | Opened. It listed the datasets of `vaclavpechtor` with that name | 1 Dec 2026 |
 | The text of the notebook on running its cells | Changed on 1 December 2026. The file compiles. Not opened in a browser | 1 Dec 2026 |
