@@ -41,6 +41,10 @@ two questions:
 | Which area of law does the court case belong to? | `law_area` | `public_law`, `civil_law`, `penal_law`, `social_law` |
 | Does the court approve the appeal? | `approved` | yes or no |
 
+The steps of this chapter follow the first question. The second question shows whether the
+result carries over to another question. Every script prints a count for both questions, in the
+lines `area of law` and `appeal approved`. The last section comes back to the second one.
+
 The scripts print one of the 100 court cases as an example:
 
 | | |
@@ -564,7 +568,7 @@ depends on.
 
 | It depends on | What this chapter leaves open | Chapter |
 | --- | --- | --- |
-| The question | On the outcome all three systems have 76 or 77 of 100 right. That is the baseline, because 77 of the 100 appeals were dismissed. The training changed nothing here | 4 |
+| The question | On the second question, in the line `appeal approved`, all three systems have 76 or 77 of 100 right. That is the baseline, because 77 of the 100 appeals were dismissed. The result does not carry over to this question, and the training changed nothing here | 4 |
 | The number of cases in the test | One court case is one point of 100, and the counts move from run to run | 4 |
 | What a probability is worth | The trained small decision model gave 0.99 to its answer and was right. Whether its answers with 0.99 are right 99 times out of 100 is a separate question, called calibration. The hosted LLM wrote 1.0, and that number is text like the rest of its reply | 3 and 4 |
 | How a model decides without training | The untrained small decision model has 63 of 100 right. Always the same answer has 52. This chapter does not show how a model gets above the baseline without any training | 1 and 3 |

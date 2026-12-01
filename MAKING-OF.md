@@ -187,6 +187,7 @@ What Claude found while following up:
 - "11 court cases above the baseline" gave way to both numbers, 63 and 52 of 100.
 - Václav then opened the list of Jobs at `huggingface.co/settings/jobs` while logged in. The address works.
 - The sentence on 10 cents of monthly credits is gone from chapters 0 and 3. Václav did not want it corrected. He wanted it removed, and a prominent note that subscriptions and prices change often, at Hugging Face as at other AI services. The README has that note as a box. The style guide now says that a chapter names no price of a subscription and no free allowance.
+- Václav then asked where the 76 and 77 of the last section come from. They stood only in the output, in the line `appeal approved`. The chapter said that every court case gets two questions and never said why. "The case" now says it: the steps follow the first question, and the second one shows whether the result carries over. The historical reason, that the plan had hoped for more from the second question, stays out of the chapter, because it is not the concern of a student.
 
 ## Observations so far
 
