@@ -14,17 +14,17 @@ few messages to a municipal administration.
 
 ## How it is built
 
-Chapter 0 shows the idea in one result. A model with 0.8 billion parameters is trained for four
-minutes and then decides Swiss court cases as well as an LLM that is about 35 times larger. That
-holds for one question and 100 court cases.
+Chapter 0 shows the idea in one result. A decision model with 0.8 billion parameters is trained
+for four minutes and then decides Swiss court cases as well as an LLM that is about 35 times
+larger. That holds for one question and 100 court cases.
 
 Each later chapter answers one question that this result leaves open. Each introduces one
-Hugging Face service and one essential of decision models, and each ends with a table "What it
-depends on".
+Hugging Face service and one essential of decision models, and each ends with a table "What the
+result depends on".
 
 | Chapter | The question it answers |
 | --- | --- |
-| 0 | Can a small model, trained for four minutes, decide as well as an LLM? |
+| 0 | Can a small decision model, trained for four minutes, decide as well as an LLM? |
 | 1 | What is a decision model, and where do I find one? |
 | 2 | Where do the cases and their correct answers come from? |
 | 3 | How does each system get to its answer? |
@@ -38,7 +38,7 @@ The map shows what the chapters create and what each of them reads:
 flowchart LR
     H[("the Hub<br/>model cards, tags, viewer")] -->|"chapter 1"| F["first decision<br/>on your local CPU"]
     S[("public sources<br/>court decisions, MASSIVE")] -->|"chapter 2"| D[("swiss-german-decisions<br/>dataset on the Hub")]
-    D -->|"100 court cases, chapter 0"| T["the small model<br/>untrained and trained"]
+    D -->|"100 court cases, chapter 0"| T["the small decision model<br/>untrained and trained"]
     D -->|"two court cases, chapter 3"| W["three ways<br/>to get a decision"]
     D -->|"1,000 court cases, chapter 4"| A[("swiss-german-decisions-answers<br/>answers repo on the Hub")]
     A -->|"chapter 4"| R["scores<br/>accuracy, calibration, cost"]
@@ -62,9 +62,17 @@ what Hugging Face is and which of its services the chapters use.
 - Credits of about 3 US dollars on your Hugging Face account for chapters 0 to 4. Chapters 1 and
   2 cost nothing.
 
+> [!WARNING]
+> **Prices and plans change**
+>
+> Hugging Face changes its prices, its plans and what a free account includes often, as other AI
+> services do. The amounts in this tutorial held on the dates in the tables "Tested". Before you
+> pay for anything, look at the [pricing page](https://huggingface.co/pricing) and at your own
+> [billing page](https://huggingface.co/settings/billing).
+
 ## Chapters
 
-| # | Chapter | Hugging Face service | Decision-model essential | It depends on | Cost | Status |
+| # | Chapter | Hugging Face service | Decision-model essential | The result depends on | Cost | Status |
 | --- | --- | --- | --- | --- | --- | --- |
 | 0 | [A decision model, trained in four minutes](00-teaser.md) | Jobs, Inference Providers | A probability for every allowed answer, and what training changes | What one question and 100 court cases do not show | about $0.20 | Run three times |
 | 1 | [Explore the Hub](01-explore-the-hub.md) | Hub, model cards, tags, CLI | State, questions, the three answer types | Whether the answer is one of a fixed set | $0 | Walked through |
@@ -146,8 +154,8 @@ scripts/
   probe_chapter5.py            preparation for chapter 5, ran once on a GPU Job
   explore_chapter5.py          preparation for chapter 5, six runs that chose its model and settings
   teaser_llm.py                teaser, a hosted LLM decides 100 court cases
-  teaser_before.py             teaser, Job 1: a small model decides the same court cases before any training
-  teaser_train.py              teaser, Job 2: the small model after a few minutes of training
+  teaser_before.py             teaser, Job 1: a small decision model decides the same court cases before any training
+  teaser_train.py              teaser, Job 2: the small decision model after a few minutes of training
 notebooks/
   01_first_decision.py         chapter 1, opens with uvx marimo edit --sandbox
   02_build_the_dataset.py      chapter 2, opens the same way

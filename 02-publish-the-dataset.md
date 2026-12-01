@@ -430,7 +430,7 @@ The baselines of the split `test` in `swiss_de`, against which chapter 4 reads e
 | `law_area` | `social_law` | 44.9% |
 | `approved` | `False`, the appeal was dismissed | 72.8% |
 
-## What it depends on
+## What the result depends on
 
 | It depends on | What this chapter showed |
 | --- | --- |

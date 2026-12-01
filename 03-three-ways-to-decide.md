@@ -214,10 +214,9 @@ may look different. A third repair is on the side of the provider. Step 5 tries 
 
 The script runs on your computer, and the model runs at a provider. [Inference
 Providers](https://huggingface.co/docs/inference-providers/index) routes your request to a
-company that serves the model, and Hugging Face bills you for it. Every account has monthly
-credits for this: 10 cents for a free account and 2 dollars with PRO, according to the [pricing
-page](https://huggingface.co/docs/inference-providers/pricing). This step uses a small part of
-them.
+company that serves the model, and Hugging Face bills you for it, from your credits. What an
+account includes changes often, and the [pricing
+page](https://huggingface.co/docs/inference-providers/pricing) has the current state.
 
 ## 3. Start the Job for ways 2 and 3
 
@@ -626,7 +625,7 @@ Chapter 4 gives numbers for 1,000.
 | The script that the Job ran | The private bucket `jobs-artifacts` in your account |
 | Your credits | About 10 cents less |
 
-## What it depends on
+## What the result depends on
 
 | It depends on | What this chapter showed |
 | --- | --- |

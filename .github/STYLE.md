@@ -25,7 +25,7 @@ chapter.
 | Before you start | a table: what you need, cost, waits, downloads, the scripts of the chapter |
 | Steps | numbered, each built as in section 2 |
 | What you have now | the state at the end, as lists and tables |
-| What it depends on | a table. It answers the question of the tutorial for this chapter: where does a decision model do the work of an LLM? |
+| What the result depends on | a table. It answers the question of the tutorial for this chapter: where does a decision model do the work of an LLM? |
 | Exercises | one task each. An answer that we measured is collapsed below the task. |
 | If something goes wrong | a table: Step, Symptom, Cause, What to do |
 | Tested | a table: which step was run, how, and on which date |
@@ -34,9 +34,9 @@ A step has one topic. A step that does two things is split (6a, 6b), so that the
 other steps stay. The heading names the topic as a noun or as an activity: "Start the two Jobs",
 "Cost per 1,000 court cases".
 
-"What it depends on" and "Tested" have no counterpart in the German guide. They belong to this
-tutorial. The first one carries its idea through the chapters. The second one says for every
-step whether anyone has run it.
+"What the result depends on" and "Tested" have no counterpart in the German guide. They belong
+to this tutorial. The first one carries its idea through the chapters. The second one says for
+every step whether anyone has run it.
 
 ## 2. Structure of a step
 
@@ -52,7 +52,7 @@ left out when it has nothing to say.
 | **While you wait** | one paragraph, if needed | directly after the command that starts the wait. What to do in that time. |
 | **In the output** | code block and list | the lines to look for, copied from a run. Then **Must appear**, **May differ**, **Stop if** |
 | **Check yourself** | box `[!IMPORTANT]` with a checklist | always the last block before "What it means" |
-| **What it means** | short prose or a table, if needed | one insight, two to six sentences. More depth goes into `<details>`. |
+| **What it means** | short prose or a table, if needed | one insight, two to six sentences. More depth goes into `<details>`. The result of a chapter may stand first, in a box **The result**. |
 
 Template:
 
@@ -136,10 +136,12 @@ job.
 | `[!NOTE]` | **In this step**, **At the end of this chapter** | orientation |
 | `[!IMPORTANT]` | **Check yourself** | a check by hand |
 | `[!WARNING]` | **Waiting for a GPU** | a wait or a cost that the screen does not announce. Only where the reader meets it first. |
-| `[!TIP]`, `[!CAUTION]` | | not used |
+| `[!WARNING]` | **Prices and plans change** | once, in the README. A chapter names no price of a subscription and no free allowance. It links to the pricing page. |
+| `[!TIP]` | **The result** | the one result that a chapter is built around. At most once in a chapter, inside "What it means". |
+| `[!CAUTION]` | | not used |
 
-A step has at most two boxes, and the warning if needed. More boxes no longer set anything
-apart.
+A step has at most two boxes, and the warning or the result if needed. More boxes no longer set
+anything apart.
 
 `<details>` is for everything that is not needed to work through the chapter: the reason behind
 a command, a comparison with another run, the answer to an exercise, the commands for a special
@@ -227,7 +229,7 @@ renamed for the sake of variety.
 | chat model | a model that was trained for conversation and not for decisions | |
 | the plain model | the chat model Gemma 4 E4B, read through the `decision` pipeline. Way 2 | plain chat model |
 | Strands Decider | the decision model built on Gemma 4 E4B. Way 3 | "the decision model" for this one model |
-| the small model | Qwen3.5 0.8B in chapter 0: untrained in Job 1, trained in Job 2 | |
+| the small decision model | Qwen3.5 0.8B in chapter 0. Job 1 reads it untrained through the `decision` pipeline, Job 2 trains it with a decision head | the small model, in chapter 0 |
 | court case | one row of the config `swiss_de`: the facts of a Swiss court decision | case, when a court case is meant |
 | message | one of the five messages to a municipal administration | |
 | case | anything that is sent for a decision: a court case or a message | |

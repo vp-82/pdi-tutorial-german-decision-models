@@ -2,16 +2,17 @@
 
 > [!NOTE]
 > **At the end of this chapter**
-> - Two Jobs have run on a rented GPU, and the log of each ends with a block `TEASER RESULT`.
-> - `build/teaser/llm.json` holds the replies of the hosted LLM to the same 100 court cases.
+> - You have trained a small decision model on a rented GPU, in about four minutes.
+> - Three systems have decided the same 100 court cases: the hosted LLM, and the small decision
+>   model before and after its training.
 > - You have three counts for the area of law and the baseline next to them.
 > - You can explain why the speeding case is public law.
 
 ## What this is about
 
-This chapter comes before the explanations. You run three commands and get one result: a model
-with 0.8 billion parameters, trained for four minutes, decides Swiss court cases as well as an
-LLM that is about 35 times larger.
+This chapter comes before the explanations. You run three commands and get one result: a
+decision model with 0.8 billion parameters, trained for four minutes, decides Swiss court cases
+as well as an LLM that is about 35 times larger.
 
 That result is the idea of this tutorial: decision models work, and in certain scenarios they
 make more sense than a full LLM. The later chapters explain each part of the result and show
@@ -21,11 +22,11 @@ A decision model does not write an answer. It gives a probability to every allow
 
 Three systems decide the same 100 court cases:
 
-| System | Size | Where it runs |
-| --- | --- | --- |
-| The hosted LLM, Gemma 4 31B | 31 billion parameters | At an inference provider |
-| The small model, Qwen3.5 0.8B, untrained | 0.8 billion parameters | On a rented GPU, in Job 1 |
-| The small model after four minutes of training | 0.8 billion parameters | On a rented GPU, in Job 2 |
+| System | What it returns | Size | Where it runs |
+| --- | --- | --- | --- |
+| The hosted LLM, Gemma 4 31B | Text. It is an LLM and writes its answer | 31 billion parameters | At an inference provider |
+| The small decision model, Qwen3.5 0.8B, untrained | A probability for every allowed answer | 0.8 billion parameters | On a rented GPU, in Job 1 |
+| The small decision model after four minutes of training | A probability for every allowed answer | 0.8 billion parameters | On a rented GPU, in Job 2 |
 
 If Hugging Face is new to you, [Hugging Face in brief](hugging-face-in-brief.md) shows on one
 page what the platform is and where Jobs and Inference Providers belong in it.
@@ -39,6 +40,10 @@ two questions:
 | --- | --- | --- |
 | Which area of law does the court case belong to? | `law_area` | `public_law`, `civil_law`, `penal_law`, `social_law` |
 | Does the court approve the appeal? | `approved` | yes or no |
+
+The steps of this chapter follow the first question. The second question shows whether the
+result carries over to another question. Every script prints a count for both questions, in the
+lines `area of law` and `appeal approved`. The last section comes back to the second one.
 
 The scripts print one of the 100 court cases as an example:
 
@@ -57,11 +62,11 @@ Chapter 2 shows how it was built. None of the 100 court cases is used for the tr
 
 ## What runs when
 
-| Step | You | Job 1 | Job 2 |
+| Step | You | Job 1: the small decision model, untrained | Job 2: the small decision model, trained |
 | --- | --- | --- | --- |
 | 2 | start both Jobs | waits for a GPU, then decides the 100 court cases | waits for a GPU, then trains for four minutes and decides the 100 court cases |
-| 3 | send the 100 court cases to the hosted LLM | runs, under 2 minutes in all | runs, under 6 minutes in all |
-| 4 and 5 | read the two logs | finished | finished |
+| 3 | send the 100 court cases to the hosted LLM, which writes text and is not a decision model | runs, under 2 minutes in all | runs, under 6 minutes in all |
+| 4 and 5 | read the two logs | is finished | is finished |
 | 6 | put the three counts side by side | | |
 
 ## The map
@@ -82,22 +87,24 @@ flowchart LR
 
 | | |
 | --- | --- |
-| **You need** | A Hugging Face account, [uv](https://docs.astral.sh/uv/) and this repository on your computer |
+| **You need** | A Hugging Face account, [uv](https://docs.astral.sh/uv/) and this repository on your computer. Step 1 gets it |
 | **Cost** | About 20 cents of credits |
 | **Waits** | In our runs each Job started within 16 seconds. Job 1 then ran for under 2 minutes, Job 2 for under 6 |
 | **Downloads** | None on your computer |
-| **Scripts** | `scripts/teaser_before.py`, `scripts/teaser_train.py`, `scripts/teaser_llm.py` |
+| **Scripts** | [`scripts/teaser_before.py`](scripts/teaser_before.py) and [`scripts/teaser_train.py`](scripts/teaser_train.py) run on the rented GPU. [`scripts/teaser_llm.py`](scripts/teaser_llm.py) runs on your computer |
 | **Hugging Face service** | Jobs, Inference Providers |
 | **Decision-model essential** | A probability for every allowed answer, and what a few minutes of training change |
 
-Run every command from the root of this repository.
+Run every command from the root of this repository. That is the folder that step 1 creates.
 
 ## 1. Set up the account and the command line tool
 
 > [!NOTE]
 > **In this step**
-> - **Goal:** your computer can start Jobs and call Inference Providers under your account.
-> - **You do:** create an account, add credits, create an access token and log in.
+> - **Goal:** this repository is on your computer, and your computer can start Jobs and call
+>   Inference Providers under your account.
+> - **You do:** create an account, add credits and create an access token. Then get this
+>   repository and log in.
 
 **In the browser**
 
@@ -111,6 +118,13 @@ Run every command from the root of this repository.
    Providers".
 
 **Commands**
+
+Get this repository and change into its folder. Every command of this tutorial is typed there:
+
+```bash
+git clone https://github.com/vp-82/pdi-tutorial-german-decision-models.git
+cd pdi-tutorial-german-decision-models
+```
 
 Install the command line tool:
 
@@ -128,8 +142,8 @@ hf auth whoami
 
 **In the output**
 
-- **Must appear:** a version number after `hf --version`, and your user name after
-  `hf auth whoami`.
+- **Must appear:** the line `Cloning into 'pdi-tutorial-german-decision-models'...` after
+  `git clone`, a version number after `hf --version`, and your user name after `hf auth whoami`.
 - **May differ:** the version number. It was `2.4.0` when this chapter was written.
 - **Stop if:** `hf auth whoami` prints `Error: Not logged in.` Then run `hf auth login` again.
 
@@ -140,6 +154,7 @@ hf auth whoami
 > - [ ] [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens) → your access
 >   token → "Make calls to Inference Providers" is ticked.
 > - [ ] The terminal → `hf auth whoami` prints your user name.
+> - [ ] The terminal → `ls` lists `README.md` and the folder `scripts`.
 
 **What it means**
 
@@ -151,12 +166,15 @@ build on this setup.
 > [!NOTE]
 > **In this step**
 > - **Goal:** two Jobs run on a rented GPU. Job 1 decides the 100 court cases with the untrained
->   small model. Job 2 trains the small model and decides the same 100 court cases.
+>   small decision model. **Job 2 trains the small decision model and decides the same 100 court
+>   cases.**
 > - **You do:** run two commands and keep the id that each of them prints.
 > - **Wait:** none for the commands. In our runs the Jobs started within 16 seconds and were
 >   finished after 2 and 6 minutes.
 
 **Commands**
+
+Type both commands in the folder of this repository:
 
 ```bash
 hf jobs uv run --detach --flavor a10g-small --timeout 30m scripts/teaser_before.py
@@ -173,7 +191,7 @@ hf jobs uv run --detach --flavor a10g-small --timeout 30m scripts/teaser_train.p
 > | --- | --- |
 > | How long does it take? | On the A10G of this chapter each of our four Jobs started within 16 seconds. On the cheaper L4 we waited between 4 seconds and 29 minutes with one or two Jobs, and up to two hours with six at once |
 > | What does it cost? | Nothing. A Job costs money only while it is starting or running, according to the [pricing page for Jobs](https://huggingface.co/docs/hub/jobs-pricing) |
-> | Where do you see it? | `hf jobs ps` lists your waiting and running Jobs. The page of each Job shows the same status |
+> | Where do you see it? | `hf jobs ps` lists your waiting and running Jobs. In the browser, [huggingface.co/settings/jobs](https://huggingface.co/settings/jobs) lists them too, and the page of each Job shows the same status |
 > | Does the wait use up the time limit? | No. One of our Jobs waited 29 minutes with a limit of 30 and still ran to the end |
 > | What if it takes too long? | After ten minutes, cancel the Job with `hf jobs cancel JOB_ID`. Start it again with `--flavor l4x1` in place of `--flavor a10g-small` |
 > | Can you pay for a faster start? | We found no plan and no setting for that. The list of hardware does not show which flavor is free |
@@ -194,7 +212,9 @@ computer.
 > **Check yourself**
 > - [ ] The terminal → two ids, one per command. Note which id belongs to Job 1.
 > - [ ] The page of each Job, at the link that its command printed → a status: Scheduling at
->   first, then Running.
+>   first, then Running. The link has the form `https://huggingface.co/jobs/YOUR_NAME/JOB_ID`.
+> - [ ] [huggingface.co/settings/jobs](https://huggingface.co/settings/jobs) → both Jobs stand
+>   in the list.
 
 **What it means**
 
@@ -210,8 +230,8 @@ time limit. Hugging Face starts a machine, runs the script and stops the machine
 
 | Job | Script | What it does |
 | --- | --- | --- |
-| Job 1 | `teaser_before.py` | Loads the small model as it is and lets it decide the 100 court cases. It trains nothing |
-| Job 2 | `teaser_train.py` | Trains the same model on 800 other court cases with their correct answers, in 100 training steps of 8 court cases. Then it decides the same 100 court cases |
+| Job 1 | [`teaser_before.py`](scripts/teaser_before.py) | Loads the small decision model as it is and lets it decide the 100 court cases. It trains nothing |
+| Job 2 | [`teaser_train.py`](scripts/teaser_train.py) | Trains the same model on 800 other court cases with their correct answers, in 100 training steps of 8 court cases. Then it decides the same 100 court cases |
 
 The training of Job 2 is called fine-tuning: the model keeps its weights, and a small set of
 added parameters is trained for the task.
@@ -278,6 +298,8 @@ and no more.
 
 **Commands**
 
+[`scripts/teaser_llm.py`](scripts/teaser_llm.py) runs on your computer:
+
 ```bash
 uv run scripts/teaser_llm.py
 ```
@@ -320,15 +342,15 @@ company that serves the model, and Hugging Face bills you per token. The script 
 100 court cases and asks for the answers as JSON.
 
 The 100 court cases are about 128,000 tokens. That costs between 1 and 10 cents, depending on
-the provider. Every account has monthly credits for Inference Providers, 10 cents for a free
-account and 2 dollars with PRO, according to the [pricing
-page](https://huggingface.co/docs/inference-providers/pricing).
+the provider, and is paid from your credits. What an account includes changes often, and the
+[pricing page](https://huggingface.co/docs/inference-providers/pricing) has the current state.
 
 ## 4. Read the log of Job 1
 
 > [!NOTE]
 > **In this step**
-> - **Goal:** you know how many of the 100 court cases the untrained small model decides right.
+> - **Goal:** you know how many of the 100 court cases the untrained small decision model
+>   decides right.
 > - **You do:** check that Job 1 is finished and read the end of its log.
 
 **Commands**
@@ -387,10 +409,10 @@ itself.
 <details>
 <summary>Why is the untrained model measured in a Job of its own?</summary>
 
-Job 1 and Job 2 read the small model in two ways. Job 1 reads it through the `decision` pipeline
-of Transformers, which compares how strongly the model leans toward each allowed answer. Job 2
-uses Unsloth. Unsloth gives the model a decision head, a small new output layer, and trains it
-together with an adapter.
+Job 1 and Job 2 read the small decision model in two ways. Job 1 reads it through the `decision`
+pipeline of Transformers, which compares how strongly the model leans toward each allowed
+answer. Job 2 uses Unsloth. Unsloth gives the model a decision head, a small new output layer,
+and trains it together with an adapter.
 
 The new head knows nothing before the training. In a probe on 26 November 2026 the model had 12
 of 100 areas of law right when it was read through that head before the training, on 100 other
@@ -481,12 +503,12 @@ is right in 52 of the 100 court cases.
 | System | Area of law right | The speeding case, correct: `public_law` |
 | --- | --- | --- |
 | The hosted LLM, 31 billion parameters | 92 of 100 | `public_law`, and it writes a confidence of 1.0 |
-| The small model, untrained | 63 of 100 | `penal_law` with a probability of 0.91 |
-| The small model after four minutes of training | 93 of 100 | `public_law` with a probability of 0.99 |
+| The small decision model, untrained | 63 of 100 | `penal_law` with a probability of 0.91 |
+| The small decision model after four minutes of training | 93 of 100 | `public_law` with a probability of 0.99 |
 | Always the same answer, `social_law` | 52 of 100 | |
 
-Your counts can differ by a court case or two. In our three runs the trained small model had 93,
-92 and 93 right. The hosted LLM had 90 and 92 in two runs.
+Your counts can differ by a court case or two. In our three runs the trained small decision
+model had 93, 92 and 93 right. The hosted LLM had 90 and 92 in two runs.
 
 > [!IMPORTANT]
 > **Check yourself**
@@ -496,33 +518,37 @@ Your counts can differ by a court case or two. In our three runs the trained sma
 
 **What it means**
 
-After four minutes of training on 800 court cases, the small model with 0.8 billion parameters
-is level with the hosted LLM with 31 billion parameters. That holds for this question and these
-100 court cases. On 500 court cases, measured before this chapter was written, the hosted LLM
-had 460 right and three training runs had 459 to 461.
+> [!TIP]
+> **The result**
+>
+> After four minutes of training on 800 court cases, the small decision model with 0.8 billion
+> parameters is level with the hosted LLM with 31 billion parameters.
+
+That holds for this question and these 100 court cases. On 500 court cases, measured before this
+chapter was written, the hosted LLM had 460 right and three training runs had 459 to 461.
 
 <details>
 <summary>Why is the speeding case public law?</summary>
 
 A driver overtakes at 44 km/h above the limit. Many readers would say criminal law, and so does
-the untrained small model, with 0.91 for `penal_law`.
+the untrained small decision model, with 0.91 for `penal_law`.
 
 The text goes on. The driver was already convicted for the speeding, and that conviction was
 criminal law. This appeal is about something else: the road traffic office withdrew his licence,
 and he contests that decision. A dispute with an authority about its decision is public law. One
 act led to two proceedings.
 
-After four minutes of training the small model gives 0.99 to `public_law`.
+After four minutes of training the small decision model gives 0.99 to `public_law`.
 
 </details>
 
 <details>
-<summary>What did the training teach the small model?</summary>
+<summary>What did the training teach the small decision model?</summary>
 
-Before the training the small model almost never answers `public_law`: 13 times in 500 court
-cases, where 161 would be right. After the training it gives that answer about 160 times. The
-model already read German before the training. The training mainly taught it where public law
-begins.
+Before the training the small decision model almost never answers `public_law`: 13 times in 500
+court cases, where 161 would be right. After the training it gives that answer about 160 times.
+The model already read German before the training. The training mainly taught it where public
+law begins.
 
 </details>
 
@@ -531,22 +557,22 @@ begins.
 | Thing | Where | State |
 | --- | --- | --- |
 | Job 1 and Job 2 | Their pages on the Hub | Finished. Each log ends with a block `TEASER RESULT` |
-| The trained small model | The machine of Job 2 | Gone. The machine was stopped, and its files with it. Chapter 5 will train the model for longer and publish it |
+| The trained small decision model | The machine of Job 2 | Gone. The machine was stopped, and its files with it. Chapter 5 will train the model for longer and publish it |
 | The replies of the hosted LLM | `build/teaser/llm.json` on your computer | 100 replies |
 | Your credits | [huggingface.co/settings/billing](https://huggingface.co/settings/billing) | About 20 cents less |
 
-## What it depends on
+## What the result depends on
 
 The result holds for one question and 100 court cases. The later chapters look at what it
 depends on.
 
 | It depends on | What this chapter leaves open | Chapter |
 | --- | --- | --- |
-| The question | On the outcome all three systems have 76 or 77 of 100 right. That is the baseline, because 77 of the 100 appeals were dismissed. The training changed nothing here | 4 |
+| The question | On the second question, in the line `appeal approved`, all three systems have 76 or 77 of 100 right. That is the baseline, because 77 of the 100 appeals were dismissed. The result does not carry over to this question, and the training changed nothing here | 4 |
 | The number of cases in the test | One court case is one point of 100, and the counts move from run to run | 4 |
-| What a probability is worth | The trained small model gave 0.99 to its answer and was right. Whether its answers with 0.99 are right 99 times out of 100 is a separate question, called calibration. The hosted LLM wrote 1.0, and that number is text like the rest of its reply | 3 and 4 |
-| How a model decides without training | The untrained small model is 11 court cases above the baseline | 1 and 3 |
-| What else the system has to do | The small model was trained for these two questions. The hosted LLM can be asked anything | 5, not written yet |
+| What a probability is worth | The trained small decision model gave 0.99 to its answer and was right. Whether its answers with 0.99 are right 99 times out of 100 is a separate question, called calibration. The hosted LLM wrote 1.0, and that number is text like the rest of its reply | 3 and 4 |
+| How a model decides without training | The untrained small decision model has 63 of 100 right. Always the same answer has 52. This chapter does not show how a model gets above the baseline without any training | 1 and 3 |
+| What else the system has to do | The small decision model was trained for these two questions. The hosted LLM can be asked anything | 5, not written yet |
 | How many cases you have | A GPU is paid per minute, an LLM per token | 3 and 4 |
 
 ## Exercises
@@ -642,6 +668,9 @@ Transformers 5.17.0.
 | `hf jobs ps`, `hf jobs ps -a` and `hf jobs cancel JOB_ID` | Not confirmed for this chapter. Taken from the help of the tool, version 2.4.0 | |
 | The status names on the page of a Job | Scheduling was seen on the page. Running is taken from the record that Hugging Face keeps for a Job | 29 Nov 2026 |
 | Cancelling a waiting Job and starting it again on the other flavor | Not run as one sequence. Both Jobs were started on each flavor directly | 29 Nov 2026 |
+| `git clone` and `cd` in step 1 | Run once on the test machine, in a session with access to the repository, which is private for now. `ls` then listed `README.md` and `scripts` | 30 Nov 2026 |
+| The list of Jobs at `huggingface.co/settings/jobs` | Opened by Václav while logged in. The address works | 1 Dec 2026 |
+| The form of the link to a Job | Taken from the documentation of `hf jobs inspect` | 30 Nov 2026 |
 | The setup in step 1 | The installation and the login were confirmed in the first walkthrough of chapter 1, where these steps stood before. Adding credits and the permission of the access token were not run as a new user | 22 Nov 2026 |
 | The checks on the billing page and on the page of the access token | Not yet run | |
 | The hint for an access token without the permission for Inference Providers | Not yet run | |

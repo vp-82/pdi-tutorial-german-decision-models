@@ -86,5 +86,5 @@ The libraries are open source and cost nothing.
 | [Tools for coding agents](https://huggingface.co/docs/hub/agents) | An MCP server and skills that connect a coding agent to the Hub |
 | [More libraries](https://huggingface.co/docs) | Among them are Diffusers for image generation, PEFT and TRL for training, and Gradio for apps |
 
-Prices, plans and limits were read on the linked pages on 30 November 2026. The pages have the
-current state.
+Prices, plans and limits change often at Hugging Face, as they do at other AI services. They
+were read on the linked pages on 30 November 2026, and the pages have the current state.
