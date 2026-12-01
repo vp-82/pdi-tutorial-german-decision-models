@@ -207,6 +207,15 @@ What Claude found while following up:
 - His second note belongs to chapter 1, where marimo is introduced: say what the yellow ▷ means, that collapsed cells have to run too, and that their code can be shown. Step 6 of chapter 1 has a small table for it.
 - Left for his review: MASSIVE, which chapter 2 still builds and no later step reads, and the baseline, which the chapter teaches and which is not in the row "Decision-model essential".
 
+## 1 December 2026: chapter 3, what the earlier reviews had taught
+
+- Václav asked for chapter 3 with everything learned so far, before he reads it. Chapter 3 has no notebook, so the list was shorter than for chapter 2.
+- The box at the top had listed two files and a log. It now says what the reader did, as in chapter 0.
+- The first table says of each system whether it is a decision model. The plain model of way 2 is a chat model that is read as one, and the output of the comparison keeps calling only way 3 a decision model.
+- Step 6 asked about "19 answers", a number that nothing before it explained. "The case" now counts them.
+- Three boxes "Essential", one for each part of the row "Decision-model essential": no answer outside the options, the line from free text to a trained readout, and a written confidence against a probability that is read.
+- Not changed: the chapter says what the seven cases are and does not say why it mixes messages and court cases. The log of the making does not say it either, and Claude did not invent a reason.
+
 ## Observations so far
 
 To be checked against the later chapters.
