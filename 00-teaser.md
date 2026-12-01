@@ -338,9 +338,8 @@ company that serves the model, and Hugging Face bills you per token. The script 
 100 court cases and asks for the answers as JSON.
 
 The 100 court cases are about 128,000 tokens. That costs between 1 and 10 cents, depending on
-the provider. Every account has monthly credits for Inference Providers, 10 cents for a free
-account and 2 dollars with PRO, according to the [pricing
-page](https://huggingface.co/docs/inference-providers/pricing).
+the provider, and is paid from your credits. What an account includes changes often, and the
+[pricing page](https://huggingface.co/docs/inference-providers/pricing) has the current state.
 
 ## 4. Read the log of Job 1
 
@@ -666,7 +665,7 @@ Transformers 5.17.0.
 | The status names on the page of a Job | Scheduling was seen on the page. Running is taken from the record that Hugging Face keeps for a Job | 29 Nov 2026 |
 | Cancelling a waiting Job and starting it again on the other flavor | Not run as one sequence. Both Jobs were started on each flavor directly | 29 Nov 2026 |
 | `git clone` and `cd` in step 1 | Run once on the test machine, in a session with access to the repository, which is private for now. `ls` then listed `README.md` and `scripts` | 30 Nov 2026 |
-| The list of Jobs at `huggingface.co/settings/jobs` | Not opened. The documentation names the path "settings > Jobs" and gives no address. Without a login the address shows the login page | 30 Nov 2026 |
+| The list of Jobs at `huggingface.co/settings/jobs` | Opened by Václav while logged in. The address works | 1 Dec 2026 |
 | The form of the link to a Job | Taken from the documentation of `hf jobs inspect` | 30 Nov 2026 |
 | The setup in step 1 | The installation and the login were confirmed in the first walkthrough of chapter 1, where these steps stood before. Adding credits and the permission of the access token were not run as a new user | 22 Nov 2026 |
 | The checks on the billing page and on the page of the access token | Not yet run | |

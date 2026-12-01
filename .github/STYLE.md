@@ -136,6 +136,7 @@ job.
 | `[!NOTE]` | **In this step**, **At the end of this chapter** | orientation |
 | `[!IMPORTANT]` | **Check yourself** | a check by hand |
 | `[!WARNING]` | **Waiting for a GPU** | a wait or a cost that the screen does not announce. Only where the reader meets it first. |
+| `[!WARNING]` | **Prices and plans change** | once, in the README. A chapter names no price of a subscription and no free allowance. It links to the pricing page. |
 | `[!TIP]` | **The result** | the one result that a chapter is built around. At most once in a chapter, inside "What it means". |
 | `[!CAUTION]` | | not used |
 

@@ -62,6 +62,14 @@ what Hugging Face is and which of its services the chapters use.
 - Credits of about 3 US dollars on your Hugging Face account for chapters 0 to 4. Chapters 1 and
   2 cost nothing.
 
+> [!WARNING]
+> **Prices and plans change**
+>
+> Hugging Face changes its prices, its plans and what a free account includes often, as other AI
+> services do. The amounts in this tutorial held on the dates in the tables "Tested". Before you
+> pay for anything, look at the [pricing page](https://huggingface.co/pricing) and at your own
+> [billing page](https://huggingface.co/settings/billing).
+
 ## Chapters
 
 | # | Chapter | Hugging Face service | Decision-model essential | The result depends on | Cost | Status |

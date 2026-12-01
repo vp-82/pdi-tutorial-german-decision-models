@@ -185,7 +185,8 @@ What Claude found while following up:
 - The result of the chapter stood in a plain paragraph of step 6. It now stands in a box "The result", a new kind of box in the style guide, allowed once in a chapter.
 - "What it depends on" became "What the result depends on" in all chapters, because a reader could not tell what "it" was.
 - "11 court cases above the baseline" gave way to both numbers, 63 and 52 of 100.
-- Open: the address of the list of Jobs, `huggingface.co/settings/jobs`, is not confirmed. The documentation gives a path and no address, and without a login every address under the settings shows the login page. The sentence on 10 cents of monthly credits in step 3 is still in the text.
+- Václav then opened the list of Jobs at `huggingface.co/settings/jobs` while logged in. The address works.
+- The sentence on 10 cents of monthly credits is gone from chapters 0 and 3. Václav did not want it corrected. He wanted it removed, and a prominent note that subscriptions and prices change often, at Hugging Face as at other AI services. The README has that note as a box. The style guide now says that a chapter names no price of a subscription and no free allowance.
 
 ## Observations so far
 

@@ -46,7 +46,7 @@ STEP_BLOCKS = [
 BOX_TITLES = {
     "NOTE": ("At the end of this chapter", "In this step"),
     "IMPORTANT": ("Check yourself",),
-    "WARNING": ("Waiting for a GPU",),
+    "WARNING": ("Waiting for a GPU", "Prices and plans change"),
     "TIP": ("The result",),
 }
 
