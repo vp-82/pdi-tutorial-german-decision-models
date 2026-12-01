@@ -17,8 +17,11 @@ chapter you build the same dataset yourself and publish it under your own accoun
 Everything in the later chapters is measured on this dataset. A mistake here would be in every
 result, so this chapter builds, checks and only then publishes.
 
-The essential of this chapter is one state with two questions. A decision model reads the court
-case once and answers both questions. With a classic classifier you would train two models.
+> [!TIP]
+> **Essential**
+>
+> One state can carry several typed questions. A decision model reads the court case once and
+> answers both questions. With a classic classifier you would train two models.
 
 ## The case
 
@@ -87,7 +90,7 @@ flowchart LR
 | **Cost** | $0 |
 | **Waits** | Step 1 took three and a half minutes at its first run. After step 5 the viewer needs a few minutes |
 | **Downloads** | About 1.5 GB, cached after the first run |
-| **Scripts** | `scripts/build_dataset.py`, `scripts/check_dataset.py`, `scripts/publish_dataset.py`, `dataset_card.md`, `notebooks/02_build_the_dataset.py` |
+| **Scripts** | [`scripts/build_dataset.py`](scripts/build_dataset.py), [`scripts/check_dataset.py`](scripts/check_dataset.py), [`scripts/publish_dataset.py`](scripts/publish_dataset.py), the card [`dataset_card.md`](dataset_card.md) and the notebook [`notebooks/02_build_the_dataset.py`](notebooks/02_build_the_dataset.py). All of them run on your computer |
 | **Hugging Face service** | Dataset repos, the dataset card, the viewer, the local cache |
 | **Decision-model essential** | One state can carry several typed questions |
 
@@ -103,6 +106,9 @@ flowchart LR
 >   and a half.
 
 **Commands**
+
+[`scripts/build_dataset.py`](scripts/build_dataset.py) reads the two sources and writes the
+folder `build/`:
 
 ```bash
 uv run scripts/build_dataset.py
@@ -219,10 +225,19 @@ English remains informative. The Swiss data appears nowhere on that card.
 > **In this step**
 > - **Goal:** you have seen how one court case becomes a row, and why the sample is drawn from
 >   the whole file.
-> - **You do:** open the notebook of this chapter.
+> - **You do:** open the notebook of this chapter and run all its cells.
 > - **Wait:** the notebook reads one of the three source files, which takes about 15 seconds.
 
+**Starting point**
+
+The notebook is written in marimo. If marimo is new to you, [step 6 of chapter
+1](01-explore-the-hub.md#6-the-same-step-as-a-notebook) shows what it is and how to read its
+yellow ▷.
+
 **Commands**
+
+The notebook [`notebooks/02_build_the_dataset.py`](notebooks/02_build_the_dataset.py) opens in
+your browser and runs on your computer:
 
 ```bash
 uvx marimo edit --sandbox notebooks/02_build_the_dataset.py
@@ -230,12 +245,13 @@ uvx marimo edit --sandbox notebooks/02_build_the_dataset.py
 
 **In the output**
 
-- **Must appear:** the notebook opens in your browser.
-- **Stop if:** the cells show no output after opening. Then run them all with the button in the
-  lower right corner, as in step 6 of chapter 1.
+- **Must appear:** the notebook opens in your browser. Its cells have not run yet. They show no
+  output, or the output of your last session.
 
 > [!IMPORTANT]
 > **Check yourself**
+> - [ ] The notebook → the yellow ▷ in the lower right corner, which runs all cells → every cell
+>   shows its output.
 > - [ ] The notebook → the comparison of the first 500 usable court cases with a random sample →
 >   from how many courts do the first 500 come?
 
@@ -260,6 +276,8 @@ reads every file to the end before it samples.
 > - **You do:** run one script and read one row yourself.
 
 **Commands**
+
+[`scripts/check_dataset.py`](scripts/check_dataset.py) checks every row of the build:
 
 ```bash
 uv run scripts/check_dataset.py
@@ -300,7 +318,7 @@ next step: read dataset_card.md, then
 
 The script checks every row: the JSON parses, the answers match the questions, each answer is an
 allowed answer, no id sits in two splits, and the German and English rows of MASSIVE line up.
-Open `scripts/check_dataset.py` to see how little code that takes.
+Open [`scripts/check_dataset.py`](scripts/check_dataset.py) to see how little code that takes.
 
 A check script finds broken structure. It does not find a question that makes no sense. For that
 you read rows yourself.
@@ -314,7 +332,7 @@ you read rows yourself.
 
 **In the editor**
 
-1. Open `dataset_card.md`.
+1. Open [`dataset_card.md`](dataset_card.md).
 2. Read it from the first line to the last. Change what you do not want to sign, in particular
    the section on limits.
 
@@ -344,11 +362,18 @@ cards of the sources before you publish.
 
 **Commands**
 
+[`scripts/publish_dataset.py`](scripts/publish_dataset.py) uploads the build to your account:
+
 ```bash
 uv run scripts/publish_dataset.py YOUR_NAME/swiss-german-decisions
 ```
 
 **While you wait**
+
+Open the page of your dataset. Its address is the one in the line `done:` and has the form
+`https://huggingface.co/datasets/YOUR_NAME/swiss-german-decisions`. The [search of the Hub for
+the name](https://huggingface.co/datasets?search=swiss-german-decisions) lists every public
+dataset of that name, yours among them.
 
 Right after publishing, the viewer shows "The dataset viewer should be available soon." The Hub
 processes a new dataset in the background, and the rest of the page works at once. Go on with
@@ -419,7 +444,7 @@ This run reads the files of the repo directly and does not wait for the viewer.
 
 | Thing | Where | Content |
 | --- | --- | --- |
-| Your dataset | `YOUR_NAME/swiss-german-decisions` on the Hub | The configs `swiss_de`, `massive_de` and `massive_en`. Each has the splits `train` with 4,000 rows, `calibration` with 500 and `test` with 1,000 |
+| Your dataset | `YOUR_NAME/swiss-german-decisions` on the Hub, [found by its name](https://huggingface.co/datasets?search=swiss-german-decisions) | The configs `swiss_de`, `massive_de` and `massive_en`. Each has the splits `train` with 4,000 rows, `calibration` with 500 and `test` with 1,000 |
 | The local build | `build/` on your computer | The same rows as Parquet files |
 | The source files | The Hugging Face cache on your computer | About 1.5 GB |
 
@@ -436,7 +461,7 @@ The baselines of the split `test` in `swiss_de`, against which chapter 4 reads e
 | --- | --- |
 | Cases with correct answers | Without them you can neither measure a model nor train one. Here the courts have published them. In a project of your own they have to come from past decisions or from people who label cases |
 | The baseline | A question where one answer dominates leaves little room above the baseline. 72.8% of the appeals in the split `test` were dismissed. In chapter 0 all three systems ended at the count of "always no" |
-| The question itself | A dataset does not tell you in advance whether a question can be answered from the text. Chapter 4 finds that no system gets past the baseline on the outcome |
+| The question itself | A dataset does not tell you in advance whether a question can be answered from the text. Chapter 4 finds that no system gets past the baseline on the question `approved` |
 
 ## Exercises
 
@@ -462,7 +487,7 @@ measure whether the language of the instruction matters.
 
 | Step | Symptom | Cause | What to do |
 | --- | --- | --- | --- |
-| 2 | The cells of the notebook show no output after opening | Whether marimo runs the cells on opening depends on your settings | Run them all with the button in the lower right corner |
+| 2 | The cells of the notebook show no output, or an old one | The cells have not run in this session. By default marimo does not run them on opening, and it shows the output of your last session until they have run | Run them all with the button in the lower right corner |
 | 5 | The viewer shows "The dataset viewer should be available soon." | The Hub processes a new dataset in the background | Reload the page after a few minutes. The rest of the page works at once |
 | Later, with `massive_de` | An error that starts with `ValueError: Question 'intent': this model reads at most 26 options for a choice question, got 60` | For a chat model the pipeline of Transformers accepts at most 26 options per `choice` question | Ask the question `scenario`, which has 18 options |
 | Your own code | `Dataset scripts are no longer supported` | The repo holds no data files, only a Python script that fetches the data. `rcds/swiss_judgment_prediction` is such a repo | Use the XL version, which keeps its data in the repo |
@@ -482,3 +507,5 @@ measure whether the language of the instruction matters.
 | Reproducibility of the build | The published dataset is identical, row for row, to the build on the test machine | 22 Nov 2026 |
 | `scripts/build_dataset.py` split into smaller functions | All three Swiss splits are identical, in every column, to the published dataset | 24 Nov 2026 |
 | `notebooks/02_build_the_dataset.py` | All cells run on the test machine, also in a clean environment with `uv`. The charts were rendered and looked at. Not opened in a browser | 24 Nov 2026 |
+| The search of the Hub for the name of the dataset | Opened. It listed the datasets of `vaclavpechtor` with that name | 1 Dec 2026 |
+| The text of the notebook on running its cells | Changed on 1 December 2026. The file compiles. Not opened in a browser | 1 Dec 2026 |

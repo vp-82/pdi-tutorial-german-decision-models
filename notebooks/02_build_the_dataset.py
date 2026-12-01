@@ -29,14 +29,14 @@ def _(mo):
 
     How to use it:
 
-    - If the cells below show no output yet, run them all with the button in
-      the lower right corner. Whether marimo does this on opening depends on
-      your settings.
+    - Run all cells with the button in the lower right corner, every time
+      you open this notebook. Until then marimo shows no output, or the
+      output of your last session.
     - Read from top to bottom. The functions shown in grey boxes are read
       from the script itself, so the notebook always shows the code that
       built your dataset.
     - The notebook reads one of the three source files, the smallest. If you
-      ran the build in chapter 2, the file is already on your machine.
+      ran the build in chapter 2, the file is already on your computer.
       Otherwise it is downloaded once (180 MB).
     - Nothing here costs money, and nothing changes your dataset.
     """)

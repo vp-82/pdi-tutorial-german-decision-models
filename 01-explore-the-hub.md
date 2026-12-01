@@ -391,6 +391,14 @@ new to you, three places show what it is:
 | [marimo.io/gallery](https://marimo.io/gallery) | Finished notebooks by other people |
 | `uvx marimo tutorial intro` | The introduction that ships with marimo, as a notebook on your computer. Run all its cells with the button in the lower right corner |
 
+An open notebook shows these signs:
+
+| What you see | What it means |
+| --- | --- |
+| A yellow ▷ at the top right of a cell | The cell has not run yet |
+| A yellow ▷ in the lower right corner of the window | Cells are waiting. A click on it runs all of them |
+| A cell that shows only one grey line of code | Its code is collapsed. The cell has to run all the same. The button ⋯ of the cell opens a menu that shows the code, if you want to read it |
+
 **Commands**
 
 The notebook [`notebooks/01_first_decision.py`](notebooks/01_first_decision.py) opens in your
@@ -410,8 +418,8 @@ uvx marimo edit --sandbox notebooks/01_first_decision.py
 
 > [!IMPORTANT]
 > **Check yourself**
-> - [ ] The notebook → the button in the lower right corner, which runs all cells → the blue box
->   under the form shows the time of this run.
+> - [ ] The notebook → the yellow ▷ in the lower right corner, which runs all cells → the blue
+>   box under the form shows the time of this run.
 > - [ ] The notebook → reverse the order of the options → **Decide** → the answer for the street
 >   lamp message. On the test machine it changed from `einwohnerdienste` to `tiefbauamt`.
 > - [ ] The notebook → switch the instructions to English → **Decide** → the urgency score of
@@ -508,6 +516,7 @@ keep the counts.
 | Opening the notebook | Tested on the same small notebook. The cells do not run on opening, and a line `auto_instantiate = true` in the header does not change that. On a second opening the old output is shown, and a click on **Decide** does nothing until the cells have run | 1 Dec 2026 |
 | The notebook in the browser | Run once in a headless browser with marimo 0.26.0. After the run-all button, one click on **Decide** with English instructions gave a new decision with an urgency score of 1.00. The change to `tiefbauamt` with the reversed order was not read again. The tabs and app mode are not yet confirmed | 1 Dec 2026 |
 | The text of two cells of the notebook | Changed on 1 December 2026. The file compiles. Not opened in a browser again | 1 Dec 2026 |
+| The signs of an open notebook | The yellow ▷ on cells that have not run and in the lower right corner were seen in a headless browser with marimo 0.26.0. The entry of the cell menu that shows the code was not clicked | 1 Dec 2026 |
 | `uvx marimo tutorial intro` | Run on the test machine. It opened the notebook `intro.py`, which starts with "Welcome to marimo!" | 1 Dec 2026 |
 | The links to the PEFT documentation, the Transformers glossary and docs.marimo.io | Opened | 1 Dec 2026 |
 | The link to marimo.io/gallery | Not opened. The address is the one that docs.marimo.io gives | 1 Dec 2026 |
