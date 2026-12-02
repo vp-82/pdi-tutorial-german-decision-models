@@ -153,6 +153,9 @@ scripts/
   compare_models.py            chapter 4, all models in one table
   probe_chapter5.py            preparation for chapter 5, ran once on a GPU Job
   explore_chapter5.py          preparation for chapter 5, six runs that chose its model and settings
+  train_and_publish.py         chapter 5, not written yet: trains the small decision model, measures it and publishes it, runs as a GPU Job
+  reference_classifier.py      chapter 5, not on the tutorial path: a plain classifier on the same court cases, runs once as a GPU Job
+  probe_published_model.py     preparation for chapter 6: loads the model of chapter 5 from the Hub, runs once
   teaser_llm.py                teaser, a hosted LLM decides 100 court cases
   teaser_before.py             teaser, Job 1: a small decision model decides the same court cases before any training
   teaser_train.py              teaser, Job 2: the small decision model after a few minutes of training

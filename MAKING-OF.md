@@ -256,6 +256,22 @@ What Claude found while following up:
 - The session that writes chapter 5 also gets a brief, as a doc of the Claude project. It lists what is decided for chapters 5 and 6, what is open, and what chapters 0 to 4 already promise about them.
 - One promise does not fit what the exploration found. The notebook of chapter 4 says that chapter 5 asks whether training can move the outcome above its baseline. In the exploration the outcome stayed at the baseline in every run.
 
+## 2 December 2026: chapter 5 is planned, and its scripts come first
+
+- A new session planned chapter 5 with Václav from the handover, before anything was written. He confirmed the settings of the exploration and set the core message: training on your own court cases turns a small model into a specialist that is more accurate on its question than the much larger systems of chapter 4.
+- Reading chapter 4 afterwards showed that the bar is higher than Claude had told him. The 89.4% to 90.6% of the handover are from the split `calibration`. On the split `test` the hosted LLM has 95.2%. The message is open until the trained model has answered `test`, and its wording is decided then.
+- Claude had said that the trained model "loses" the yes-or-no question and the scale. The exploration only shows that it fails on them. Nobody measured whether the untrained model answers them through the same route.
+- Decided for the script: one Job trains, decides the split `calibration` after each pass and the split `test` once, and publishes. Its answers go to the answers repo as a config `trained`. The model is published as an adapter with its decision head, under Apache-2.0. The script writes the model card from the numbers of the run. The reason is of 23 November, when a dataset card went out with a placeholder.
+- The training process gets no access token, as in the exploration. New is that the main process loads the court cases and hands them over as a file, so that the training process reads nothing from the Hub but the base model.
+- Reading the code of Unsloth settled two open points. Its `save_pretrained` writes the adapter, the decision head and the tokenizer, and its `push_to_hub` only uploads that folder. So the script uploads the folder itself, together with the card. And the guide of Unsloth serves a merged model through its Decision API, which matters for chapter 6.
+- The guide of Unsloth names two passes, LoRA rank 16 and a learning rate of 2e-4, as the exploration chose. Its code lets the learning rate fall to zero. The script keeps it constant, as explored, and Václav agreed.
+- Many files of Unsloth, the module for decision models among them, carry the licence mark AGPL-3.0-only. The package itself states Apache-2.0. That does not touch chapter 5. It has to be looked at before chapter 6 runs a service on that code.
+- Without a GPU and without an access token Claude ran the script with a model of 0.5 billion parameters, 16 training court cases and 6 court cases per split. The whole chain ran: two passes, both measurements, the five messages, the card and the answers as files. `scripts/score.py` and `scripts/compare_models.py` read those files unchanged.
+- A second script loaded the saved folder in a fresh process and got the same answers. The probabilities differed by at most 0.0005. It is the loading test that Václav runs against the Hub.
+- The first test run showed the measurement after pass 1 above the log line of the training step that ended the pass. The measurement now runs when the next training step begins.
+- The classifier of the reference line did not fit the test machine: mmBERT base was stopped for lack of memory after its first training step. The mechanics of that script ran with a smaller model. Its log printed a loss of about twice what a new classifier should have. Claude reads that as the sum over the two parts of a training step and has not checked it. The script prints no loss.
+- Not tested: anything on a GPU, the model of the chapter, the uploads to the Hub and loading from the Hub. Václav's Jobs are that test.
+
 ## Observations so far
 
 To be checked against the later chapters.
