@@ -2,9 +2,11 @@
 
 > [!NOTE]
 > **At the end of this chapter**
-> - `build/three_ways/hosted.json` holds seven replies of the hosted LLM.
-> - A Job has run ways 2 and 3 on a rented GPU, and its log is in `build/three_ways/job.log`.
-> - `scripts/three_ways_compare.py` shows the three ways side by side, for every case.
+> - You have sent the same seven cases to three systems: a hosted LLM, a chat model used through
+>   the `decision` pipeline, and a decision model.
+> - You have seen replies of the hosted LLM that a program cannot use, and what a JSON schema
+>   repairs.
+> - You have the answers of the three ways side by side, for every case.
 > - You can say what each way returns, and why a written confidence of 0.90 is something else
 >   than a probability of 0.90.
 
@@ -17,9 +19,15 @@ Three systems get the same seven cases, and each works in a different way:
 
 | Way | The system | How it gets to an answer | Where it runs | What comes back |
 | --- | --- | --- | --- | --- |
-| 1 | The hosted LLM, Gemma 4 31B | It is asked to answer in JSON and writes text. Most teams work this way today | At an inference provider | Text that your script has to parse and check |
-| 2 | The plain model, Gemma 4 E4B | The `decision` pipeline of Transformers shows the options to the model as A, B, C and reads how strongly the model leans toward each letter. The model writes nothing | On a GPU that you rent for a few minutes | A probability for every option |
-| 3 | Strands Decider v2 E4B, a decision model | It starts from the same Gemma 4 E4B. It was fine-tuned on 17.5 million decisions, and the output layer that generates text was replaced by a readout for answers. Its card says that about 96% of the training rows are English | On the same rented GPU | A probability for every option |
+| 1 | The hosted LLM, Gemma 4 31B. It is not a decision model | It is asked to answer in JSON and writes text. Most teams work this way today | At an inference provider | Text that your script has to parse and check |
+| 2 | The plain model, Gemma 4 E4B. It is a chat model, trained to write text and used here without any training for decisions | The `decision` pipeline of Transformers shows the options to the model as A, B, C. It then looks at how strongly the model leans toward each letter as the next thing it would write, and turns that into probabilities. No answer text is produced, so there is nothing to parse | On a GPU that you rent for a few minutes | A probability for every option |
+| 3 | Strands Decider v2 E4B, a decision model and a generalist that takes any typed question | It starts from the same Gemma 4 E4B. It was fine-tuned on 17.5 million decisions, and the output layer that generates text was replaced by a readout for answers, the head of [chapter 1](01-explore-the-hub.md#2-read-a-model-card). Its card says that about 96% of the training rows are English | On the same rented GPU | A probability for every option |
+
+The decision model of this chapter is not the small decision model of chapter 0. That one was a
+specialist: you trained it for two questions about court cases, and it was gone when its Job
+ended. This chapter also asks other questions, so it needs a decision model that takes any typed
+question. Strands Decider is such a generalist, and you read the card of its first version in
+chapter 1. In a project of your own this is a choice: several specialists, or one generalist.
 
 Ways 2 and 3 share one base model, so a difference between them comes from the training. The
 hosted LLM of way 1 is about four times larger.
@@ -31,7 +39,8 @@ what can go wrong with it.
 ## The case
 
 The seven cases are the five messages of chapter 1 and two court cases from your dataset of
-chapter 2. The court approved the first appeal and dismissed the second.
+chapter 2. The court approved the first appeal and dismissed the second. A message has three
+questions and a court case has two, so every way gives 19 answers.
 
 Message 1, from the text to what comes back:
 
@@ -45,11 +54,11 @@ Message 1, from the text to what comes back:
 
 ## What runs when
 
-| Step | You, on your computer | The hosted LLM | The Job |
+| Step | You, on your computer | The hosted LLM, way 1 | The Job, with the plain model and the decision model |
 | --- | --- | --- | --- |
 | 1 and 2 | look at the prompt, then send the seven cases | answers seven requests, about one second each | |
 | 3 | start the Job and leave the terminal open | | waits for a GPU, loads two models and decides the seven cases with each. It ran for under two minutes |
-| 4 | save the log of the Job and compare | | finished |
+| 4 | save the log of the Job and compare | | is finished |
 | 5 | send the seven cases again, with a schema | answers seven requests | |
 | 6 to 8 | read the comparison | | |
 
@@ -80,9 +89,11 @@ flowchart LR
 | **Cost** | About 10 cents |
 | **Waits** | In our run the Job of step 3 started after 11 seconds and ran for under two minutes |
 | **Downloads** | None on your computer |
-| **Scripts** | `scripts/three_ways_hosted.py`, `scripts/three_ways_gpu.py`, `scripts/three_ways_compare.py` |
+| **Scripts** | [`scripts/three_ways_hosted.py`](scripts/three_ways_hosted.py) and [`scripts/three_ways_compare.py`](scripts/three_ways_compare.py) run on your computer. [`scripts/three_ways_gpu.py`](scripts/three_ways_gpu.py) runs on the rented GPU |
 | **Hugging Face service** | Inference Providers, Jobs |
 | **Decision-model essential** | Generated text, a readout from a chat model, a trained readout |
+
+Run every command from the root of this repository.
 
 ## 1. Look at the prompt of way 1
 
@@ -92,6 +103,9 @@ flowchart LR
 > - **You do:** run the script with `--dry-run`. It prints the prompt and sends nothing.
 
 **Commands**
+
+[`scripts/three_ways_hosted.py`](scripts/three_ways_hosted.py) builds the prompt of way 1 on
+your computer:
 
 ```bash
 uv run scripts/three_ways_hosted.py --repo YOUR_NAME/swiss-german-decisions --dry-run
@@ -228,6 +242,8 @@ page](https://huggingface.co/docs/inference-providers/pricing) has the current s
 
 **Commands**
 
+The Job runs [`scripts/three_ways_gpu.py`](scripts/three_ways_gpu.py) on the rented GPU:
+
 ```bash
 hf jobs uv run --flavor a10g-large --timeout 30m --secrets HF_TOKEN \
     scripts/three_ways_gpu.py --repo YOUR_NAME/swiss-german-decisions
@@ -235,9 +251,10 @@ hf jobs uv run --flavor a10g-large --timeout 30m --secrets HF_TOKEN \
 
 **While you wait**
 
-The command prints the id of the Job and a link to its page, and then the log. The Job downloads
-each model, loads it and asks it the seven cases. While a model loads, the log is silent. Read
-the table of the command parts below in that time.
+The command prints the id of the Job and a link to its page, and then the log. The list of your
+Jobs is at [huggingface.co/settings/jobs](https://huggingface.co/settings/jobs). The Job
+downloads each model, loads it and asks it the seven cases. While a model loads, the log is
+silent. Read the table of the command parts below in that time.
 
 **In the output**
 
@@ -273,10 +290,11 @@ chapter 0. The Job of our run cost about 5 cents.
 | `--secrets HF_TOKEN` | Passes your access token to the Job in encrypted form. The Job needs it if your dataset is private |
 | `--repo` after the name of the script | Goes to the script. Everything before the name of the script goes to the Job |
 
-The command uploads the script to a private bucket named `jobs-artifacts` in your account. A Job
-receives only this one file. The machine is gone when the Job ends, and so are its files. The
-log remains. The script therefore prints every result as one line of JSON, and step 4 reads
-those lines.
+The command uploads the script to a private
+[bucket](https://huggingface.co/docs/hub/storage-buckets) named `jobs-artifacts` in your
+account. A Job receives only this one file. The machine is gone when the Job ends, and so are
+its files. The log remains. The script therefore prints every result as one line of JSON, and
+step 4 reads those lines.
 
 <details>
 <summary>Why this flavor, and which other ones fit?</summary>
@@ -320,10 +338,11 @@ it. Version 2 fails with `KeyError: 'strands-chat'`, the name of its prompt form
 therefore uses the package `strands-decider`. This was observed on 24 November 2026 with
 Transformers 5.24.0 and strands-decider 0.4.0.
 
-Version 2 came out on 17 November 2026. Version 1 is an adapter next to the base model, version
-2 is one full model. Version 1 accepts prompts of up to 4,096 tokens and refuses longer ones. In
-the split `test` of the dataset, 33 of 1,000 court cases are longer. Version 2 accepts 32,768
-tokens and takes every court case.
+Version 2 came out on 17 November 2026. Version 1 is an
+[adapter](01-explore-the-hub.md#2-read-a-model-card) next to the base model, version 2 is one
+full model. Version 1 accepts prompts of up to 4,096 tokens and refuses longer ones. In the
+split `test` of the dataset, 33 of 1,000 court cases are longer. Version 2 accepts 32,768 tokens
+and takes every court case.
 
 The card of version 2 asks for a GPU with 40 GB. On these seven cases it used 15.4 GB. With the
 longest court case of the split `test` it used 20.7 GB.
@@ -340,7 +359,8 @@ longest court case of the split `test` it used 20.7 GB.
 
 **Commands**
 
-Put the id of the Job in the place of `JOB_ID`:
+[`scripts/three_ways_compare.py`](scripts/three_ways_compare.py) reads the log and the replies
+on your computer. Put the id of the Job in the place of `JOB_ID`:
 
 ```bash
 mkdir -p build/three_ways
@@ -404,8 +424,11 @@ What one decision takes
 The number after an answer is the probability that the system gave to it. For way 1 it is the
 confidence that the hosted LLM wrote, which is why the output says "says".
 
-Ways 2 and 3 cannot return an answer outside the options. They never write an answer. They give
-a probability to each option that you sent, so the answer is always one of the options.
+> [!TIP]
+> **Essential**
+>
+> Ways 2 and 3 cannot return an answer outside the options. They never write an answer. They
+> give a probability to each option that you sent, so the answer is always one of the options.
 
 <details>
 <summary>What changes when the Job runs on an L4?</summary>
@@ -484,14 +507,17 @@ LLM decided as before and wrote its decision down in another form.
 A schema repairs the form of an answer. It does not make a wrong answer right, and the
 confidence remains a number that the hosted LLM writes.
 
-With this step in between, the ways form a line:
-
-| | What the model does | What you get |
-| --- | --- | --- |
-| Free text, way 1 | Writes whatever it writes | Text that you check afterwards |
-| Constrained text, way 1 with a schema | Writes only what the schema allows | Always one of the options |
-| Readout, way 2 | Writes nothing. Its scores for the options are read | A probability for every option |
-| Trained readout, way 3 | Was trained to give these scores | A probability for every option |
+> [!TIP]
+> **Essential**
+>
+> With this step in between, the ways form a line:
+>
+> | | What the model does | What you get |
+> | --- | --- | --- |
+> | Free text, way 1 | Writes whatever it writes | Text that you check afterwards |
+> | Constrained text, way 1 with a schema | Writes only what the schema allows | Always one of the options |
+> | Readout, way 2 | Writes nothing. Its scores for the options are read | A probability for every option |
+> | Trained readout, way 3 | Was trained to give these scores | A probability for every option |
 
 Constrained text is close to way 2. If only four continuations are allowed, the model chooses
 among four options. Way 2 reads that choice directly and does not let the model write it out.
@@ -546,9 +572,15 @@ The comparison of step 4 and the replies of steps 2 and 5. This step runs no com
 | 2 | 1.00, rounded to two digits, for 16 of its 19 answers. Among them is its answer to court case 1, which is wrong | A probability of 1.00 for a wrong answer is the worst case, because nothing tells you to check it |
 | 3 | 1.00 for 9 of its 19 answers, and 0.92 for the wrong answer on court case 1 | Seven cases cannot show whether these lower numbers are better numbers |
 
-The probabilities of ways 2 and 3 are read from the model. They have one meaning, and for each
-question they add up to 1. A system whose answers with 90% are right nine times out of ten is
-called calibrated. Chapter 4 measures that on 1,000 court cases.
+> [!TIP]
+> **Essential**
+>
+> A confidence that an LLM writes is text, and the LLM chooses its meaning. The probabilities of
+> ways 2 and 3 are read from the model. They have one meaning, and for each question they add up
+> to 1.
+
+A system whose answers with 90% are right nine times out of ten is called calibrated. Chapter 4
+measures that on 1,000 court cases.
 
 <details>
 <summary>Is the weakness of a written confidence known?</summary>
@@ -631,6 +663,7 @@ Chapter 4 gives numbers for 1,000.
 | --- | --- |
 | What has to come back | If a program reads the answer, the answer has to be one of the options. A decision model cannot return anything else. An LLM needs a schema for that, and a provider that enforces it |
 | Whether you need to know how sure the system is | A confidence that an LLM writes is text. The probabilities of ways 2 and 3 are measured. Chapter 4 measures whether they are also right |
+| One generalist or several specialists | The small decision model of chapter 0 answers the two questions it was trained for. Strands Decider takes any typed question. This chapter does not measure which of the two fits a project better. Chapter 5, not written yet, comes back to it |
 | The number of cases | For seven cases the hosted LLM needs no GPU and no Job, and it costs a few cents. A rented GPU is cheaper per case only when it is busy |
 
 ## Exercises
@@ -683,3 +716,5 @@ again. In chapter 1 the small chat model changed its answer. Do these two models
 | `hf jobs logs` into a file, then `scripts/three_ways_compare.py` | Confirmed in the first walkthrough. Run again on the test machine with the log of the A10G run and the replies of way 1 from the first walkthrough | 29 Nov 2026 |
 | The wording "no usable answer" in the comparison | Changed after the first walkthrough, where it read "no answer". The block in step 4 shows that run with the new wording | 24 Nov 2026 |
 | `hf jobs cancel JOB_ID` and a second start on `l4x1` | Not run as one sequence | |
+| The list of Jobs at `huggingface.co/settings/jobs` | Opened by Václav while logged in. The address works | 1 Dec 2026 |
+| The link to the documentation of buckets | Opened | 30 Nov 2026 |
