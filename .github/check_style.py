@@ -5,7 +5,8 @@
     python .github/check_style.py --wrap 03-three-ways-to-decide.md
 
 The first two forms only read. They print what breaks a rule and end with exit code 1 if
-anything does. Lines under "Look at these" are patterns that are often wrong and sometimes
+anything does. In a chapter that includes a script without a link, a first Job without a
+link to the list of Jobs, and a missing sentence on where to run the commands. Lines under "Look at these" are patterns that are often wrong and sometimes
 fine. They do not change the exit code.
 
 --wrap rewrites the file: prose is wrapped at 96 characters. Tables, code blocks, headings
@@ -75,12 +76,20 @@ TERMS_IN = {
 # The idea of the tutorial is quoted in the words in which it was stated.
 IDEA = "than a full LLM"
 
+# What a chapter links and says, from the reviews of chapters 0 to 4.
+ROOT_SENTENCE = "Run every command from the root of this repository."
+JOBS_LIST = "https://huggingface.co/settings/jobs"
+NOTEBOOK_STEP = "01-explore-the-hub.md#6-the-same-step-as-a-notebook"
+SCRIPT = r"(?:scripts|notebooks)/[\w.]+\.py"
+
 # Patterns of section 5 of the style guide. Often wrong, sometimes fine.
 LOOK_AT = {
     "announces structure": r"(?i:\b(two|three|four|five|six|seven) (things|conditions|points|reasons)\b|\bthe following\b)|\bFirst,|\bSecond,",
     "punchline": r"(?i)\b(That|This) is the (point|proof|price|reason|idea|difference|lesson)\b|\bExactly that\b",
     "figurative word": r"(?i)\b(floor|ceiling|pays? off|takes? .{0,20} apart|wins?\b|catch(es)? up|buys?\b|hang(s)? on|at face value|rule of thumb)",
     "fragment": r"(?:(?<=[.!?] )|^)[A-Z][\w'`-]*(?: [\w'`%-]+){0,2}\.(?= |$)",
+    "a way, where a system may be meant": r"(?i)\b(a|any) way (is|has|answers|gives|decides|returns)\b",
+    "a plan or an allowance": r"(?i)\b(monthly credits?|free credits?|free tier|included credits?|free allowance)\b",
 }
 
 FENCE = re.compile(r"^\s*(?:>\s?)*\s*(`{3,})")
@@ -227,6 +236,30 @@ def check(path):
             problems.append(f"sections are {named}, expected {wanted}")
         if not boxes or boxes[0][2] != "At the end of this chapter":
             problems.append("the first box is not 'At the end of this chapter'")
+        else:
+            for number, kind, line in kinds[boxes[0][0] + 1:]:
+                if not line.startswith(">"):
+                    break
+                if line.startswith("> - ") and not line.startswith("> - You "):
+                    hints.append(f"{number}: the box at the top: a result that does not start with 'You'")
+
+        bash = "\n".join(re.findall(r"```bash\n(.*?)```", text, re.S))
+        for script in sorted(set(re.findall(rf"\b({SCRIPT})\b", bash))):
+            if f"]({script})" not in text:
+                problems.append(f"'{script}' stands in a command and is linked nowhere in the chapter")
+        row = re.search(r"^\| \*\*Scripts\*\* \|(.*)$", text, re.M)
+        if row:
+            for script in re.findall(rf"`({SCRIPT})`", row.group(1)):
+                if f"[`{script}`]({script})" not in row.group(1):
+                    problems.append(f"the row 'Scripts' names '{script}' without a link")
+            if not re.search(r"\bruns?\b", row.group(1)):
+                problems.append("the row 'Scripts' does not say where the scripts run")
+        if bash.strip() and ROOT_SENTENCE not in " ".join(text.split()):
+            problems.append(f"the sentence '{ROOT_SENTENCE}' is missing")
+        if re.search(r"\bhf jobs (uv )?run\b", bash) and JOBS_LIST not in text:
+            problems.append(f"the chapter starts a Job and does not link {JOBS_LIST}")
+        if "marimo edit" in bash and not Path(path).name.startswith("01-") and NOTEBOOK_STEP not in text:
+            problems.append(f"the chapter opens a notebook and does not link {NOTEBOOK_STEP}")
         steps = [(number, title) for number, title in heads if re.match(r"\d+[a-z]?\. ", title)]
         ends = [number for number, _ in heads] + [len(lines) + 1]
         for number, title in steps:
