@@ -243,6 +243,9 @@ What Claude found while following up:
 - No log held the first line of a fresh run of the hosted script. Claude ran the script with made-up replies, without sending a request, and copied the line from that run.
 - His last point went deeper. Calibration is in the title of the chapter and carries half of it. Before chapter 4 it stands in three rows of a table in chapter 1 and in one sentence each in chapters 0 and 3, and chapter 4 itself did not explain the word before its step on the confidence. He decided to explain the concepts in chapter 4 for now. "What this is about" has a table of seven concepts with the step that teaches each, and a paragraph on why a probability has to be believable. It starts from what chapter 3 showed, a probability of 1.00 for a wrong answer.
 
+- After the second commit Václav asked whether "way 1 to 3" is defined anywhere. It was, but in chapter 4 only in a table below the text that already used it. The concepts that Claude had just added stood above it and made that worse. The three ways are now a small table at the top of "What this is about", with a column that says which of them is a decision model.
+- He also found that Claude had gone too far with the word: "a way is calibrated". General statements say "a system" again. "Way" stands only for one of the three.
+
 ## Observations so far
 
 To be checked against the later chapters.

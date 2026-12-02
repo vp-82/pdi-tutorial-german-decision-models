@@ -14,40 +14,44 @@
 ## What this is about
 
 Chapter 0 compared three systems on 100 court cases and called the result level. Chapter 3
-showed on seven cases what each of three ways returns. Neither chapter can say how often a way
-is right, or how far its confidence can be believed.
+showed on seven cases what each of three ways returns. Neither chapter can say how often a
+system is right, or how far its confidence can be believed.
 
-This chapter measures the accuracy and the calibration of each way on the 1,000 court cases of
-the split `test` of your dataset. Accuracy is how often a way is right. Calibration is how far
-its confidence can be believed. The chapter then compares six smaller decision models on the
-same court cases.
+This chapter measures the accuracy and the calibration of the three ways of chapter 3, on the
+1,000 court cases of the split `test` of your dataset. It then compares six smaller decision
+models on the same court cases.
 
-Calibration is the less familiar of the two. Ways 2 and 3 return a probability with every
-answer, and chapter 3 showed that a probability can mislead: the plain model gave 1.00 to a
-wrong answer. A probability helps only when it can be believed. Then the sure court cases can be
-decided automatically, and a person looks at the rest.
+| Way | System | A decision model? |
+| --- | --- | --- |
+| 1 | The hosted LLM, Gemma 4 31B, with a JSON schema | No |
+| 2 | The plain model, Gemma 4 E4B, used through the `decision` pipeline | No. It is a chat model without any training for decisions |
+| 3 | Strands Decider v2 E4B | Yes |
+
+The small decision model of chapter 0 is not among them, because it was gone when its Job ended.
+Chapter 5 will measure a trained model on the same 1,000 court cases.
+
+Accuracy is how often a system is right. Calibration is how far its confidence can be believed,
+and it is the less familiar of the two. Ways 2 and 3 return a probability with every answer, and
+chapter 3 showed that a probability can mislead: the plain model gave 1.00 to a wrong answer. A
+probability helps only when it can be believed. Then the sure court cases can be decided
+automatically, and a person looks at the rest.
 
 | Concept | What it is | Step |
 | --- | --- | --- |
-| Accuracy | The share of the court cases that a way answers correctly | 4 |
-| Baseline | The accuracy of "always the same answer", the most frequent one. It needs no model, so a way has to be above it | 4 |
+| Accuracy | The share of the court cases that a system answers correctly | 4 |
+| Baseline | The accuracy of "always the same answer", the most frequent one. It needs no model, so a system has to be above it | 4 |
 | Margin | 1,000 court cases are a sample. The margin is the interval around an accuracy that says how far it could move with other court cases | 4 |
-| Confidence | The probability that a way gives to the answer it chose. For way 1 it is the number that the hosted LLM writes next to its answer | 6 |
-| Calibration | How well the confidence matches the share of right answers. A way is calibrated when its answers with a confidence of 90% are right nine times out of ten | 6 |
-| Temperature | One number that makes every confidence of a way lower or higher. It is fitted on the split `calibration` and changes no answer | 7 |
-| Threshold | The confidence above which a way decides alone. Below it a person looks at the court case | 8 |
+| Confidence | The probability that a system gives to the answer it chose. For way 1 it is the number that the hosted LLM writes next to its answer | 6 |
+| Calibration | How well the confidence matches the share of right answers. A system is calibrated when its answers with a confidence of 90% are right nine times out of ten | 6 |
+| Temperature | One number that makes every confidence of a system lower or higher. It is fitted on the split `calibration` and changes no answer | 7 |
+| Threshold | The confidence above which a system decides alone. Below it a person looks at the court case | 8 |
 
 Chapter 1 met calibration and temperature as words on the card of Strands Decider, in [step
 2](01-explore-the-hub.md#2-read-a-model-card). This chapter measures them.
 
-The three ways are those of chapter 3, and only way 3 is a decision model. The small decision
-model of chapter 0 is not among them, because it was gone when its Job ended. Chapter 5 will
-measure a trained model on the same 1,000 court cases.
-
 | What is measured | |
 | --- | --- |
 | The court cases | The 1,000 court cases of the split `test`, from the years 2018 to 2022. Each has two questions: the area of law and the outcome. All three ways answer them |
-| The three ways | Those of [chapter 3](03-three-ways-to-decide.md). Way 1 is the hosted LLM, Gemma 4 31B, with a JSON schema. It is not a decision model. Way 2 is the plain model, Gemma 4 E4B: a chat model without any training for decisions, used through the `decision` pipeline. Way 3 is Strands Decider v2 E4B, a decision model |
 | One cut for all | Every state is cut at 25,000 characters. A few court cases are too long for a GPU with 24 GB, and a comparison is only fair when all ways read the same text. The cut touches 16 of the 1,000 court cases |
 | The split `calibration` | Its 500 court cases, from 2016 and 2017, have one purpose: step 7 fits a temperature on them. A temperature rescales the probabilities of all allowed answers. Ways 2 and 3 return those, so they answer these 500 court cases as well. Way 1 writes one number, so it does not |
 
@@ -72,8 +76,8 @@ later steps read the answers from there.
 
 | Step | You, on your computer | The Job: ways 2 and 3 | The hosted LLM: way 1 |
 | --- | --- | --- | --- |
-| 1 | start the Job | ways 2 and 3 decide 1,500 court cases each: the 1,000 of `test` and the 500 of `calibration`. It ran for 31 minutes | |
-| 2 | send the 1,000 court cases of `test`, in a second terminal | still runs | way 1 answers 1,000 requests |
+| 1 | start the Job | decide 1,500 court cases each: the 1,000 of `test` and the 500 of `calibration`. The Job ran for 31 minutes | |
+| 2 | send the 1,000 court cases of `test`, in a second terminal | still runs | answers 1,000 requests |
 | 3 to 8 | score the answers and read the five tables | is finished | |
 | 9 to 11 | read the cost, compare six smaller decision models, open the notebook | | |
 
@@ -414,8 +418,8 @@ What the ways answer on the test split, next to the correct answers.
 > **Essential**
 >
 > An accuracy needs a baseline and a margin. The baseline is the accuracy of "always the same
-> answer", which needs no model. The margin is the interval around an accuracy. A way has shown
-> something only when its whole interval lies above the baseline.
+> answer", which needs no model. The margin is the interval around an accuracy. A system has
+> shown something only when its whole interval lies above the baseline.
 
 73.6% right on the outcome sounds like a result. But 72.8% of the appeals in the split `test`
 were dismissed, so the answer "always dismissed" scores 72.8% without reading a word. Every
@@ -525,10 +529,10 @@ Calibration on the test split. The gap is the expected calibration error, in per
 > answers that it gives with a confidence of 90%, nine of ten are right. Calibration is a second
 > property next to accuracy: a system can be right often and badly calibrated.
 
-The gap measures how far a way is from that. The script sorts the answers into ten bins by their
-confidence. In each bin it takes the distance between the mean confidence and the share of right
-answers. The gap is the mean of these distances, weighted by the number of answers in each bin,
-in percentage points. It can therefore be larger than the distance between the two columns
+The gap measures how far a system is from that. The script sorts the answers into ten bins by
+their confidence. In each bin it takes the distance between the mean confidence and the share of
+right answers. The gap is the mean of these distances, weighted by the number of answers in each
+bin, in percentage points. It can therefore be larger than the distance between the two columns
 before it.
 
 The paper [On Calibration of Modern Neural Networks](https://huggingface.co/papers/1706.04599)
