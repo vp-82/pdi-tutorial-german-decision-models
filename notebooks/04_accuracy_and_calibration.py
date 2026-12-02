@@ -28,8 +28,9 @@ def _(mo):
 
     How to use it:
 
-    - If the cells below show no output yet, run them all with the button in
-      the lower right corner.
+    - Run all cells with the button in the lower right corner, every time
+      you open this notebook. Until then marimo shows no output, or the
+      output of your last session.
     - Read from top to bottom. The numbers come from the same functions as
       in `scripts/score.py`.
     - The notebook reads answers from a dataset repo on the Hub. It opens
