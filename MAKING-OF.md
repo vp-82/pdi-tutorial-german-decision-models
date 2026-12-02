@@ -218,6 +218,21 @@ What Claude found while following up:
 - The answer to the third became the bridge of the chapter. The small decision model of chapter 0 is a specialist for two questions, and Strands Decider is a generalist that takes any typed question. Václav saw the real choice behind it: several specialists or one generalist. The chapter names that choice and does not measure it.
 - Not changed: the chapter says what the seven cases are and does not say why it mixes messages and court cases. The log of the making does not say it either, and Claude did not invent a reason.
 
+## 2 December 2026: chapter 4, what the earlier reviews had taught
+
+- Václav merged chapter 3 and asked for chapter 4 with all lessons applied, before he reads it.
+- The box at the top had started with a repo and a script. It now starts with what the reader did, as in chapters 0 and 3.
+- The chapter never said why it measures the three ways of chapter 3 and not the small decision model of chapter 0. "What this is about" now says it. Step 12 takes up the words of chapter 3: the decision models of its table are used as generalists, and the small decision model of chapter 0 is a specialist.
+- "The small model on the small machine" stood twice for Strands Decider on an L4. Since the review of chapter 0, "the small decision model" is another model, so both places now name Strands Decider.
+- Every script is linked, and the text says where it runs. Step 1 links the list of Jobs. The answers repo has its address and a search link, as the dataset has in chapter 2.
+- The row "Decision-model essential" names four things, and a chapter may have three boxes "Essential". The baseline with its margin, calibration and the temperature have one. Size against accuracy has none. Open: Václav decides.
+- For the box on calibration Claude read the sentence on the gap against `scripts/score.py`. The chapter had said that the gap is the distance between the mean confidence and the share of right answers. The script computes that distance in ten bins of confidence and averages it, which is why 92.8% against 93.8% gives a gap of 1.4 and not of 1.0. The chapter now says so.
+- The measures got their usual names and a source each: Wilson score interval, the sign test as the exact form of McNemar's test, expected calibration error, Brier score, temperature scaling and reliability diagram. Two sources are pages of scikit-learn, one is a paper on the Hub and two are pages of Wikipedia. All were opened.
+- The notebook step follows chapter 2: run all cells after every opening. That closes the open point of 1 December for chapter 4.
+- Not changed, because numbers stay as they are: step 7 says that the hosted LLM is better "by about 1.5 to 2.5 points". The counts of the same table give 1.4 and 2.6 points. Open: Václav decides.
+- Found: exercise 5 reads the configs `massive_de` and `massive_en`. The entry of 30 November said that no step after chapter 2 reads them. No step does, but this exercise does, and that matters for the open decision on MASSIVE.
+- Not changed: the chapter has no box "The result". Its result stands as a table in "What you have now", and the style guide allows the box only inside "What it means". And "the first walkthrough" stands 23 times in the chapter and is explained in none of the chapters.
+
 ## Observations so far
 
 To be checked against the later chapters.

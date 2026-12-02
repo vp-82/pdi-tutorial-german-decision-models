@@ -2,8 +2,10 @@
 
 > [!NOTE]
 > **At the end of this chapter**
-> - Your answers repo on the Hub has the configs `hosted`, `pipeline` and `strands`.
-> - `scripts/score.py` has printed five tables for the three ways.
+> - You have let three systems decide the same 1,000 court cases: the hosted LLM, a chat model
+>   used through the `decision` pipeline, and Strands Decider, a decision model.
+> - You have scored their answers against a baseline, against each other and for their
+>   confidence.
 > - You can explain why 73.6% right on the outcome is not a result.
 > - You can say what a temperature changes and what it leaves as it is.
 > - You can read the table of nine models and say at which size the accuracy on the area of law
@@ -19,10 +21,14 @@ This chapter measures both on the 1,000 court cases of the split `test` of your 
 a baseline and with a margin. It then compares six smaller decision models on the same court
 cases.
 
+The three ways are those of chapter 3, and only way 3 is a decision model. The small decision
+model of chapter 0 is not among them, because it was gone when its Job ended. Chapter 5 will
+measure a trained model on the same 1,000 court cases.
+
 | What is measured | |
 | --- | --- |
 | The court cases | The 1,000 court cases of the split `test`, from the years 2018 to 2022. Each has two questions: the area of law and the outcome |
-| The three ways | Those of chapter 3: the hosted LLM with a JSON schema (Gemma 4 31B), the plain model read through the pipeline (Gemma 4 E4B), and Strands Decider v2 E4B |
+| The three ways | Those of [chapter 3](03-three-ways-to-decide.md). Way 1 is the hosted LLM, Gemma 4 31B, with a JSON schema. It is not a decision model. Way 2 is the plain model, Gemma 4 E4B: a chat model without any training for decisions, used through the `decision` pipeline. Way 3 is Strands Decider v2 E4B, a decision model |
 | One cut for all | Every state is cut at 25,000 characters. A few court cases are too long for a GPU with 24 GB, and a comparison is only fair when all ways read the same text. The cut touches 16 of the 1,000 court cases |
 | The split `calibration` | Ways 2 and 3 also answer its 500 court cases, from 2016 and 2017. Step 9 uses them to correct the confidence |
 
@@ -45,14 +51,14 @@ later steps read the answers from there.
 
 ## What runs when
 
-| Step | You, on your computer | The Job | The hosted LLM |
+| Step | You, on your computer | The Job, with the plain model and the decision model Strands Decider | The hosted LLM, way 1 |
 | --- | --- | --- | --- |
 | 1 | start the trial | decides 20 court cases per split with each model | |
 | 2 | start the full run | decides 1,500 court cases with each model. It ran for 31 minutes | |
 | 3 | send 100 court cases, in a second terminal | runs | answers 100 requests |
-| 4 | send all 1,000 court cases | finished | answers the other 900 requests |
+| 4 | send all 1,000 court cases | is finished | answers the other 900 requests |
 | 5 to 10 | score the answers and read the five tables | | |
-| 11 to 13 | read the cost, compare six smaller models, open the notebook | | |
+| 11 to 13 | read the cost, compare six smaller decision models, open the notebook | | |
 
 ## The map
 
@@ -77,9 +83,11 @@ flowchart LR
 | **Cost** | About 2 dollars |
 | **Waits** | The Job of step 2 ran for 31 minutes. Step 4 sends 1,000 requests, which is about 15 minutes at the 0.88 seconds per request of the first walkthrough |
 | **Downloads** | None on your computer |
-| **Scripts** | `scripts/evaluate_gpu.py`, `scripts/evaluate_hosted.py`, `scripts/score.py`, `scripts/compare_models.py`, `scripts/evaluate_candidates.py`, `notebooks/04_accuracy_and_calibration.py` |
+| **Scripts** | [`scripts/evaluate_gpu.py`](scripts/evaluate_gpu.py) runs on the rented GPU, and so does [`scripts/evaluate_candidates.py`](scripts/evaluate_candidates.py) if you run the six smaller decision models yourself. [`scripts/evaluate_hosted.py`](scripts/evaluate_hosted.py), [`scripts/score.py`](scripts/score.py), [`scripts/compare_models.py`](scripts/compare_models.py) and the notebook [`notebooks/04_accuracy_and_calibration.py`](notebooks/04_accuracy_and_calibration.py) run on your computer |
 | **Hugging Face service** | Jobs, Inference Providers, a dataset repo for results |
 | **Decision-model essential** | Accuracy against a baseline, calibration, temperature, size against accuracy |
+
+Run every command from the root of this repository.
 
 ## 1. Run a trial with 20 court cases
 
@@ -92,11 +100,19 @@ flowchart LR
 
 **Commands**
 
+The Job runs [`scripts/evaluate_gpu.py`](scripts/evaluate_gpu.py) on the rented GPU. With
+`--limit 20` it takes only the first 20 court cases of each split:
+
 ```bash
 hf jobs uv run --flavor a10g-large --timeout 20m --secrets HF_TOKEN \
     scripts/evaluate_gpu.py --repo YOUR_NAME/swiss-german-decisions \
     --answers YOUR_NAME/swiss-german-decisions-answers --limit 20
 ```
+
+**While you wait**
+
+The command prints the id of the Job and a link to its page, as in chapter 3. The list of your
+Jobs is at [huggingface.co/settings/jobs](https://huggingface.co/settings/jobs).
 
 **In the output**
 
@@ -121,6 +137,11 @@ The trial costs about 10 cents. The Jobs of this chapter run on `a10g-large`, as
 The answers repo is public unless you add `--private`. It holds the ids of the court cases, the
 answers and the probabilities, and no texts.
 
+Its address is the one in the line `answers go to` and has the form
+`https://huggingface.co/datasets/YOUR_NAME/swiss-german-decisions-answers`. The [search of the
+Hub for the name](https://huggingface.co/datasets?search=swiss-german-decisions-answers) lists
+every public answers repo of that name, yours among them.
+
 ## 2. Run the full Job
 
 > [!NOTE]
@@ -131,6 +152,8 @@ answers and the probabilities, and no texts.
 > - **Wait:** in our run on `a10g-large` the Job started after 9 seconds and ran for 31 minutes.
 
 **Commands**
+
+The same script on the same flavor, now without `--limit`:
 
 ```bash
 hf jobs uv run --flavor a10g-large --timeout 90m --secrets HF_TOKEN \
@@ -191,6 +214,9 @@ memory on both GPUs.
 
 **Commands**
 
+[`scripts/evaluate_hosted.py`](scripts/evaluate_hosted.py) runs on your computer and sends each
+court case to the hosted LLM:
+
 ```bash
 uv run scripts/evaluate_hosted.py --repo YOUR_NAME/swiss-german-decisions --limit 100
 ```
@@ -245,6 +271,8 @@ order of your settings.
 
 **Commands**
 
+The same script, now for all court cases and with your answers repo:
+
 ```bash
 uv run scripts/evaluate_hosted.py --repo YOUR_NAME/swiss-german-decisions \
     --answers YOUR_NAME/swiss-german-decisions-answers
@@ -280,6 +308,9 @@ answers repo at the same time. We have not tested what happens otherwise.
 > - **You do:** run one script. Steps 6 to 10 read its tables one after the other.
 
 **Commands**
+
+[`scripts/score.py`](scripts/score.py) runs on your computer. It reads the answers of the three
+ways from your answers repo and runs no model:
 
 ```bash
 uv run scripts/score.py --answers YOUR_NAME/swiss-german-decisions-answers
@@ -380,15 +411,23 @@ What the ways answer on the test split, next to the correct answers.
 
 **What it means**
 
-A score needs a baseline. 73.6% right on the outcome sounds like a result. But 72.8% of the
-appeals in the split `test` were dismissed, so the answer "always dismissed" scores 72.8%
-without reading a word. Every score has to be read against the column `always the same answer`.
+> [!TIP]
+> **Essential**
+>
+> A score needs a baseline and a margin. The baseline is the score of "always the same answer",
+> which needs no model. The margin is the interval around a score. A system has shown something
+> only when its whole interval lies above the baseline.
 
-A score also needs a margin. 1,000 court cases are a sample, and another 1,000 would give a
-slightly different score. The interval in brackets says how different: for 73.6% it runs from
-70.8% to 76.2%. The baseline of 72.8% lies inside it. On the outcome, none of the three ways has
-shown that it is better than the baseline. On the area of law all three are far above their
-baseline of 44.9%.
+73.6% right on the outcome sounds like a result. But 72.8% of the appeals in the split `test`
+were dismissed, so the answer "always dismissed" scores 72.8% without reading a word. Every
+score has to be read against the column `always the same answer`.
+
+1,000 court cases are a sample, and another 1,000 would give a slightly different score. The
+interval in brackets, a [Wilson score
+interval](https://en.wikipedia.org/wiki/Binomial_proportion_confidence_interval), says how
+different: for 73.6% it runs from 70.8% to 76.2%. The baseline of 72.8% lies inside it. On the
+outcome, none of the three ways has shown that it is better than the baseline. On the area of
+law all three are far above their baseline of 44.9%.
 
 The second table explains the outcome. Of 1,000 appeals, 272 were approved. All three ways
 answer "dismissed" in at least 97% of the court cases. They reach the baseline because they
@@ -433,7 +472,9 @@ Where both ways are right or both are wrong, the table shows no difference.
 
 The court cases where only one way is right count: 17 for the plain model, 29 for Strands
 Decider. If the two ways were equally good, a split at least this uneven would happen in about
-one of ten trials. That is too often to call a difference.
+one of ten trials. That is too often to call a difference. The script computes this likelihood
+with a sign test, the exact form of [McNemar's
+test](https://en.wikipedia.org/wiki/McNemar%27s_test).
 
 For the hosted LLM the table shows a difference. Against the plain model it is the only one that
 is right in 32 court cases, the plain model in 6. Against Strands Decider the counts are 21 and
@@ -478,8 +519,22 @@ Calibration on the test split. The gap is the expected calibration error, in per
 
 **What it means**
 
-The gap is the distance between the mean confidence and the share of right answers, in
-percentage points.
+> [!TIP]
+> **Essential**
+>
+> A system is calibrated when its confidence matches the share of its right answers. Of all
+> answers that it gives with a confidence of 90%, nine of ten are right. Calibration is a second
+> property next to accuracy: a system can be right often and badly calibrated.
+
+The gap measures how far a way is from that. The script sorts the answers into ten bins by their
+confidence. In each bin it takes the distance between the mean confidence and the share of right
+answers. The gap is the mean of these distances, weighted by the number of answers in each bin,
+in percentage points. It can therefore be larger than the distance between the two columns
+before it.
+
+The paper [On Calibration of Modern Neural Networks](https://huggingface.co/papers/1706.04599)
+describes this measure under the name expected calibration error, which the table also uses.
+Step 9 reads the column `Brier`.
 
 | Way | What the table shows | What follows |
 | --- | --- | --- |
@@ -514,15 +569,20 @@ The fourth table of step 5. This step runs no command.
 
 **What it means**
 
-A temperature is one number that rescales the probabilities of a system. Above 1 it makes the
-system less sure, below 1 more sure. It never changes an answer, only the confidence. The script
-tries many values on the split `calibration` and keeps the one where the probabilities fit the
-correct answers best.
+> [!TIP]
+> **Essential**
+>
+> A temperature is one number that rescales the probabilities of a system. Above 1 it makes the
+> system less sure, below 1 more sure. It never changes an answer, only the confidence.
+
+The script tries many values on the split `calibration` and keeps the one where the
+probabilities fit the correct answers best. The method is called [temperature
+scaling](https://scikit-learn.org/stable/modules/calibration.html#temperature-scaling).
 
 | A temperature | In our tables |
 | --- | --- |
 | repairs overconfidence | For the plain model on the outcome the temperature is 13.01. The mean confidence drops from 99.7% to 70.7%, and the gap from 26.5 to 2.7 points |
-| adds no knowledge | The Brier score punishes confident mistakes. After the temperature, both ways score about 0.195 on the outcome. "Always dismissed, with 72.8% confidence" scores 0.198. The repaired confidence says that the way knows no more than the baseline |
+| adds no knowledge | The [Brier score](https://scikit-learn.org/stable/modules/model_evaluation.html#brier-score-loss) is the mean squared distance between a confidence and what happened: 1 for a right answer, 0 for a wrong one. It punishes confident mistakes, and a lower score is better. After the temperature, both ways score about 0.195 on the outcome. "Always dismissed, with 72.8% confidence" scores 0.198. The repaired confidence says that the way knows no more than the baseline |
 | can make a confidence worse | For Strands Decider on the area of law, the gap grows from 1.4 to 3.4 points |
 
 <details>
@@ -649,14 +709,16 @@ does not.
 | Gemma 4 31B | 63 GB of weights, its card asks for 80 GB | `a100-large` | $2.50 | $1,800 |
 | For comparison: no GPU, 8 CPU cores | | `cpu-upgrade` | $0.03 | $22 |
 
-These are the prices of Jobs on 25 November 2026, for 720 hours. A permanent service would run
-on Inference Endpoints or on your own hardware, and both have their own prices. Chapter 6 will
-come back to running a model permanently.
+These are the prices of Jobs on 25 November 2026, for 720 hours. The [pricing page for
+Jobs](https://huggingface.co/docs/hub/jobs-pricing) has the current ones. A permanent service
+would run on [Inference Endpoints](hugging-face-in-brief.md#where-a-model-runs) or on your own
+hardware, and both have their own prices. Chapter 6 will come back to running a model
+permanently.
 
 One L4 with Strands Decider answers about 9,000 court cases per hour. At the prices of the
 hosted LLM above, 576 dollars pay for between half a million and four million court cases. Below
 that volume the hosted LLM is cheaper than a GPU of your own that runs all month. Above it, or
-when the texts may not leave your own computers, the smaller model on the smaller machine is the
+when the texts may not leave your own computers, Strands Decider on a GPU of your own is the
 cheaper way.
 
 ## 12. Six smaller decision models
@@ -685,6 +747,10 @@ same court cases, with the same cut:
 | `pplx-flash` | `perplexity-ai/pplx-decider-flash-v1.2` | 4.54 billion |
 
 **Commands**
+
+[`scripts/compare_models.py`](scripts/compare_models.py) runs on your computer. It reads the
+answers of the first walkthrough, which are published at
+[vaclavpechtor/swiss-german-decisions-answers](https://huggingface.co/datasets/vaclavpechtor/swiss-german-decisions-answers):
 
 ```bash
 uv run scripts/compare_models.py --answers vaclavpechtor/swiss-german-decisions-answers
@@ -741,11 +807,14 @@ The task is hard on purpose. The texts are legal German and several times longer
 request, and no way of this chapter answered the outcome better than the baseline. A test that
 every model passes would not show where the limit is.
 
-No model in this table was trained on these court cases. Chapter 0 gave a first indication of
-what training changes: a model with 0.8 billion parameters, trained for four minutes on 800 of
-the 4,000 training court cases, had 92 or 93 of 100 court cases right. The ready-made model of
-that size in the table has 80.2%. The two numbers come from different court cases, so they are
-an indication and no comparison. Chapter 5 will measure a trained model on the split `test`.
+No model in this table was trained on these court cases. The decision models in it are used as
+generalists, in the words of chapter 3: ready-made, and asked a question that is typed in.
+
+Chapter 0 gave a first indication of what a specialist changes. The small decision model of
+chapter 0 has 0.8 billion parameters, and after four minutes of training on 800 of the 4,000
+training court cases it had 92 or 93 of 100 court cases right. The ready-made model of that size
+in the table has 80.2%. The two numbers come from different court cases, so they are an
+indication and no comparison. Chapter 5 will measure a trained model on the split `test`.
 
 <details>
 <summary>How were the six models chosen?</summary>
@@ -781,9 +850,10 @@ ahead on accuracy. All of this was checked on 25 November 2026.
 <details>
 <summary>Run the six models yourself</summary>
 
-Two Jobs produced the published answers: a trial with five court cases and the full run. On an
-L4 they took about 40 minutes together. On the A10G of the commands below that time costs about
-1 dollar. The trial alone ran there in 3 minutes.
+Two Jobs with [`scripts/evaluate_candidates.py`](scripts/evaluate_candidates.py) produced the
+published answers: a trial with five court cases and the full run. On an L4 they took about 40
+minutes together. On the A10G of the commands below that time costs about 1 dollar. The trial
+alone ran there in 3 minutes.
 
 ```bash
 hf jobs uv run --flavor a10g-large --timeout 30m \
@@ -819,9 +889,19 @@ are `vela`, `automodel`, `automodel-named` and `pplx`, and `pipeline` for a chat
 > [!NOTE]
 > **In this step**
 > - **Goal:** you have moved a temperature and a threshold yourself and seen what changes.
-> - **You do:** open the notebook of this chapter.
+> - **You do:** open the notebook of this chapter and run all its cells.
+
+**Starting point**
+
+The notebook is written in marimo. If marimo is new to you, [step 6 of chapter
+1](01-explore-the-hub.md#6-the-same-step-as-a-notebook) shows what it is and how to read its
+yellow ▷.
 
 **Commands**
+
+The notebook
+[`notebooks/04_accuracy_and_calibration.py`](notebooks/04_accuracy_and_calibration.py) opens in
+your browser and runs on your computer:
 
 ```bash
 uvx marimo edit --sandbox notebooks/04_accuracy_and_calibration.py
@@ -829,12 +909,13 @@ uvx marimo edit --sandbox notebooks/04_accuracy_and_calibration.py
 
 **In the output**
 
-- **Must appear:** the notebook opens in your browser.
-- **Stop if:** the cells show no output after opening. Then run them all with the button in the
-  lower right corner, as in step 6 of chapter 1.
+- **Must appear:** the notebook opens in your browser. Its cells have not run yet. They show no
+  output, or the output of your last session.
 
 > [!IMPORTANT]
 > **Check yourself**
+> - [ ] The notebook → the yellow ▷ in the lower right corner, which runs all cells → the blue
+>   box under the field "Answers repo" starts with `Found on the test split:`.
 > - [ ] The notebook → the reliability diagram of one way → move the slider for the temperature.
 > - [ ] The notebook → the slider for the threshold → the curve of court cases decided against
 >   court cases right.
@@ -848,7 +929,7 @@ also works before you have run anything.
 
 | In the notebook | |
 | --- | --- |
-| A reliability diagram | For every way and question, with a slider for the temperature |
+| A [reliability diagram](https://scikit-learn.org/stable/modules/calibration.html#calibration-curves) | For every way and question, with a slider for the temperature |
 | The confidence of each way | How it is spread |
 | A slider for the threshold | And a curve of court cases decided against court cases right, for all three ways |
 
@@ -856,7 +937,7 @@ also works before you have run anything.
 
 | Thing | Where | Content |
 | --- | --- | --- |
-| Your answers repo | `YOUR_NAME/swiss-german-decisions-answers` on the Hub | The configs `hosted`, `pipeline` and `strands`. One row per decision, without the texts |
+| Your answers repo | `YOUR_NAME/swiss-german-decisions-answers` on the Hub, [found by its name](https://huggingface.co/datasets?search=swiss-german-decisions-answers) | The configs `hosted`, `pipeline` and `strands`. One row per decision, without the texts |
 | The replies of the hosted LLM | `build/answers/hosted/` on your computer | Every reply as it came back |
 | Your credits | | About 2 dollars less |
 
@@ -876,8 +957,8 @@ What the measurement says about Strands Decider:
 | The question | On the area of law every system is far above the baseline. On the outcome none is. No choice of model helps where the text does not hold the answer |
 | What "as good" has to mean | The hosted LLM with 31 billion parameters is 1.4 points ahead of Strands Decider with 8 billion on the area of law, and case by case that difference holds. Whether 1.4 points matter depends on what a wrong answer costs |
 | Whether you need a confidence | If the sure cases are to be decided automatically and the rest by a person, the probabilities of a decision model can be used for that. The confidence that the hosted LLM writes cannot |
-| The number of cases, and where the texts may go | Below half a million to four million court cases a month, the hosted LLM is cheaper than a GPU of your own that runs all month. Above that, or when the texts may not leave your own computers, the small model on the small machine is cheaper |
-| The size that you take ready-made | On this task ready-made decision models keep their accuracy down to 4.5 billion parameters and lose it below 2 billion. Chapter 0 indicates that training on your own cases moves that limit, and chapter 5 will measure it |
+| The number of cases, and where the texts may go | Below half a million to four million court cases a month, the hosted LLM is cheaper than a GPU of your own that runs all month. Above that, or when the texts may not leave your own computers, Strands Decider on a GPU of your own is cheaper |
+| The size that you take ready-made | On this task ready-made decision models keep their accuracy down to 4.5 billion parameters and lose it below 2 billion. These models are generalists. Chapter 0 indicates that a specialist, trained on your own cases, moves that limit, and chapter 5 will measure it |
 
 ## Exercises
 
@@ -947,12 +1028,13 @@ Pick one more model with the tag `decision-model` on the Hub and add it with `--
 
 | Step | Symptom | Cause | What to do |
 | --- | --- | --- | --- |
-| 1, 2 | The Job still has the status Scheduling after ten minutes | No machine of the flavor is free | `hf jobs cancel JOB_ID`, then start the Job again with `--flavor l4x1`. The box in step 2 of chapter 0 explains the wait |
+| 1, 2 | The Job still has the status Scheduling after ten minutes | No machine of the flavor is free | `hf jobs cancel JOB_ID`, then start the Job again with `--flavor l4x1`. The box in [step 2 of chapter 0](00-teaser.md#2-start-the-two-jobs) explains the wait |
 | 1 | The Job ends within its first seconds | One possible cause is an access token without write access. The script creates the answers repo before it loads a model | Give the access token write access to your own repos |
 | 2 | The log shows progress bars of the upload and a warning about `past_key_values` | Both are normal | Nothing |
 | 2 | The last line starts with `done, with errors in:` | A way has ended with an error | Read the lines above the last one. Start the Job again |
 | 3, 4 | The output holds a line that starts with `The run stopped:` | A request has failed | Run the same command again. The script keeps every reply and goes on where it stopped |
 | 3, 4 | The script stops with an error 403 | Your access token may not call Inference Providers | Open [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens), edit the access token and tick "Make calls to Inference Providers" |
+| 13 | The cells of the notebook show no output, or an old one | The cells have not run in this session. By default marimo does not run them on opening, and it shows the output of your last session until they have run | Run them all with the button in the lower right corner |
 
 ## Tested
 
@@ -973,8 +1055,9 @@ Pick one more model with the tag `decision-model` on the Hub and add it with `--
 | One prompt per question in the pipeline of Transformers | Checked on the test machine with a request of three questions | 25 Nov 2026 |
 | The counts of exercise 1 | Counted in the published answers of ways 2 and 3 | 29 Nov 2026 |
 | `notebooks/04_accuracy_and_calibration.py` | All cells run on the test machine, also in a clean environment with `uv`. The five charts were rendered and looked at. Not opened in a browser | 25 Nov 2026 |
+| The text of the notebook on running its cells, and the first check of step 13 | Changed on 2 December 2026. The file compiles, and the check quotes a string from the code of the notebook. Not opened in a browser | 2 Dec 2026 |
 | `scripts/evaluate_candidates.py` as a Job, trial with `--limit 5` | Confirmed in the first walkthrough. Five models ran, `d3-lite` failed and the script was corrected | 25 Nov 2026 |
-| `scripts/evaluate_candidates.py` as a Job, full run | Confirmed in the first walkthrough for all six models, with the timeout of 3 hours that the script named then. The 35 minutes are read from the times of the uploads to the answers repo | 25 Nov 2026 |
+| `scripts/evaluate_candidates.py` as a Job, full run | Confirmed in the first walkthrough for all six models, with the timeout of 3 hours that the script named then. It took 35 minutes, read from the times of the uploads to the answers repo | 25 Nov 2026 |
 | The trial after the correction, with the timeout of 30 minutes | Run once on `a10g-large`. All six models answered, in 3 minutes | 29 Nov 2026 |
 | The full run of the six models with the timeout of 90 minutes, and on `a10g-large` | Not yet run | |
 | `scripts/evaluate_candidates.py` with `--add`, `--only` and `--out` | Run on the test machine without a GPU, with a small chat model through the loader `pipeline` | 25 Nov 2026 |
@@ -982,3 +1065,7 @@ Pick one more model with the tag `decision-model` on the Hub and add it with `--
 | `scripts/compare_models.py` on the published answers | Run on the test machine. The output in step 12 is that run | 25 Nov 2026 |
 | `scripts/score.py` with `--ways` | Run on the test machine for all six models | 25 Nov 2026 |
 | `pplx-decider-flash` on `t4-small` | Not yet run | |
+| The list of Jobs at `huggingface.co/settings/jobs` | Opened by Václav while logged in. The address works | 1 Dec 2026 |
+| The published answers repo, and the search of the Hub for `swiss-german-decisions-answers` | The repo is public and holds the configs of the nine models. The search lists it | 2 Dec 2026 |
+| The explanation of the gap in step 8 | Read against the function `calibration_error` in `scripts/score.py` | 2 Dec 2026 |
+| The links to scikit-learn, to the paper on calibration and to the two pages of Wikipedia | Opened. Each page explains the term that links to it | 2 Dec 2026 |
