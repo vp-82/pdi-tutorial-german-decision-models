@@ -14,12 +14,31 @@
 ## What this is about
 
 Chapter 0 compared three systems on 100 court cases and called the result level. Chapter 3
-showed on seven cases what each of three ways returns. Neither chapter can say which way is
-right more often, or whose confidence means something.
+showed on seven cases what each of three ways returns. Neither chapter can say how often a way
+is right, or how far its confidence can be believed.
 
-This chapter measures both on the 1,000 court cases of the split `test` of your dataset, against
-a baseline and with a margin. It then compares six smaller decision models on the same court
-cases.
+This chapter measures the accuracy and the calibration of each way on the 1,000 court cases of
+the split `test` of your dataset. Accuracy is how often a way is right. Calibration is how far
+its confidence can be believed. The chapter then compares six smaller decision models on the
+same court cases.
+
+Calibration is the less familiar of the two. Ways 2 and 3 return a probability with every
+answer, and chapter 3 showed that a probability can mislead: the plain model gave 1.00 to a
+wrong answer. A probability helps only when it can be believed. Then the sure court cases can be
+decided automatically, and a person looks at the rest.
+
+| Concept | What it is | Step |
+| --- | --- | --- |
+| Accuracy | The share of the court cases that a way answers correctly | 4 |
+| Baseline | The accuracy of "always the same answer", the most frequent one. It needs no model, so a way has to be above it | 4 |
+| Margin | 1,000 court cases are a sample. The margin is the interval around an accuracy that says how far it could move with other court cases | 4 |
+| Confidence | The probability that a way gives to the answer it chose. For way 1 it is the number that the hosted LLM writes next to its answer | 6 |
+| Calibration | How well the confidence matches the share of right answers. A way is calibrated when its answers with a confidence of 90% are right nine times out of ten | 6 |
+| Temperature | One number that makes every confidence of a way lower or higher. It is fitted on the split `calibration` and changes no answer | 7 |
+| Threshold | The confidence above which a way decides alone. Below it a person looks at the court case | 8 |
+
+Chapter 1 met calibration and temperature as words on the card of Strands Decider, in [step
+2](01-explore-the-hub.md#2-read-a-model-card). This chapter measures them.
 
 The three ways are those of chapter 3, and only way 3 is a decision model. The small decision
 model of chapter 0 is not among them, because it was gone when its Job ended. Chapter 5 will
@@ -27,10 +46,10 @@ measure a trained model on the same 1,000 court cases.
 
 | What is measured | |
 | --- | --- |
-| The court cases | The 1,000 court cases of the split `test`, from the years 2018 to 2022. Each has two questions: the area of law and the outcome |
+| The court cases | The 1,000 court cases of the split `test`, from the years 2018 to 2022. Each has two questions: the area of law and the outcome. All three ways answer them |
 | The three ways | Those of [chapter 3](03-three-ways-to-decide.md). Way 1 is the hosted LLM, Gemma 4 31B, with a JSON schema. It is not a decision model. Way 2 is the plain model, Gemma 4 E4B: a chat model without any training for decisions, used through the `decision` pipeline. Way 3 is Strands Decider v2 E4B, a decision model |
 | One cut for all | Every state is cut at 25,000 characters. A few court cases are too long for a GPU with 24 GB, and a comparison is only fair when all ways read the same text. The cut touches 16 of the 1,000 court cases |
-| The split `calibration` | Ways 2 and 3 also answer its 500 court cases, from 2016 and 2017. Step 9 uses them to correct the confidence |
+| The split `calibration` | Its 500 court cases, from 2016 and 2017, have one purpose: step 7 fits a temperature on them. A temperature rescales the probabilities of all allowed answers. Ways 2 and 3 return those, so they answer these 500 court cases as well. Way 1 writes one number, so it does not |
 
 ## The case
 
@@ -51,28 +70,26 @@ later steps read the answers from there.
 
 ## What runs when
 
-| Step | You, on your computer | The Job, with the plain model and the decision model Strands Decider | The hosted LLM, way 1 |
+| Step | You, on your computer | The Job: ways 2 and 3 | The hosted LLM: way 1 |
 | --- | --- | --- | --- |
-| 1 | start the trial | decides 20 court cases per split with each model | |
-| 2 | start the full run | decides 1,500 court cases with each model. It ran for 31 minutes | |
-| 3 | send 100 court cases, in a second terminal | runs | answers 100 requests |
-| 4 | send all 1,000 court cases | is finished | answers the other 900 requests |
-| 5 to 10 | score the answers and read the five tables | | |
-| 11 to 13 | read the cost, compare six smaller decision models, open the notebook | | |
+| 1 | start the Job | ways 2 and 3 decide 1,500 court cases each: the 1,000 of `test` and the 500 of `calibration`. It ran for 31 minutes | |
+| 2 | send the 1,000 court cases of `test`, in a second terminal | still runs | way 1 answers 1,000 requests |
+| 3 to 8 | score the answers and read the five tables | is finished | |
+| 9 to 11 | read the cost, compare six smaller decision models, open the notebook | | |
 
 ## The map
 
 ```mermaid
 flowchart LR
     D[("YOUR_NAME/swiss-german-decisions<br/>splits calibration and test")]
-    D -->|"1,500 court cases"| J["Job: evaluate_gpu.py<br/>steps 1 and 2"]
-    D -->|"1,000 court cases"| H["evaluate_hosted.py<br/>steps 3 and 4"]
+    D -->|"1,500 court cases"| J["Job: evaluate_gpu.py<br/>step 1"]
+    D -->|"1,000 court cases"| H["evaluate_hosted.py<br/>step 2"]
     H -->|"1,000 requests"| L["hosted LLM<br/>Gemma 4 31B"]
     J -->|"configs pipeline and strands"| A[("YOUR_NAME/swiss-german-decisions-answers<br/>answers repo on the Hub")]
     H -->|"config hosted"| A
-    A -->|"three ways"| S["score.py<br/>steps 5 to 10"]
-    A -->|"three ways"| N["04_accuracy_and_calibration.py<br/>notebook, step 13"]
-    P[("vaclavpechtor/swiss-german-decisions-answers<br/>published answers of nine models")] -->|"nine models"| C["compare_models.py<br/>step 12"]
+    A -->|"three ways"| S["score.py<br/>steps 3 to 8"]
+    A -->|"three ways"| N["04_accuracy_and_calibration.py<br/>notebook, step 11"]
+    P[("vaclavpechtor/swiss-german-decisions-answers<br/>published answers of nine models")] -->|"nine models"| C["compare_models.py<br/>step 10"]
 ```
 
 ## Before you start
@@ -81,7 +98,7 @@ flowchart LR
 | --- | --- |
 | **You need** | Your dataset of [chapter 2](02-publish-the-dataset.md), and the setup and the credits of [chapter 0](00-teaser.md) |
 | **Cost** | About 2 dollars |
-| **Waits** | The Job of step 2 ran for 31 minutes. Step 4 sends 1,000 requests, which is about 15 minutes at the 0.88 seconds per request of the first walkthrough |
+| **Waits** | The Job of step 1 ran for 31 minutes. Step 2 sends 1,000 requests in that time, which is about 15 minutes at the 0.88 seconds per request of the first walkthrough |
 | **Downloads** | None on your computer |
 | **Scripts** | [`scripts/evaluate_gpu.py`](scripts/evaluate_gpu.py) runs on the rented GPU, and so does [`scripts/evaluate_candidates.py`](scripts/evaluate_candidates.py) if you run the six smaller decision models yourself. [`scripts/evaluate_hosted.py`](scripts/evaluate_hosted.py), [`scripts/score.py`](scripts/score.py), [`scripts/compare_models.py`](scripts/compare_models.py) and the notebook [`notebooks/04_accuracy_and_calibration.py`](notebooks/04_accuracy_and_calibration.py) run on your computer |
 | **Hugging Face service** | Jobs, Inference Providers, a dataset repo for results |
@@ -89,71 +106,18 @@ flowchart LR
 
 Run every command from the root of this repository.
 
-## 1. Run a trial with 20 court cases
+## 1. Start the Job for ways 2 and 3
 
 > [!NOTE]
 > **In this step**
-> - **Goal:** the answers of a short Job have arrived in a repo on the Hub, before a long Job
->   depends on that.
-> - **You do:** start the Job with `--limit 20`.
-> - **Wait:** under 5 minutes in the first walkthrough.
-
-**Commands**
-
-The Job runs [`scripts/evaluate_gpu.py`](scripts/evaluate_gpu.py) on the rented GPU. With
-`--limit 20` it takes only the first 20 court cases of each split:
-
-```bash
-hf jobs uv run --flavor a10g-large --timeout 20m --secrets HF_TOKEN \
-    scripts/evaluate_gpu.py --repo YOUR_NAME/swiss-german-decisions \
-    --answers YOUR_NAME/swiss-german-decisions-answers --limit 20
-```
-
-**While you wait**
-
-The command prints the id of the Job and a link to its page, as in chapter 3. The list of your
-Jobs is at [huggingface.co/settings/jobs](https://huggingface.co/settings/jobs).
-
-**In the output**
-
-- **Must appear:** near the start a line that begins with `answers go to` and names your answers
-  repo, and the last line `done`.
-- **May differ:** the time. The trial ran on an L4 in the first walkthrough and has not run on
-  `a10g-large`.
-- **Stop if:** the Job ends within its first seconds. One possible cause is an access token
-  without write access. The script creates the answers repo before it loads a model, so that
-  this error comes early.
-
-> [!IMPORTANT]
-> **Check yourself**
-> - [ ] The terminal → the last line of the log is `done`.
-> - [ ] Your answers repo on the Hub → the viewer → the configs `pipeline` and `strands`, each
->   with the splits `calibration` and `test`.
-
-**What it means**
-
-The trial costs about 10 cents. The Jobs of this chapter run on `a10g-large`, as in chapter 3.
-
-The answers repo is public unless you add `--private`. It holds the ids of the court cases, the
-answers and the probabilities, and no texts.
-
-Its address is the one in the line `answers go to` and has the form
-`https://huggingface.co/datasets/YOUR_NAME/swiss-german-decisions-answers`. The [search of the
-Hub for the name](https://huggingface.co/datasets?search=swiss-german-decisions-answers) lists
-every public answers repo of that name, yours among them.
-
-## 2. Run the full Job
-
-> [!NOTE]
-> **In this step**
-> - **Goal:** ways 2 and 3 have answered the 500 court cases of the split `calibration` and the
->   1,000 of the split `test`.
-> - **You do:** start the same Job without `--limit`. It replaces the answers of the trial.
+> - **Goal:** ways 2 and 3 have answered the 1,000 court cases of the split `test` and the 500
+>   of the split `calibration`, and their answers are in a repo on the Hub.
+> - **You do:** start one Job and leave the terminal open.
 > - **Wait:** in our run on `a10g-large` the Job started after 9 seconds and ran for 31 minutes.
 
 **Commands**
 
-The same script on the same flavor, now without `--limit`:
+The Job runs [`scripts/evaluate_gpu.py`](scripts/evaluate_gpu.py) on the rented GPU:
 
 ```bash
 hf jobs uv run --flavor a10g-large --timeout 90m --secrets HF_TOKEN \
@@ -163,8 +127,9 @@ hf jobs uv run --flavor a10g-large --timeout 90m --secrets HF_TOKEN \
 
 **While you wait**
 
-Do step 3 in a second terminal. It writes nothing to the Hub. Then read step 11, which needs no
-output of yours.
+The command prints the id of the Job and a link to its page, as in chapter 3. The list of your
+Jobs is at [huggingface.co/settings/jobs](https://huggingface.co/settings/jobs). Do step 2 in a
+second terminal. Then read step 9, which needs no output of yours.
 
 **In the output**
 
@@ -186,31 +151,64 @@ summary: {"way": "strands", "model": "StrandsAgents/strands-decider-E4B-gemma4-v
 done
 ```
 
-- **Must appear:** four lines that start with `pushed`, one line `summary:` for each way, and
-  the last line `done`.
+- **Must appear:** near the start a line that begins with `answers go to` and names your answers
+  repo, four lines that start with `pushed`, one line `summary:` for each way, and the last line
+  `done`.
 - **May differ:** the summary line names the GPU of your Job, `NVIDIA A10G`. The seconds per
   case were 0.83 and 0.39 on the L4 and 0.85 and 0.38 on the A10G.
-- **Stop if:** the last line starts with `done, with errors in:`. Then a way has ended with an
-  error, and the lines above say which.
+- **Stop if:** the Job ends within its first seconds. One possible cause is an access token
+  without write access. The script creates the answers repo before it loads a model, so that
+  this error comes early. Stop also if the last line starts with `done, with errors in:`. Then a
+  way has ended with an error, and the lines above say which.
 
 > [!IMPORTANT]
 > **Check yourself**
 > - [ ] The terminal → the last line of the log is `done`.
+> - [ ] Your answers repo on the Hub → the viewer → the configs `pipeline` and `strands`, each
+>   with the splits `calibration` and `test`.
 > - [ ] Your answers repo → the config `strands`, the split `test` → 2,000 rows.
 > - [ ] The terminal → the line `summary:` of each way → the value of `gpu_memory_peak_gb`.
 
 **What it means**
 
-The full run cost about 80 cents on the A10G. In the first walkthrough, on an L4, the full run
-took 33 minutes. With the cut at 25,000 characters Strands Decider used at most 16.8 GB of GPU
-memory on both GPUs.
+The Job cost about 80 cents on the A10G. In the first walkthrough, on an L4, it took 33 minutes.
+With the cut at 25,000 characters Strands Decider used at most 16.8 GB of GPU memory on both
+GPUs. The Jobs of this chapter run on `a10g-large`, as in chapter 3.
 
-## 3. Send 100 court cases to the hosted LLM
+The answers repo is public unless you add `--private`. It holds the ids of the court cases, the
+answers and the probabilities, and no texts.
+
+Its address is the one in the line `answers go to` and has the form
+`https://huggingface.co/datasets/YOUR_NAME/swiss-german-decisions-answers`. The [search of the
+Hub for the name](https://huggingface.co/datasets?search=swiss-german-decisions-answers) lists
+every public answers repo of that name, yours among them.
+
+<details>
+<summary>Run a trial with 20 court cases first</summary>
+
+A Job that fails after half an hour costs time. With `--limit 20` the same Job takes only the
+first 20 court cases of each split, so you see within a few minutes whether the answers arrive
+in your repo. The Job of this step then replaces the answers of the trial.
+
+```bash
+hf jobs uv run --flavor a10g-large --timeout 20m --secrets HF_TOKEN \
+    scripts/evaluate_gpu.py --repo YOUR_NAME/swiss-german-decisions \
+    --answers YOUR_NAME/swiss-german-decisions-answers --limit 20
+```
+
+The last line of the log is `done`, as in the full run. The trial costs about 10 cents. In the
+first walkthrough it ran on an L4 in under 5 minutes. It has not run on `a10g-large`.
+
+</details>
+
+## 2. Send the 1,000 court cases to the hosted LLM
 
 > [!NOTE]
 > **In this step**
-> - **Goal:** you know what 1,000 court cases will cost before you send them.
-> - **You do:** send the first 100 court cases and look up the price per token.
+> - **Goal:** way 1 has answered the same 1,000 court cases of the split `test`, and its answers
+>   are in your answers repo.
+> - **You do:** run one script in a second terminal, while the Job of step 1 runs.
+> - **Wait:** about 15 minutes.
 
 **Commands**
 
@@ -218,36 +216,42 @@ memory on both GPUs.
 court case to the hosted LLM:
 
 ```bash
-uv run scripts/evaluate_hosted.py --repo YOUR_NAME/swiss-german-decisions --limit 100
+uv run scripts/evaluate_hosted.py --repo YOUR_NAME/swiss-german-decisions \
+    --answers YOUR_NAME/swiss-german-decisions-answers
 ```
 
 **In the output**
 
-The last lines before the script saves its file, from the first walkthrough:
-
-```text
-100 replies, 137,846 tokens in, 3,789 tokens out
-0 of 200 decisions have no usable answer
-```
-
-- **Must appear:** a line that starts with `100 replies`, and a line that ends with
-  `decisions have no usable answer`.
-- **May differ:** the number of tokens, by a little.
+- **Must appear:** at the start the line `1,000 court cases, 0 already answered, 1,000 to send`,
+  near the end a line that starts with `1,000 replies`, and after it a line with
+  `pushed 2,000 rows`.
+- **May differ:** the number of decisions without a usable answer. In the first walkthrough it
+  was 0 of 2,000, because the script sends a schema.
 - **Stop if:** the output holds a line that starts with `The run stopped:`. Run the same command
   again. The script keeps every reply and goes on where it stopped.
 
 > [!IMPORTANT]
 > **Check yourself**
-> - [ ] The terminal → the number of tokens in for 100 court cases. Ours: 137,846.
+> - [ ] The terminal → the line that starts with `1,000 replies` → the number of tokens in.
+>   Ours: 1.42 million.
+> - [ ] The terminal → the line that ends with `decisions have no usable answer` → your number.
+> - [ ] Your answers repo → the viewer → the config `hosted`, with the split `test` and 2,000
+>   rows.
 > - [ ] [router.huggingface.co/v1/models](https://router.huggingface.co/v1/models) →
 >   `google/gemma-4-31B-it` → the providers and their prices per million input tokens.
 
 **What it means**
 
 The hosted LLM is paid per token. A court case costs about 1,400 tokens of input and 40 of
-output. The price per token depends on the provider. On 25 November 2026 the router of Inference
+output. In the first walkthrough the 1,000 court cases took 1.42 million tokens of input and
+38,000 of output.
+
+The price per token depends on the provider. On 25 November 2026 the router of Inference
 Providers listed nine providers for Gemma 4 31B, at 0.10 to 0.75 dollars per million input
 tokens. For 1,000 court cases that is between 15 cents and about 1 dollar.
+
+Way 1 answers only the split `test`. The split `calibration` serves to fit a temperature, and
+way 1 returns nothing that a temperature could rescale.
 
 <details>
 <summary>How do I choose a provider, and do all of them support a schema?</summary>
@@ -260,52 +264,47 @@ order of your settings.
 
 </details>
 
-## 4. Send all 1,000 court cases to the hosted LLM
+<details>
+<summary>Send 100 court cases first, to see the cost</summary>
 
-> [!NOTE]
-> **In this step**
-> - **Goal:** the answers of way 1 are the third config of your answers repo.
-> - **You do:** run the script without `--limit` and with `--answers`, after the Job of step 2
->   has ended.
-> - **Wait:** about 15 minutes.
-
-**Commands**
-
-The same script, now for all court cases and with your answers repo:
+With `--limit 100` the script sends only the first 100 court cases. Their number of tokens and
+the price per token of your provider tell you what 1,000 court cases will cost.
 
 ```bash
-uv run scripts/evaluate_hosted.py --repo YOUR_NAME/swiss-german-decisions \
-    --answers YOUR_NAME/swiss-german-decisions-answers
+uv run scripts/evaluate_hosted.py --repo YOUR_NAME/swiss-german-decisions --limit 100
 ```
 
-**In the output**
+The last lines before the script saves its file, from the first walkthrough:
 
-- **Must appear:** at the start the line `1,000 court cases, 100 already answered, 900 to send`,
-  and near the end a line that starts with `1,000 replies`.
-- **May differ:** the number of decisions without a usable answer. In the first walkthrough it
-  was 0 of 2,000, because the script sends a schema.
-- **Stop if:** the output holds a line that starts with `The run stopped:`. Run the same command
-  again, as in step 3.
+```text
+100 replies, 137,846 tokens in, 3,789 tokens out
+0 of 200 decisions have no usable answer
+```
 
-> [!IMPORTANT]
-> **Check yourself**
-> - [ ] Your answers repo → the viewer → a third config, `hosted`.
-> - [ ] The terminal → the line that ends with `decisions have no usable answer` → your number.
+The command of this step then goes on where the 100 court cases stopped. Its first line is
+`1,000 court cases, 100 already answered, 900 to send`.
 
-**What it means**
+</details>
 
-In the first walkthrough the 1,000 court cases took 1.42 million tokens of input and 38,000 of
-output.
+<details>
+<summary>What if the Job and the script upload at the same moment?</summary>
 
-This step starts after the Job of step 2 has ended, so that two programs do not write to the
-answers repo at the same time. We have not tested what happens otherwise.
+The Job and the script write to the same answers repo, each to a config of its own. If both
+upload at the same moment, the function `push_to_hub` of the library `datasets` reads the card
+of the repo again and repeats its commit. We have read that in the code of `datasets` 5.2.0 and
+have not seen it happen.
 
-## 5. Score the answers
+If the script ends with an error after the line that starts with `1,000 replies`, run the same
+command again. It sends no request, because every reply is kept, and it uploads again.
+
+</details>
+
+## 3. Score the answers
 
 > [!NOTE]
 > **In this step**
 > - **Goal:** `scripts/score.py` has printed five tables for your three ways.
-> - **You do:** run one script. Steps 6 to 10 read its tables one after the other.
+> - **You do:** run one script. Steps 4 to 8 read its tables one after the other.
 
 **Commands**
 
@@ -343,13 +342,13 @@ Decide automatically above a confidence: the share of cases decided, and how man
 
 **What it means**
 
-The tables in steps 6 to 10 are from the first walkthrough, where ways 2 and 3 ran on an L4. The
+The tables in steps 4 to 8 are from the first walkthrough, where ways 2 and 3 ran on an L4. The
 text quotes those numbers.
 
 <details>
 <summary>How much do the numbers differ between an L4 and an A10G?</summary>
 
-We ran the Job of step 2 on both GPUs:
+We ran the Job of step 1 on both GPUs:
 
 | 1,000 court cases of the split `test` | Right on the L4 | Right on the A10G | Answers that differ |
 | --- | --- | --- | --- |
@@ -369,12 +368,12 @@ changes.
 
 </details>
 
-## 6. Accuracy against the baseline
+## 4. Accuracy against the baseline
 
 > [!NOTE]
 > **In this step**
 > - **Goal:** you can read a score against its baseline and its margin.
-> - **You do:** read the first two tables of step 5.
+> - **You do:** read the first two tables of step 3.
 
 **In the output**
 
@@ -414,9 +413,9 @@ What the ways answer on the test split, next to the correct answers.
 > [!TIP]
 > **Essential**
 >
-> A score needs a baseline and a margin. The baseline is the score of "always the same answer",
-> which needs no model. The margin is the interval around a score. A system has shown something
-> only when its whole interval lies above the baseline.
+> An accuracy needs a baseline and a margin. The baseline is the accuracy of "always the same
+> answer", which needs no model. The margin is the interval around an accuracy. A way has shown
+> something only when its whole interval lies above the baseline.
 
 73.6% right on the outcome sounds like a result. But 72.8% of the appeals in the split `test`
 were dismissed, so the answer "always dismissed" scores 72.8% without reading a word. Every
@@ -433,12 +432,12 @@ The second table explains the outcome. Of 1,000 appeals, 272 were approved. All 
 answer "dismissed" in at least 97% of the court cases. They reach the baseline because they
 answer like the baseline.
 
-## 7. One way against another
+## 5. One way against another
 
 > [!NOTE]
 > **In this step**
 > - **Goal:** you can say whether one way is better than another on the same court cases.
-> - **You do:** read the third table of step 5.
+> - **You do:** read the third table of step 3.
 
 **In the output**
 
@@ -481,13 +480,13 @@ is right in 32 court cases, the plain model in 6. Against Strands Decider the co
 7. Such a split is very unlikely between two ways that are equally good. On the area of law the
 hosted LLM is better, by about 1.5 to 2.5 points.
 
-## 8. The confidence as delivered
+## 6. The confidence as delivered
 
 > [!NOTE]
 > **In this step**
 > - **Goal:** you know how far the confidence of each way is from the share of its right
 >   answers.
-> - **You do:** read the rows `as it is` and `as stated` in the fourth table of step 5.
+> - **You do:** read the rows `as it is` and `as stated` in the fourth table of step 3.
 
 **In the output**
 
@@ -534,7 +533,7 @@ before it.
 
 The paper [On Calibration of Modern Neural Networks](https://huggingface.co/papers/1706.04599)
 describes this measure under the name expected calibration error, which the table also uses.
-Step 9 reads the column `Brier`.
+Step 7 reads the column `Brier`.
 
 | Way | What the table shows | What follows |
 | --- | --- | --- |
@@ -546,17 +545,17 @@ As a rough ranking the written confidence still says something. Where the hosted
 or more on the outcome, 81% of its answers were right. Where it wrote 0.0 or 0.5, about 70% were
 right.
 
-## 9. The confidence with a temperature
+## 7. The confidence with a temperature
 
 > [!NOTE]
 > **In this step**
 > - **Goal:** you can say what a temperature changes in a confidence and what it leaves as it
 >   is.
-> - **You do:** read the rows `with temperature` in the fourth table, which stands in step 8.
+> - **You do:** read the rows `with temperature` in the fourth table, which stands in step 6.
 
 **Starting point**
 
-The fourth table of step 5. This step runs no command.
+The fourth table of step 3. This step runs no command.
 
 > [!IMPORTANT]
 > **Check yourself**
@@ -607,13 +606,13 @@ says so.
 
 </details>
 
-## 10. Decide automatically above a confidence
+## 8. Decide automatically above a confidence
 
 > [!NOTE]
 > **In this step**
 > - **Goal:** you know which share of the court cases each way could decide alone, and how many
 >   of those it gets right.
-> - **You do:** read the fifth table of step 5.
+> - **You do:** read the fifth table of step 3.
 
 **In the output**
 
@@ -655,25 +654,25 @@ separates nothing.
 On the outcome there is nothing to automate. After its temperature the plain model is never
 above 0.80.
 
-## 11. Cost per 1,000 court cases and per month
+## 9. Cost per 1,000 court cases and per month
 
 > [!NOTE]
 > **In this step**
 > - **Goal:** you can compute what 1,000 court cases cost with each way, and what a machine
 >   costs that runs all month.
-> - **You do:** compute your own cost from the seconds per case of step 2 and the tokens of step
->   4.
+> - **You do:** compute your own cost from the seconds per case of step 1 and the tokens of step
+>   2.
 
 **Starting point**
 
-The line `seconds per case` in the log of step 2, and the number of tokens in the output of step
-4. This step runs no command.
+The line `seconds per case` in the log of step 1, and the number of tokens in the output of step
+2. This step runs no command.
 
 > [!IMPORTANT]
 > **Check yourself**
 > - [ ] Your cost for 1,000 court cases with way 3: seconds per case × 1,000 ÷ 3,600 × the price
 >   per hour. Ours on an L4: 0.39 × 1,000 ÷ 3,600 × $0.80, which is about 9 cents.
-> - [ ] Your cost for 1,000 court cases with way 1: the tokens in of step 4 × the price per
+> - [ ] Your cost for 1,000 court cases with way 1: the tokens in of step 2 × the price per
 >   million input tokens of your provider.
 
 **What it means**
@@ -721,7 +720,7 @@ that volume the hosted LLM is cheaper than a GPU of your own that runs all month
 when the texts may not leave your own computers, Strands Decider on a GPU of your own is the
 cheaper way.
 
-## 12. Six smaller decision models
+## 10. Six smaller decision models
 
 > [!NOTE]
 > **In this step**
@@ -732,8 +731,8 @@ cheaper way.
 
 **Starting point**
 
-Strands Decider has 8 billion parameters, as many as the plain model that it is built on. Step
-11 showed that the machine sets the price of a service around the clock, and the machine follows
+Strands Decider has 8 billion parameters, as many as the plain model that it is built on. Step 9
+showed that the machine sets the price of a service around the clock, and the machine follows
 from the size of the model. In the first walkthrough six smaller decision models answered the
 same court cases, with the same cut:
 
@@ -791,7 +790,7 @@ of the confidence as delivered, in percentage points.
 
 **What it means**
 
-The last three rows are the ways of steps 2 and 4, as measured in the first walkthrough. Their
+The last three rows are the ways of steps 1 and 2, as measured in the first walkthrough. Their
 rows do not record the hardware. Ways 2 and 3 ran on an L4 as well.
 
 | In the table | What it shows |
@@ -884,7 +883,7 @@ are `vela`, `automodel`, `automodel-named` and `pplx`, and `pipeline` for a chat
 
 </details>
 
-## 13. The same as a notebook
+## 11. The same as a notebook
 
 > [!NOTE]
 > **In this step**
@@ -923,7 +922,7 @@ uvx marimo edit --sandbox notebooks/04_accuracy_and_calibration.py
 
 **What it means**
 
-The script prints tables. The notebook lets you move things for the three ways of steps 1 to 10.
+The script prints tables. The notebook lets you move things for the three ways of steps 1 to 8.
 It reads the answers from the Hub. It opens with the answers of the first walkthrough, so it
 also works before you have run anything.
 
@@ -1022,19 +1021,20 @@ Run `pplx-decider-flash` alone on a GPU with 16 GB: the flavor `t4-small` and
 **Exercise 9: one more model**
 
 Pick one more model with the tag `decision-model` on the Hub and add it with `--add`. The block
-"Run the six models yourself" in step 12 says when that works.
+"Run the six models yourself" in step 10 says when that works.
 
 ## If something goes wrong
 
 | Step | Symptom | Cause | What to do |
 | --- | --- | --- | --- |
-| 1, 2 | The Job still has the status Scheduling after ten minutes | No machine of the flavor is free | `hf jobs cancel JOB_ID`, then start the Job again with `--flavor l4x1`. The box in [step 2 of chapter 0](00-teaser.md#2-start-the-two-jobs) explains the wait |
+| 1 | The Job still has the status Scheduling after ten minutes | No machine of the flavor is free | `hf jobs cancel JOB_ID`, then start the Job again with `--flavor l4x1`. The box in [step 2 of chapter 0](00-teaser.md#2-start-the-two-jobs) explains the wait |
 | 1 | The Job ends within its first seconds | One possible cause is an access token without write access. The script creates the answers repo before it loads a model | Give the access token write access to your own repos |
-| 2 | The log shows progress bars of the upload and a warning about `past_key_values` | Both are normal | Nothing |
-| 2 | The last line starts with `done, with errors in:` | A way has ended with an error | Read the lines above the last one. Start the Job again |
-| 3, 4 | The output holds a line that starts with `The run stopped:` | A request has failed | Run the same command again. The script keeps every reply and goes on where it stopped |
-| 3, 4 | The script stops with an error 403 | Your access token may not call Inference Providers | Open [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens), edit the access token and tick "Make calls to Inference Providers" |
-| 13 | The cells of the notebook show no output, or an old one | The cells have not run in this session. By default marimo does not run them on opening, and it shows the output of your last session until they have run | Run them all with the button in the lower right corner |
+| 1 | The log shows progress bars of the upload and a warning about `past_key_values` | Both are normal | Nothing |
+| 1 | The last line starts with `done, with errors in:` | A way has ended with an error | Read the lines above the last one. Start the Job again |
+| 2 | The output holds a line that starts with `The run stopped:` | A request has failed | Run the same command again. The script keeps every reply and goes on where it stopped |
+| 2 | The script stops with an error 403 | Your access token may not call Inference Providers | Open [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens), edit the access token and tick "Make calls to Inference Providers" |
+| 2 | The script ends with an error after the line that starts with `1,000 replies` | The upload to the answers repo has failed | Run the same command again. It sends no request, because every reply is kept, and it uploads again |
+| 11 | The cells of the notebook show no output, or an old one | The cells have not run in this session. By default marimo does not run them on opening, and it shows the output of your last session until they have run | Run them all with the button in the lower right corner |
 
 ## Tested
 
@@ -1045,27 +1045,30 @@ Pick one more model with the tag `decision-model` on the Hub and add it with `--
 | The full run on `a10g-large` | Run once, 31 minutes. Its answers went to a repo of their own and were compared with the published ones case by case | 29 Nov 2026 |
 | The trial with `--limit 20` on `a10g-large` | Not yet run on this flavor | |
 | An access token without write access in step 1 | Not yet run | |
-| Step 3 in a second terminal while the Job of step 2 runs | Not run as one sequence | |
+| Step 2 in a second terminal while the Job of step 1 runs | Not run as one sequence | |
 | `scripts/evaluate_hosted.py --limit 100`, then the full run | Confirmed in the first walkthrough, with the provider chosen automatically | 25 Nov 2026 |
-| The wait of about 15 minutes in step 4 | Computed from 0.88 seconds per request. Not measured as a whole | |
+| The wait of about 15 minutes in step 2 | Computed from 0.88 seconds per request. Not measured as a whole | |
 | Resuming `scripts/evaluate_hosted.py` | Confirmed in the first walkthrough: the full run went on from the 100 court cases. Stopping in the middle was only tested with a made-up client | 25 Nov 2026 |
-| Step 4 while the Job of step 2 still writes to the answers repo | Not tested. The chapter therefore puts step 4 after the end of the Job | |
-| `scripts/score.py` on the published answers | Run on the test machine. The tables in steps 6 to 10 are that run | 25 Nov 2026 |
+| The Job of step 1 and the script of step 2 uploading at the same moment | Not run. Read in the code of `datasets` 5.2.0: `push_to_hub` reads the card of the repo again and repeats its commit when another commit came in between | 2 Dec 2026 |
+| `scripts/evaluate_hosted.py` on all 1,000 court cases in one run, and the same command a second time | Run on the test machine with made-up replies and without `--answers`. No request was sent. The first lines were `1,000 court cases, 0 already answered, 1,000 to send` and `1,000 court cases, 1,000 already answered, 0 to send` | 2 Dec 2026 |
+| The line `pushed 2,000 rows` in step 2 | Not copied from a run of step 2. The same function printed it in the Job of step 1 | |
+| The order of the steps | Changed on 2 December 2026. Steps 1 and 2 were four steps before: a trial, the Job, 100 requests and the other 900. The trial and the 100 requests are now collapsed notes, with the commands and outputs of the first walkthrough | 2 Dec 2026 |
+| `scripts/score.py` on the published answers | Run on the test machine. The tables in steps 4 to 8 are that run | 25 Nov 2026 |
 | The formulas of the scores | Checked on the test machine against values worked out by hand | 25 Nov 2026 |
 | One prompt per question in the pipeline of Transformers | Checked on the test machine with a request of three questions | 25 Nov 2026 |
 | The counts of exercise 1 | Counted in the published answers of ways 2 and 3 | 29 Nov 2026 |
 | `notebooks/04_accuracy_and_calibration.py` | All cells run on the test machine, also in a clean environment with `uv`. The five charts were rendered and looked at. Not opened in a browser | 25 Nov 2026 |
-| The text of the notebook on running its cells, and the first check of step 13 | Changed on 2 December 2026. The file compiles, and the check quotes a string from the code of the notebook. Not opened in a browser | 2 Dec 2026 |
+| The text of the notebook on running its cells, and the first check of step 11 | Changed on 2 December 2026. The file compiles, and the check quotes a string from the code of the notebook. Not opened in a browser | 2 Dec 2026 |
 | `scripts/evaluate_candidates.py` as a Job, trial with `--limit 5` | Confirmed in the first walkthrough. Five models ran, `d3-lite` failed and the script was corrected | 25 Nov 2026 |
 | `scripts/evaluate_candidates.py` as a Job, full run | Confirmed in the first walkthrough for all six models, with the timeout of 3 hours that the script named then. It took 35 minutes, read from the times of the uploads to the answers repo | 25 Nov 2026 |
 | The trial after the correction, with the timeout of 30 minutes | Run once on `a10g-large`. All six models answered, in 3 minutes | 29 Nov 2026 |
 | The full run of the six models with the timeout of 90 minutes, and on `a10g-large` | Not yet run | |
 | `scripts/evaluate_candidates.py` with `--add`, `--only` and `--out` | Run on the test machine without a GPU, with a small chat model through the loader `pipeline` | 25 Nov 2026 |
 | The loaders of the six models | Only run in the Jobs of the first walkthrough | 25 Nov 2026 |
-| `scripts/compare_models.py` on the published answers | Run on the test machine. The output in step 12 is that run | 25 Nov 2026 |
+| `scripts/compare_models.py` on the published answers | Run on the test machine. The output in step 10 is that run | 25 Nov 2026 |
 | `scripts/score.py` with `--ways` | Run on the test machine for all six models | 25 Nov 2026 |
 | `pplx-decider-flash` on `t4-small` | Not yet run | |
 | The list of Jobs at `huggingface.co/settings/jobs` | Opened by Václav while logged in. The address works | 1 Dec 2026 |
 | The published answers repo, and the search of the Hub for `swiss-german-decisions-answers` | The repo is public and holds the configs of the nine models. The search lists it | 2 Dec 2026 |
-| The explanation of the gap in step 8 | Read against the function `calibration_error` in `scripts/score.py` | 2 Dec 2026 |
+| The explanation of the gap in step 6 | Read against the function `calibration_error` in `scripts/score.py` | 2 Dec 2026 |
 | The links to scikit-learn, to the paper on calibration and to the two pages of Wikipedia | Opened. Each page explains the term that links to it | 2 Dec 2026 |

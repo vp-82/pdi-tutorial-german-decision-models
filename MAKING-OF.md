@@ -233,6 +233,16 @@ What Claude found while following up:
 - Found: exercise 5 reads the configs `massive_de` and `massive_en`. The entry of 30 November said that no step after chapter 2 reads them. No step does, but this exercise does, and that matters for the open decision on MASSIVE.
 - Not changed: the chapter has no box "The result". Its result stands as a table in "What you have now", and the style guide allows the box only inside "What it means". And "the first walkthrough" stands 23 times in the chapter and is explained in none of the chapters.
 
+## 2 December 2026: chapter 4, read by Václav
+
+- Václav read the pull request and had three points on its first page. "This chapter measures both": both what? Why do only ways 2 and 3 answer the split `calibration`? And the table "What runs when" has a column for way 1 that speaks of "the other 900 requests" and never names ways 2 and 3. The last one he called extremely confusing.
+- He then asked why this setup at all. The answer was not a didactic one. The four steps were the order in which the first walkthrough had run safely: a trial before the long Job, 100 requests before 1,000, and the hosted LLM only after the Job, because nobody had tested two programs that write to one repo. All of it protected about 2 dollars and taught nothing about accuracy or calibration. By his rule of 29 November, a cost far below 20 dollars does not count against the experience of the learner.
+- Claude offered two ways out: two steps in place of four, or scoring the published answers first and running the systems as an option. Václav: always hands-on, published numbers are boring.
+- Steps 1 to 4 became steps 1 and 2. The trial and the 100 requests are collapsed notes, with their commands and outputs unchanged. The other steps moved up by two, and so did the docstrings of two scripts that name a step.
+- The reason to keep the hosted LLM behind the Job fell away when Claude read the code of `datasets`: `push_to_hub` repeats its commit when another commit came in between. That was read and not run, because this session has no access token. "Tested" says so, and the chapter says what to do if the upload fails.
+- No log held the first line of a fresh run of the hosted script. Claude ran the script with made-up replies, without sending a request, and copied the line from that run.
+- His last point went deeper. Calibration is in the title of the chapter and carries half of it. Before chapter 4 it stands in three rows of a table in chapter 1 and in one sentence each in chapters 0 and 3, and chapter 4 itself did not explain the word before its step on the confidence. He decided to explain the concepts in chapter 4 for now. "What this is about" has a table of seven concepts with the step that teaches each, and a paragraph on why a probability has to be believable. It starts from what chapter 3 showed, a probability of 1.00 for a wrong answer.
+
 ## Observations so far
 
 To be checked against the later chapters.
