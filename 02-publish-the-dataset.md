@@ -94,6 +94,8 @@ flowchart LR
 | **Hugging Face service** | Dataset repos, the dataset card, the viewer, the local cache |
 | **Decision-model essential** | One state can carry several typed questions |
 
+Run every command from the root of this repository.
+
 ## 1. Build the dataset on your computer
 
 > [!NOTE]

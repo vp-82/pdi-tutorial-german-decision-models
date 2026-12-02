@@ -79,6 +79,8 @@ flowchart LR
 | **Hugging Face service** | The Hub: model cards, tags, the dataset viewer, the `hf` command line tool |
 | **Decision-model essential** | State, typed questions, and the three answer types `choice`, `score` and `noul` |
 
+Run every command from the root of this repository.
+
 ## 1. Check the login
 
 > [!NOTE]

@@ -1,7 +1,8 @@
 # Style of the chapters
 
 This file is for everyone who writes or revises a chapter, also for Claude. A reader who only
-works through a chapter does not need it. Chapter 3 is the template.
+works through a chapter does not need it. Chapter 3 is the template. Chapter 4 shows the two
+tables that define the systems and the concepts of a chapter.
 
 The rules come from `.github/STIL.md` in
 [vp-82/daeng-hs26-gcp](https://github.com/vp-82/daeng-hs26-gcp), the style guide of a German
@@ -17,12 +18,12 @@ chapter.
 
 | Section | Content |
 |---|---|
-| Box "At the end of this chapter" | three to five results that can be checked |
-| What this is about | the problem, the idea of the chapter, what is built. At most five short paragraphs. |
+| Box "At the end of this chapter" | three to five results that can be checked. The first one says what the reader did and starts with "You have". No result starts with a script or a file. |
+| What this is about | the problem, the idea of the chapter, what is built. At most five short paragraphs. Tables define what the text then uses: the systems of the chapter and its concepts. |
 | The case | only if the chapter rests on an example: who asks, which answer comes back, and one example from the raw text to the result. Tables, and at most two graphics. |
-| What runs when | only if things run side by side: a table, step by strand |
+| What runs when | only if things run side by side: a table, step by strand. The head of a column names its system. A cell says what happens there: `still runs`, `is finished`. |
 | The map | one Mermaid diagram of the artefacts, each with the step in which it is created |
-| Before you start | a table: what you need, cost, waits, downloads, the scripts of the chapter |
+| Before you start | a table: what you need, cost, waits, downloads, the scripts of the chapter. Every script is a link, and the row says where each one runs. Under the table stands: "Run every command from the root of this repository." |
 | Steps | numbered, each built as in section 2 |
 | What you have now | the state at the end, as lists and tables |
 | What the result depends on | a table. It answers the question of the tutorial for this chapter: where does a decision model do the work of an LLM? |
@@ -38,6 +39,22 @@ other steps stay. The heading names the topic as a noun or as an activity: "Star
 to this tutorial. The first one carries its idea through the chapters. The second one says for
 every step whether anyone has run it.
 
+### What a chapter owes its reader
+
+Václav read chapters 0 to 4 one by one. These rules are what his questions had in common.
+`MAKING-OF.md` tells how each one came up.
+
+| Rule | In the chapter | Where it was missing |
+|---|---|---|
+| Define before use. | A name such as "way 1" and a concept such as calibration are defined in the chapter before the text uses them, also when an earlier chapter defined them. "What this is about" has a table of the systems, with a column that says which one is a decision model, and a table of the concepts, with the step that teaches each. | Chapter 4 spoke of ways 2 and 3 above the table that defined them, and it used calibration long before the step that explains it. |
+| Say why these models. | When a chapter uses another model than the chapter before, "What this is about" says why. | Chapter 3 changed from the small decision model to Strands Decider without a word. |
+| Give the reason of the lesson. | The text says why the reader does something. How the project came to it stands in `MAKING-OF.md`. | Chapter 0 asked two questions per court case and did not say what the second one is for. |
+| The steps follow the lesson. | They do not follow the order of our first run. A precaution of ours, such as a trial before a long Job, is a collapsed note. A cost far below 20 dollars does not count against the experience of the reader. | Chapter 4 had four steps to get the answers, and two of them only protected about 2 dollars. |
+| The reader runs everything. | Published results are for comparison and for optional parts. | |
+| No number without an introduction. | A number in a later section stood earlier in the chapter, or it is explained where it stands. | Chapter 0 named 76 and 77 only in its last table. |
+| An explanation matches the script. | A sentence on a measure is read against the function that computes it. | Chapter 4 explained the gap in a way that did not give the numbers of its own table. |
+| The result is set apart. | The one result of the chapter stands in a box "The result", and each essential in a box "Essential". Section 3 has the rules. | The result of chapter 0 stood in running text. |
+
 ## 2. Structure of a step
 
 The blocks always come in this order and always have these names. A block marked "if needed" is
@@ -48,8 +65,8 @@ left out when it has nothing to say.
 | **In this step** | box `[!NOTE]` | three lines: **Goal**, **You do**, and if needed **Wait** |
 | **Starting point** | paragraph or table, if needed | what the step builds on, when that is not the step before |
 | **In the browser**, **In the editor** | numbered list, if needed | what to open and what to look for, when the step works on a page of the Hub or on a file |
-| **Commands** | code block `bash` | what to type, with placeholders such as `YOUR_NAME` and `JOB_ID` |
-| **While you wait** | one paragraph, if needed | directly after the command that starts the wait. What to do in that time. |
+| **Commands** | code block `bash` | what to type, with placeholders such as `YOUR_NAME` and `JOB_ID`. The sentence before the block names the script as a link and says where it runs. |
+| **While you wait** | one paragraph, if needed | directly after the command that starts the wait. What to do in that time. The first Job of a chapter links the list of Jobs. |
 | **In the output** | code block and list | the lines to look for, copied from a run. Then **Must appear**, **May differ**, **Stop if** |
 | **Check yourself** | box `[!IMPORTANT]` with a checklist | always the last block before "What it means" |
 | **What it means** | short prose or a table, if needed | one insight, two to six sentences. More depth goes into `<details>`. The result of a chapter may stand first, in a box **The result**. |
@@ -126,6 +143,34 @@ reader sees with their own eyes.
 - How to do something on the Hub is explained once, where it first occurs. After that the text
   says "as in step 2".
 
+### Links
+
+| What | Its link |
+|---|---|
+| a script | ``[`scripts/score.py`](scripts/score.py)``, in "Before you start" and in the sentence before its command |
+| the first Job of a chapter | the list of Jobs, `https://huggingface.co/settings/jobs`, in "While you wait" |
+| what a step uploads | its address with `YOUR_NAME`, and a link that finds it, such as a search of the Hub for its name |
+| a term that the chapter uses and does not teach | a source at its first use: a page of the Hugging Face docs if there is one, then other documentation, then Wikipedia |
+| a measure | its usual name with a source: Wilson score interval, Brier score |
+| a price that the chapter needs | the date of the price, and the page with the current one |
+
+Every new link is opened before the commit, and "Tested" says so. An excerpt in a search result
+is no proof of what a page says. Twice in the reviews the excerpt was older than the page.
+
+### A step with a notebook
+
+A marimo notebook does not run its cells when it opens, and it shows the output of the last
+session. A step with a notebook therefore always has the same parts. The last step of chapter 4
+is the example.
+
+- **Starting point** links step 6 of chapter 1, which explains marimo and its yellow ▷.
+- **You do** says "run all its cells".
+- **Must appear** says that the cells have not run yet.
+- The first item of **Check yourself** is the button that runs all cells, with what appears
+  then.
+- "If something goes wrong" has a row on cells that show no output, or an old one.
+- The first cell of the notebook says: run all cells every time you open this notebook.
+
 ## 3. Boxes
 
 GitHub knows five boxes. The title stands in bold in the first line. Every box has exactly one
@@ -189,6 +234,8 @@ a punchline.
 | Take verbs literally. | the floor is reached, the hosted LLM wins 32 to 6, a GPU pays off | the accuracy is the same at a lower cost, the hosted LLM is right in 32 of these cases, a GPU is cheaper when it is busy |
 | Spell out, do not compress. | No GPU, no Job, a few cents. | The hosted LLM needs no GPU and no Job, and seven cases cost a few cents. |
 | Name who acts. | The answers are then pushed. | The Job pushes the answers to your repo. |
+| A word that points back has its noun close by. | This chapter measures both. What it depends on. The hosted LLM answers the other 900 requests. | This chapter measures the accuracy and the calibration. What the result depends on. The hosted LLM answers the 900 requests that are left. |
+| Say what happens, not what it is like. | a chat model that is read as a decision model | a chat model, used through the `decision` pipeline without any training for decisions |
 
 Further rules:
 
@@ -230,6 +277,10 @@ renamed for the sake of variety.
 | chat model | a model that was trained for conversation and not for decisions | |
 | the plain model | the chat model Gemma 4 E4B, read through the `decision` pipeline. Way 2 | plain chat model |
 | Strands Decider | the decision model built on Gemma 4 E4B. Way 3 | "the decision model" for this one model |
+| way 1, way 2, way 3 | the three systems of chapters 3 and 4, in this order: the hosted LLM, the plain model, Strands Decider | |
+| system | anything that returns a decision: an LLM, a chat model through the pipeline, a decision model. The word for general statements | "a way", when no particular one of the three is meant |
+| specialist | a decision model that was trained for the questions of one task: the small decision model | |
+| generalist | a decision model that takes any typed question: Strands Decider | |
 | the small decision model | Qwen3.5 0.8B in chapter 0. Job 1 reads it untrained through the `decision` pipeline, Job 2 trains it with a decision head | the small model, in chapter 0 |
 | court case | one row of the config `swiss_de`: the facts of a Swiss court decision | case, when a court case is meant |
 | message | one of the five messages to a municipal administration | |
@@ -251,6 +302,7 @@ renamed for the sake of variety.
 | GPU | the graphics card of a flavor: L4, A10G | |
 | machine | the rented computer that a Job runs on | |
 | your computer | the computer on which you type the commands | your machine, your laptop |
+| the first walkthrough | the first run of a chapter by Václav, on his account | |
 | the test machine | the computer on which we ran a command before the first walkthrough. Only in "Tested" | |
 | access token | the secret that `hf auth login` stores | token |
 | tokens | the units in which a provider counts text | |
@@ -272,7 +324,9 @@ renamed for the sake of variety.
 
 - [ ] `python .github/check_style.py` reports nothing to fix. It checks the sections of a
   chapter, the boxes and blocks of every step, the length of paragraphs and lines, semicolons,
-  the size of diagrams and the names in the column "Not" of section 6.
+  the size of diagrams and the names in the column "Not" of section 6. It also checks the links
+  to the scripts, to the list of Jobs and to the notebook step of chapter 1, and the sentence on
+  where to run the commands.
 - [ ] The lines under "Look at these" are read. They are patterns of section 5 that are often
   wrong and sometimes fine.
 - [ ] Every step has **In this step** and **Check yourself**, in this spelling.
@@ -283,6 +337,10 @@ renamed for the sake of variety.
 - [ ] Every command in **Commands** was run. "Tested" says how and when, and it says which
   commands were not run.
 - [ ] Numbers that occur in several places agree.
+- [ ] Every name and every concept is defined in the chapter before its first use.
+- [ ] Every sentence on a measure was read against the script that computes it.
+- [ ] Every new link was opened.
 - [ ] All Mermaid diagrams render on GitHub.
-- [ ] The step numbers in the map, in "What runs when", in "If something goes wrong" and in
-  "Tested" are right.
+- [ ] The step numbers in the map, in "What runs when", in "If something goes wrong", in
+  "Tested" and in the docstrings of the scripts are right.
+- [ ] `MAKING-OF.md` has an entry for this pull request.

@@ -246,6 +246,16 @@ What Claude found while following up:
 - After the second commit Václav asked whether "way 1 to 3" is defined anywhere. It was, but in chapter 4 only in a table below the text that already used it. The concepts that Claude had just added stood above it and made that worse. The three ways are now a small table at the top of "What this is about", with a column that says which of them is a decision model.
 - He also found that Claude had gone too far with the word: "a way is calibrated". General statements say "a system" again. "Way" stands only for one of the three.
 
+## 2 December 2026: the lessons become rules
+
+- With chapter 4 merged, the review of chapters 0 to 4 was done. Václav wants to write chapters 5 and 6 in a fresh session and asked how the lessons get there.
+- Claude checked where the lessons stood. The style guide had the boxes and the names. What his questions had produced stood only in this log, as a story: link the scripts, define a name before its first use, say why a chapter uses its models, let the steps follow the lesson and not the first run.
+- These are now rules in `.github/STYLE.md`: a section "What a chapter owes its reader", a table of links and a pattern for a step with a notebook. The terms got "system", "way", "specialist", "generalist" and "the first walkthrough".
+- The checker enforces what can be counted: a script in a command without a link, a first Job without a link to the list of Jobs, a notebook step without a link to chapter 1, and a missing sentence on where to run the commands. Chapters 1 and 2 lacked that sentence and got it.
+- One rule is only a hint: a result in the box at the top that does not start with "You". Chapters 0, 1 and 2 have such results. They were not changed, because Václav has closed those chapters.
+- The session that writes chapter 5 also gets a brief, as a doc of the Claude project. It lists what is decided for chapters 5 and 6, what is open, and what chapters 0 to 4 already promise about them.
+- One promise does not fit what the exploration found. The notebook of chapter 4 says that chapter 5 asks whether training can move the outcome above its baseline. In the exploration the outcome stayed at the baseline in every run.
+
 ## Observations so far
 
 To be checked against the later chapters.
