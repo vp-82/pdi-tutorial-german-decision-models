@@ -7,14 +7,16 @@
 #     "datasets>=4",
 # ]
 # ///
-"""Chapter 5, not on the tutorial path: a plain classifier as a reference line.
+"""Not used by the tutorial: a plain classifier on the court cases of chapter 5.
 
 Chapter 5 trains a small decision model on the 4,000 training court cases. This
 script trains a plain classifier on the same court cases: mmBERT base with 0.31
 billion parameters, one model per question, each with a fixed set of answers. It
-was run once, and chapter 5 quotes its row.
+was run once, on 2 December 2026. Chapter 5 leaves the comparison out, because a
+classifier against a decision model is a topic of its own. The script and its
+answers are kept for that topic.
 
-    hf jobs uv run --detach --flavor a10g-large --timeout 90m --secrets HF_TOKEN \\
+    hf jobs uv run --detach --flavor a10g-small --timeout 90m --secrets HF_TOKEN \\
         scripts/reference_classifier.py --repo YOUR_NAME/swiss-german-decisions \\
         --answers YOUR_NAME/swiss-german-decisions-answers
 

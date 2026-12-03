@@ -24,7 +24,7 @@ produced:
 
 Run it as a Job, from the repository root:
 
-    hf jobs uv run --detach --flavor a10g-large --timeout 90m --secrets HF_TOKEN \\
+    hf jobs uv run --detach --flavor a10g-small --timeout 90m --secrets HF_TOKEN \\
         scripts/train_and_publish.py --repo YOUR_NAME/swiss-german-decisions \\
         --answers YOUR_NAME/swiss-german-decisions-answers \\
         --model-repo YOUR_NAME/swiss-german-decisions-qwen3.5-0.8b
@@ -602,7 +602,11 @@ def card(args, measured: dict, questions: dict, licence: str) -> str:
         "",
         "```python",
         "import unsloth  # before transformers",
-        "from unsloth import FastDecisionModel",
+        "",
+        "try:",
+        "    from unsloth import FastDecisionModel",
+        "except ImportError:  # on a machine without a GPU the class is found here",
+        "    from unsloth.models.decision import FastDecisionModel",
         "",
         f'model, tokenizer = FastDecisionModel.from_pretrained("{repo}")',
         "FastDecisionModel.for_inference(model)",

@@ -272,6 +272,21 @@ What Claude found while following up:
 - The classifier of the reference line did not fit the test machine: mmBERT base was stopped for lack of memory after its first training step. The mechanics of that script ran with a smaller model. Its log printed a loss of about twice what a new classifier should have. Claude reads that as the sum over the two parts of a training step and has not checked it. The script prints no loss.
 - Not tested: anything on a GPU, the model of the chapter, the uploads to the Hub and loading from the Hub. Václav's Jobs are that test.
 
+## 3 December 2026: the Jobs of chapter 5, and what they settled
+
+- Václav ran the scripts on 2 and 3 December. No `a10g-large` was free for over 20 minutes. He cancelled the trial while it waited, and the Jobs ran on `a10g-small`. So the full run was also the first test of the uploads.
+- The trial had no `--detach`, and Václav had to close his computer. He stopped the command with Ctrl+C, and the Job went on at Hugging Face. Claude had left `--detach` off so that he would see `done` before the long run. With a wait for a GPU that was the wrong call.
+- The result on the split `test`: the trained model has 97.8% of the areas of law right, the hosted LLM 95.2% and Strands Decider 93.8%. Case by case the trained model alone is right in 37 court cases and the hosted LLM alone in 11. The core message holds as Václav set it on 2 December.
+- The outcome stays at the baseline, 728 of 1,000, with "no" for every court case. On this question the hosted LLM is right more often, 22 to 6 case by case.
+- The plain classifier has 96.8%. Its difference to the trained model is within chance: 22 to 12 case by case, likelihood 0.12. Václav left the classifier out of chapter 5, because a classifier against a decision model is a topic of its own. The script and its answers are kept.
+- Václav set the story: the tutorial shows how well decision models work, and chapter 5 does it by training a model on a serious amount and comparing it with an LLM. Claude's first storyline had put the limits in front. They now stand in "What the result depends on".
+- The comparison is between a trained small model and an untrained large one. The chapter says so in one sentence.
+- The loading test passed with a GPU and without one. Loaded from the Hub, the model gives the same 100 decisions as in the training Job. A court case takes 0.12 seconds on an A10G and 4.9 seconds without a GPU.
+- Claude wrote that chapter 6 could therefore "open with a CPU". Václav asked why, when a CPU is about 40 times slower. The test only shows that a GPU is not required.
+- The loading test found a mistake in the card: its import line fails without a GPU. The script now writes an import that works in both cases. The card that was published on 2 December still has the old line.
+- The exploration had found that the trained model gives a scale the middle level every time. In this run it answers "hoch" every time. The fixed answer changes from run to run.
+- Decided: the Job writes its answers into the reader's own answers repo. For Václav that is the published repo, which step 10 of chapter 4 reads. `scripts/compare_models.py` therefore shows only the models of chapter 4 and names every other config in one line. On the published answers its output is the same before and after the change.
+
 ## Observations so far
 
 To be checked against the later chapters.

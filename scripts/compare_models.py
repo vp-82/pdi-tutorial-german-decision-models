@@ -6,12 +6,14 @@
 # ///
 """Chapter 4, step 10: all models that answered the court cases, in one table.
 
-Reads every config of the answers repo: the three ways of chapter 4 and the
+Reads the answers repo and shows the models of chapter 4: its three ways and the
 smaller decision models from scripts/evaluate_candidates.py.
 
     uv run scripts/compare_models.py --answers YOUR_NAME/swiss-german-decisions-answers
 
-For the details of some of them, pass their names to scripts/score.py with --ways.
+An answers repo can hold more configs, for example the trained model of chapter 5.
+The table leaves them out and names them in a line below it. For the details of
+any config, pass its name to scripts/score.py with --ways.
 """
 
 import argparse
@@ -41,10 +43,12 @@ def main() -> None:
         parser.error("give either --answers or --folder")
 
     loaded = score.load_answers(args.answers, args.folder, [])
-    ways = [way for way, split in loaded if split == "test"]
+    found = [way for way, split in loaded if split == "test"]
+    ways = [way for way in found if way in MODELS]
+    others = sorted(way for way in found if way not in MODELS)
     if not ways:
-        raise SystemExit("No answers for the test split found.")
-    ways.sort(key=lambda way: (MODELS.get(way, (way, 1e9))[1], way))
+        raise SystemExit("No answers of a model of chapter 4 found for the test split.")
+    ways.sort(key=lambda way: (MODELS[way][1], way))
     fullest = max(ways, key=lambda way: len(loaded[(way, "test")]))
     questions = list(dict.fromkeys(row["question"] for row in loaded[(fullest, "test")]))
     baselines = {question: score.majority(score.of_question(loaded[(fullest, "test")], question)) for question in questions}
@@ -60,7 +64,7 @@ def main() -> None:
     print(header)
     for way in ways:
         rows = loaded[(way, "test")]
-        name, size = MODELS.get(way, (way, None))
+        name, size = MODELS[way]
         cases = {row["id"]: row["seconds"] for row in rows}
         seconds = sum(cases.values()) / len(cases)
         hardware = (rows[0].get("hardware") or "")[:12]
@@ -80,6 +84,8 @@ def main() -> None:
     wanted = sum(row["gold"] == "ja" for row in score.of_question(loaded[(fullest, "test")], "approved"))
     print(f"\n  Appeals that were approved: {wanted:,} of {len(score.of_question(loaded[(fullest, 'test')], 'approved')):,}.")
     print("  Seconds are per court case, on the hardware named. For the hosted model per request.")
+    if others:
+        print(f"  Not in this table, because they are no models of chapter 4: {', '.join(others)}. scripts/score.py reads them with --ways.")
 
 
 if __name__ == "__main__":
