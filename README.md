@@ -29,7 +29,7 @@ result depends on".
 | 2 | Where do the cases and their correct answers come from? |
 | 3 | How does each system get to its answer? |
 | 4 | How often is it right, what is its confidence worth, and what does it cost? |
-| 5, planned | What does longer training change, and how do I keep the model? |
+| 5 | What does longer training change, and how do I keep the model? |
 | 6, planned | How do others use the model, and what does it cost to run? |
 
 The map shows what the chapters create and what each of them reads:
@@ -42,7 +42,7 @@ flowchart LR
     D -->|"two court cases, chapter 3"| W["three ways<br/>to get a decision"]
     D -->|"1,000 court cases, chapter 4"| A[("swiss-german-decisions-answers<br/>answers repo on the Hub")]
     A -->|"chapter 4"| R["scores<br/>accuracy, calibration, cost"]
-    D -->|"4,000 court cases, chapter 5, planned"| M[("a trained decision model<br/>model repo on the Hub")]
+    D -->|"4,000 court cases, chapter 5"| M[("a trained decision model<br/>model repo on the Hub")]
     M -->|"chapter 6, planned"| P["a demo and<br/>a permanent service"]
 ```
 
@@ -59,7 +59,7 @@ what Hugging Face is and which of its services the chapters use.
 - [uv](https://docs.astral.sh/uv/) to run the scripts and notebooks. Every file declares its own
   dependencies, so `uv run` and `uvx marimo` need no further setup.
 - About 8 GB of free disk space and 4 GB of free memory for chapters 1 and 2.
-- Credits of about 3 US dollars on your Hugging Face account for chapters 0 to 4. Chapters 1 and
+- Credits of about 3 US dollars on your Hugging Face account for chapters 0 to 5. Chapters 1 and
   2 cost nothing.
 
 > [!WARNING]
@@ -79,14 +79,15 @@ what Hugging Face is and which of its services the chapters use.
 | 2 | [Publish the evaluation dataset](02-publish-the-dataset.md) | Dataset repos, cards, viewer, cache | One state, several typed questions | Whether you have cases with correct answers | $0 | Walked through |
 | 3 | [Three ways to get a decision](03-three-ways-to-decide.md) | Inference Providers, Jobs | Generated text, a readout from a chat model, a trained readout | What you need back: text, an answer from a list, or a probability | about $0.10 | Run on two GPUs |
 | 4 | [Accuracy and calibration](04-accuracy-and-calibration.md) | Jobs, Inference Providers, a dataset repo for results | Accuracy against a baseline, calibration, temperature, size against accuracy | How often it is right, what its confidence is worth, and how many cases you have | about $2 | Run on two GPUs |
-| 5 | Train it for longer and publish it | Jobs, model repos | Decision head and adapter | How much training a task needs, and what the model can still do afterwards | open | Explored, not written |
+| 5 | [Train it for longer and publish it](05-train-and-publish.md) | Jobs, model repos | Decision head and adapter, specialist and generalist | Whether you have cases with correct answers, how much training the task needs, and what else the model has to do | about $0.55 | Run once |
 | 6 | Run it: a demo and a permanent service | Spaces, Inference Endpoints | Reading a whole distribution | Who uses it, and for how long it has to run | open | Planned, to be explored |
 
-The costs of chapters 0, 3 and 4 are computed from recorded run times and listed prices. Chapter
-4 costs about 1 dollar more if you also run its optional part.
+The costs of chapters 0, 3, 4 and 5 are computed from recorded run times and listed prices.
+Chapter 4 costs about 1 dollar more if you also run its optional part.
 
-All chapters were rebuilt on one template on 29 November 2026. Their commands and outputs are
-those of the tested versions. Nobody has walked through a chapter in its new form yet.
+Chapters 0 to 4 were rebuilt on one template on 29 November 2026. Their commands and outputs are
+those of the tested versions. Chapter 5 was written on that template on 3 December 2026. Nobody
+has walked through a chapter in this form yet.
 
 ## How a chapter is built
 
@@ -135,6 +136,7 @@ hugging-face-in-brief.md       what Hugging Face is and which services the chapt
 02-publish-the-dataset.md      chapter 2
 03-three-ways-to-decide.md     chapter 3
 04-accuracy-and-calibration.md chapter 4
+05-train-and-publish.md       chapter 5
 dataset_card.md                text of the dataset card published in chapter 2
 scripts/
   list_decision_models.py      chapter 1
@@ -153,7 +155,7 @@ scripts/
   compare_models.py            chapter 4, all models in one table
   probe_chapter5.py            preparation for chapter 5, ran once on a GPU Job
   explore_chapter5.py          preparation for chapter 5, six runs that chose its model and settings
-  train_and_publish.py         chapter 5, not written yet: trains the small decision model, measures it and publishes it, runs as a GPU Job
+  train_and_publish.py         chapter 5: trains the small decision model, measures it and publishes it, runs as a GPU Job
   reference_classifier.py      not used by the tutorial, kept for a later topic: a plain classifier on the court cases of chapter 5, ran once as a GPU Job
   probe_published_model.py     preparation for chapter 6: loads the model of chapter 5 from the Hub, ran once with a GPU and once without
   teaser_llm.py                teaser, a hosted LLM decides 100 court cases

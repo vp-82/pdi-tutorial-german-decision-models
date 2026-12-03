@@ -37,7 +37,7 @@ limits](https://huggingface.co/docs/hub/storage-limits).
 
 | Kind of repo | What it holds | In this tutorial |
 | --- | --- | --- |
-| [Model repo](https://huggingface.co/docs/hub/models) | The weights of a model and its model card, with tags to search by | [Chapter 1](01-explore-the-hub.md). Chapter 5, planned |
+| [Model repo](https://huggingface.co/docs/hub/models) | The weights of a model and its model card, with tags to search by | [Chapter 1](01-explore-the-hub.md) and [chapter 5](05-train-and-publish.md) |
 | [Dataset repo](https://huggingface.co/docs/hub/datasets) | Data files and a dataset card. The [dataset viewer](https://huggingface.co/docs/hub/data-studio) shows the rows in the browser, on the tab "Data Studio" | [Chapter 2](02-publish-the-dataset.md) and [chapter 4](04-accuracy-and-calibration.md) |
 
 A Space is the third kind of repo. It stands in the next table, because Hugging Face also runs

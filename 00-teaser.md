@@ -572,7 +572,7 @@ depends on.
 | The number of cases in the test | One court case is one point of 100, and the counts move from run to run | 4 |
 | What a probability is worth | The trained small decision model gave 0.99 to its answer and was right. Whether its answers with 0.99 are right 99 times out of 100 is a separate question, called calibration. The hosted LLM wrote 1.0, and that number is text like the rest of its reply | 3 and 4 |
 | How a model decides without training | The untrained small decision model has 63 of 100 right. Always the same answer has 52. This chapter does not show how a model gets above the baseline without any training | 1 and 3 |
-| What else the system has to do | The small decision model was trained for these two questions. The hosted LLM can be asked anything | 5, not written yet |
+| What else the system has to do | The small decision model was trained for these two questions. The hosted LLM can be asked anything | 5 |
 | How many cases you have | A GPU is paid per minute, an LLM per token | 3 and 4 |
 
 ## Exercises

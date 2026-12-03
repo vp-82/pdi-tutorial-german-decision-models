@@ -663,7 +663,7 @@ Chapter 4 gives numbers for 1,000.
 | --- | --- |
 | What has to come back | If a program reads the answer, the answer has to be one of the options. A decision model cannot return anything else. An LLM needs a schema for that, and a provider that enforces it |
 | Whether you need to know how sure the system is | A confidence that an LLM writes is text. The probabilities of ways 2 and 3 are measured. Chapter 4 measures whether they are also right |
-| One generalist or several specialists | The small decision model of chapter 0 answers the two questions it was trained for. Strands Decider takes any typed question. This chapter does not measure which of the two fits a project better. Chapter 5, not written yet, comes back to it |
+| One generalist or several specialists | The small decision model of chapter 0 answers the two questions it was trained for. Strands Decider takes any typed question. This chapter does not measure which of the two fits a project better. [Chapter 5](05-train-and-publish.md) comes back to it |
 | The number of cases | For seven cases the hosted LLM needs no GPU and no Job, and it costs a few cents. A rented GPU is cheaper per case only when it is busy |
 
 ## Exercises

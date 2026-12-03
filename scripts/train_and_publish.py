@@ -233,7 +233,7 @@ def train(args) -> None:
     }
     spent = {"deciding": 0.0}
 
-    def decide(cases: list[dict]) -> list[dict]:
+    def decide(cases: list[dict], unit: str = "court case") -> list[dict]:
         """One entry per case: the probabilities for every question, or the problem."""
         was_training = model.training
         model.eval()
@@ -249,7 +249,7 @@ def train(args) -> None:
             entry["seconds"] = round(time.time() - begin, 3)
             decided.append(entry)
             if number % 100 == 0 or number == len(cases):
-                print(f"    {number:,} of {len(cases):,} court cases, {(time.time() - start) / number:.2f} seconds per court case", flush=True)
+                print(f"    {number:,} of {len(cases):,} {unit}s, {(time.time() - start) / number:.2f} seconds per {unit}", flush=True)
         model.train(was_training)
         spent["deciding"] += time.time() - start
         return decided
@@ -319,7 +319,7 @@ def train(args) -> None:
         print(f"    {PLAIN.get(name, name):<18}{count:,} of {len(data['test']):,} right", flush=True)
     print(f"\nThe five messages of chapter 1: {len(MESSAGES)} messages with {len(OTHER_QUESTIONS)} questions each", flush=True)
     messages = [{"state": message["state"], "questions": OTHER_QUESTIONS} for message in MESSAGES]
-    result["messages"] = decide(messages)
+    result["messages"] = decide(messages, unit="message")
     if gpu:
         result["gpu_memory_peak_gb"] = round(torch.cuda.max_memory_allocated() / 1e9, 1)
 
