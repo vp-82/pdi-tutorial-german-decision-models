@@ -1070,6 +1070,7 @@ Pick one more model with the tag `decision-model` on the Hub and add it with `--
 | `scripts/evaluate_candidates.py` with `--add`, `--only` and `--out` | Run on the test machine without a GPU, with a small chat model through the loader `pipeline` | 25 Nov 2026 |
 | The loaders of the six models | Only run in the Jobs of the first walkthrough | 25 Nov 2026 |
 | `scripts/compare_models.py` on the published answers | Run on the test machine. The output in step 10 is that run | 25 Nov 2026 |
+| `scripts/compare_models.py` after its change of 3 December, which leaves out configs that are no models of chapter 4 | Run on the test machine on the published answers. The output is the same as before the change | 3 Dec 2026 |
 | `scripts/score.py` with `--ways` | Run on the test machine for all six models | 25 Nov 2026 |
 | `pplx-decider-flash` on `t4-small` | Not yet run | |
 | The list of Jobs at `huggingface.co/settings/jobs` | Opened by Václav while logged in. The address works | 1 Dec 2026 |
