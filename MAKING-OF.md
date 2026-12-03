@@ -287,6 +287,18 @@ What Claude found while following up:
 - The exploration had found that the trained model gives a scale the middle level every time. In this run it answers "hoch" every time. The fixed answer changes from run to run.
 - Decided: the Job writes its answers into the reader's own answers repo. For Václav that is the published repo, which step 10 of chapter 4 reads. `scripts/compare_models.py` therefore shows only the models of chapter 4 and names every other config in one line. On the published answers its output is the same before and after the change.
 
+## 3 December 2026: chapter 5 is written
+
+- The chapter was written after its Job had run. Every output block is copied from a run: the log of the Job of 2 December, and `scripts/score.py` on the published answers on 3 December.
+- It has six steps: start the Job, what the training changed, the trained model against the LLM, the outcome, what the model can still do, the model repo and its card. The sections "The case" and "What runs when" are left out. The case is the one of chapter 4, and there is one Job.
+- The story is the one Václav set: the result box says 97.8% against 95.2%, and the limits stand in "What the result depends on". One paragraph says that the comparison is between a trained small model and large ones that were never trained on court cases.
+- Reading the draft against its sources changed five statements before the pull request. The draft said that chapter 4 found no difference between ways 2 and 3. Chapter 4 found one that was too small to count. The draft called the five questions about the card "the questions of chapter 1", and two of them are different. It gave the Job 2 minutes to load the court cases, which the times of the Job do not support. It described what the script prints without an access token, which nobody has run. And it said that the six exploration Jobs differed in their seeds and passes, where one of them trained the classifier.
+- The scoring script uses the fitted temperature in its fifth table for the trained model too, although the heading of that table names only ways 2 and 3. The chapter says so in exercise 1. The script was not changed, because its output is copied into chapter 4.
+- Step 10 of chapter 4 got the one line that `scripts/compare_models.py` prints since the config `trained` is in the published answers.
+- Chapter 0 said "5, not written yet" in one table cell. That cell now says "5". Nothing else was changed in the closed chapters 0 to 2.
+- Not run: the command of step 1 as the chapter writes it. The answers of our run went to a separate repo and were copied to the published one. Also not run: `hf jobs logs` typed by hand, the script on an L4, `--private`, and the code behind "Use this model". The table "Tested" lists them. Nobody has walked through the chapter.
+- The card of the published model is from 2 December and still has the import line that fails without a GPU. A walkthrough of the chapter writes it again with the corrected lines.
+
 ## Observations so far
 
 To be checked against the later chapters.
